@@ -112,7 +112,7 @@ function roomLoad(st){
   return n;
 }
 function patternDump(){ return { app:'jambutek-studio', kind:'jam', v:2, made:new Date().toISOString(), bpm:M.bpm, drums:PAT, synth:{ seq:MF.seq, seqLen:MF.seqLen }, bass:{ seqs:BS.seqs }, ambi:{ seq:AM.seq },
-  snakes:SNAKES.map(function(s){ return { root:s.SN.root, scale:s.SN.scale, swing:s.SN.swing, out:s.SN.out, lanes:s.SN.pgs[0] }; }), state:roomState() }; }
+  snakes:SNAKES.map(function(s){ return { root:s.SN.root, scale:s.SN.scale, swing:s.SN.swing, out:s.SN.out, lanes:s.SN.pgs[0], b:s.SN.pgs[1], c:s.SN.pgs[2], d:s.SN.pgs[3], act:s.SN.act }; })      /* all four patterns of each Serpent */, state:roomState() }; }
 function patternExport(){
   try { var a = document.createElement('a'), d = new Date(), p2 = function(n){ return (n < 10 ? '0' : '') + n; };
     a.href = URL.createObjectURL(new Blob([JSON.stringify(patternDump())], { type:'application/json' })); a.download = 'jambutek-studio-jam-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.json';

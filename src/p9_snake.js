@@ -85,13 +85,16 @@ var SNG = new THREE.Group(); SNG.rotation.x = SNTILT; SNY.add(SNG);
 var SN = snDef(); SN.out = DEFOUT; SN.cc = null; SN.learn = false; SN.cell = [0, 0, 0, 0, 0]; SN.vis = []; SN.cv = 0; SN.msgA = ''; SN.msgB = ''; SN.msgUntil = 0; SN.dirty = true; SN.run = false;
 /* Two pages, A and B, each a full set of lanes. `SN.lanes` always means the page being shown and edited, so everything written for one
    page keeps working. Playback reads the pages that are switched on: A alone (as it always was), B alone, or A then B, a bar each. */
-SN.pgs = [SN.lanes, snDefaults().lanes]; SN.view = 0; SN.act = [1, 0]; SN.playPg = 0; SN.copy = null; delete SN.lanes;
+SN.pgs = [SN.lanes, snDefaults().lanes, snBlankPg(), snBlankPg()]; SN.view = 0; SN.act = [1, 0, 0, 0]; SN.playPg = 0;      /* four patterns, A to D */ SN.copy = null; delete SN.lanes;
 Object.defineProperty(SN, 'lanes', { get:function(){ return SN.pgs[SN.view]; }, set:function(v){ SN.pgs[SN.view] = v; } });
+/* an empty pattern: every knob at 12 o'clock (notes and velocity in the middle, probability at always), every step off */
+function snBlankPg(){ var l = snDefaults().lanes, f = function(v){ return l[0].vals.map(function(){ return v; }); }; l[0].vals = f(42); l[1].vals = f(0); l[2].vals = f(64); l[3].vals = f(127); l[4].vals = f(64); return l; }
 function snLanesOk(a){ return Array.isArray(a) && a.length === 5 && a.every(function(l){ return l && Array.isArray(l.vals) && l.vals.length === 16; }); }
-var snSaveT = null; function snSaveNow(){ store(('jambutek-studio-snake-v3-' + K), JSON.stringify({ v:1, root:SN.root, scale:SN.scale, out:SN.out, swing:SN.swing, lanes:SN.pgs[0], b:SN.pgs[1], act:SN.act, cc:SN.cc || null })); } function snSaveSoon(){ clearTimeout(snSaveT); snSaveT = setTimeout(snSaveNow, saveMs(900)); }
+var snSaveT = null; function snSaveNow(){ store(('jambutek-studio-snake-v3-' + K), JSON.stringify({ v:1, root:SN.root, scale:SN.scale, out:SN.out, swing:SN.swing, lanes:SN.pgs[0], b:SN.pgs[1], c:SN.pgs[2], d:SN.pgs[3], act:SN.act, cc:SN.cc || null })); } function snSaveSoon(){ clearTimeout(snSaveT); snSaveT = setTimeout(snSaveNow, saveMs(900)); }
 function snRestore(){ try { var s = JSON.parse(store(('jambutek-studio-snake-v3-' + K)) || 'null'); if (!s || s.v !== 1 || !Array.isArray(s.lanes) || (s.lanes.length !== 4 && s.lanes.length !== 5) || !s.lanes.every(function(l){ return l && Array.isArray(l.vals) && l.vals.length === 16; })) return;
   if (s.lanes.length < 5) s.lanes.push(snDefaults().lanes[4]); SN.cc = s.cc && typeof s.cc === 'object' && typeof s.cc.dev === 'string' ? s.cc : null;
-  SN.pgs[0] = s.lanes; SN.pgs[1] = snLanesOk(s.b) ? s.b : snDefaults().lanes; SN.act = Array.isArray(s.act) && s.act.length === 2 ? [s.act[0] ? 1 : 0, s.act[1] ? 1 : 0] : [1, 0];      // a save from before there was a page B: A alone, exactly as it played
+  SN.pgs[0] = s.lanes; SN.pgs[1] = snLanesOk(s.b) ? s.b : snDefaults().lanes; SN.pgs[2] = snLanesOk(s.c) ? s.c : snBlankPg(); SN.pgs[3] = snLanesOk(s.d) ? s.d : snBlankPg();      /* a save from before there were C and D: they come in empty and off, so it plays exactly as it did */
+  SN.act = Array.isArray(s.act) ? [0, 1, 2, 3].map(function(i){ return s.act[i] ? 1 : 0; }) : [1, 0, 0, 0]; if (SN.view > 3) SN.view = 0;      // a save from before there was a page B: A alone, exactly as it played
   SN.root = clamp(s.root | 0, 0, 11); SN.scale = clamp(s.scale | 0, 0, SCALES.length - 1); SN.out = clamp(s.out | 0, 0, 9); if (SN.page === 1) SN.page = 0; SN.swing = clamp(+s.swing || 0, 0, 1); } catch (e) {} } snRestore();
 var SNLED = [], snDispC = mk(1028, 424), snDispT = canvasTex(snDispC); snDispT.minFilter = THREE.LinearFilter; snDispT.magFilter = THREE.LinearFilter;
 var SPS = SC / 8, spx = function(px){ return sx(px / 8); }, spz = function(py){ return sz(py / 8); };          /* design px to the Snake's own frame */
@@ -126,8 +129,9 @@ trButton((PX + 'oprev'), [75.5, 1425.9, 32.2, 27.4], 'Inst: back', GRN).ostep = 
 /* the top row */
 trButton((PX + 'msolo'), [660.5, 21.2, 134, 68], 'Solo this instrument in your own ears', 0x3A8BFF);
 trKnob((PX + 'mmix'), 850.3, 55.3, 'serpS', '#FFFFFF', '#000000', 'Solo mix', 0);
-trButton((PX + 'pa'), [1460.5, 21.2, 134, 68], 'Pattern A', GRN).ab = 0; spButton((PX + 'pta'), [1606.5, 21.2, 134, 68], 'Pattern A on / off', { text:['ON'], size:59 }).tg = 0;
-trButton((PX + 'pb'), [1813.5, 21.2, 134, 68], 'Pattern B', GRN).ab = 1; spButton((PX + 'ptb'), [1959.5, 21.2, 134, 68], 'Pattern B on / off', { text:['OFF'], size:59 }).tg = 1;
+['a', 'b', 'c', 'd'].forEach(function(l, i){ var x = 1460.5 + i * 166;      /* four patterns: a narrow letter button (show it) and its ON / OFF beside it */
+  spButton((PX + 'p' + l), [x, 21.2, 62, 68], 'Pattern ' + l.toUpperCase(), { text:[l.toUpperCase()], size:59 }).ab = i;
+  spButton((PX + 'pt' + l), [x + 68, 21.2, 84, 68], 'Pattern ' + l.toUpperCase() + ' on / off', { text:[i ? 'OFF' : 'ON'], size:50 }).tg = i; });
 trButton((PX + 'pcopy'), [2226.5, 21.2, 134, 68], 'Copy a pattern', 0xFFE15A);
 SN.mon = false; SN.monMix = 0;                 /* SOLO is for the player's own ears; MIX brings the rest back underneath. Neither is saved or sent */
 /* DIRECTION and SPEED: a button for each, the chosen one in the lane's colour */
@@ -171,11 +175,11 @@ function snLabel(c){
   if (c.cell != null) return SNLN[SN.page].charAt(0) + SNLN[SN.page].slice(1).toLowerCase() + ' ' + (c.cell + 1) + ': ' + snCellTxt(SN.page, L.vals[c.cell]) + ' · scroll or drag';
   switch (id){ case (PX + 'root'): return 'Root ' + NOTEN[SN.root] + ' · scroll or drag'; case (PX + 'scale'): return 'Scale: ' + SCALES[SN.scale][0] + ' · scroll or drag'; case (PX + 'steps'): return 'Steps ' + L.len + ' · scroll or drag'; case (PX + 'shift'): return 'Start ' + (L.shift + 1) + ' · scroll or drag';
     case (PX + 'swing'): return 'Swing ' + Math.round(SN.swing * 100) + ' · scroll or drag'; case (PX + 'shape'): return 'Shape ' + (L.shape + 1) + ' · scroll or drag'; case (PX + 'oprev'): case (PX + 'onext'): return 'Inst: ' + SNOUT[SN.out] + ' · click to step';
-    case (PX + 'pta'): case (PX + 'ptb'): return 'Pattern ' + 'AB'[c.tg] + ' is ' + (SN.act[c.tg] ? 'on' : 'off') + ' · click · both on plays A then B, a bar each';
+    case (PX + 'pta'): case (PX + 'ptb'): case (PX + 'ptc'): case (PX + 'ptd'): return 'Pattern ' + 'ABCD'[c.tg] + ' is ' + (SN.act[c.tg] ? 'on' : 'off') + ' · click · the ones that are on play in turn, a bar each';
     case (PX + 'msolo'): return 'Solo ' + (SN.mon ? 'on' : 'off') + ' · only you hear the change · click';
     case (PX + 'mmix'): return 'Solo mix ' + Math.round(SN.monMix * 100) + '% · how much of everything else you hear while solo is on';
-    case (PX + 'pa'): case (PX + 'pb'): return 'Pattern ' + 'AB'[c.ab] + (SN.act[c.ab] ? ' · on' : ' · off') + (SN.copy ? (SN.copy.src == null ? ' · click to copy from it' : ' · click to paste here') : ' · click to show');
-    case (PX + 'pcopy'): return SN.copy ? 'Copy: now click A or B · click to cancel' : 'Copy a pattern: click, then the one to copy, then the one to paste to';
+    case (PX + 'pa'): case (PX + 'pb'): case (PX + 'pc'): case (PX + 'pd'): return 'Pattern ' + 'ABCD'[c.ab] + (SN.act[c.ab] ? ' · on' : ' · off') + (SN.copy ? (SN.copy.src == null ? ' · click to copy from it' : ' · click to paste here') : ' · click to show');
+    case (PX + 'pcopy'): return SN.copy ? 'Copy: now click a pattern · click to cancel' : 'Copy a pattern: click, then the one to copy, then the one to paste to';
     }
   return c.name;
 }
@@ -244,7 +248,7 @@ function snClrTick(){
   if (h.rnd && h.all){ for (var p3 = 0; p3 < 5; p3++) snRandom(p3); snSync(); snSay('All lanes', 'Random'); }
   else if (h.rnd){ snRandom(SN.page); snSync(); snSay(SNLN[SN.page], 'Random'); }
   else if (h.all){ for (var q2 = 0; q2 < 2; q2++) for (var p2 = 0; p2 < 5; p2++) snClearLane(q2, p2); snSync(); snSay('Sequencer', 'Reset · A and B'); }
-  else { snClearLane(SN.view, SN.page); if (SN.page === 0) snClearLane(SN.view, 1); snSync(); snSay(SNLN[SN.page], 'Cleared · pattern ' + 'AB'[SN.view]); }      // clearing the notes also switches the steps off
+  else { snClearLane(SN.view, SN.page); if (SN.page === 0) snClearLane(SN.view, 1); snSync(); snSay(SNLN[SN.page], 'Cleared · pattern ' + 'ABCD'[SN.view]); }      // clearing the notes also switches the steps off
   snSaveSoon();
 }
 function snCustomClick(){ var was = SN.page === 4; SN.page = 4; snSync(); snLearn(was ? !SN.learn : !SN.cc); if (!SN.learn) snSay('CUSTOM', SN.cc ? SN.cc.name + ' · hold to clear' : 'click again to learn', 2200); }   // first click with nothing learned, or a second click, listens for a knob
@@ -263,12 +267,12 @@ function snPress(c){
   var id = c.id, L = SN.lanes[SN.page], D = snDef();
   if (c.gate != null){ snMark(); var gv = SN.lanes[1].vals; gv[c.gate] = gv[c.gate] ? 0 : 1; c.down = 1; setTimeout(function(){ c.down = 0; }, 120); snSay('Step ' + (c.gate + 1), gv[c.gate] ? 'On' : 'Off'); snSaveSoon(); return; }
   if (c.ab != null){ snLearn(false);
-    if (SN.copy){ if (SN.copy.src == null){ SN.copy.src = c.ab; SN.view = c.ab; snSync(); snSay('COPY ' + 'AB'[c.ab], 'now press ' + 'AB'[1 - c.ab], 8000); return; }
+    if (SN.copy){ if (SN.copy.src == null){ SN.copy.src = c.ab; SN.view = c.ab; snSync(); snSay('COPY ' + 'ABCD'[c.ab], 'now press where it goes', 8000); return; }
       var from = SN.copy.src; SN.copy = null; if (from === c.ab){ snSay('COPY', 'cancelled'); return; }
-      snMark(); SN.pgs[c.ab] = defCopy(SN.pgs[from]); SN.view = c.ab; snSync(); snSay('COPIED', 'AB'[from] + ' to ' + 'AB'[c.ab], 2200); snSaveSoon(); return; }
-    SN.view = c.ab; snSync(); snSay('PAGE ' + 'AB'[c.ab], SN.act[c.ab] ? 'on' : 'off', 1600); return; }
+      snMark(); SN.pgs[c.ab] = defCopy(SN.pgs[from]); SN.view = c.ab; snSync(); snSay('COPIED', 'ABCD'[from] + ' to ' + 'ABCD'[c.ab], 2200); snSaveSoon(); return; }
+    SN.view = c.ab; snSync(); snSay('PAGE ' + 'ABCD'[c.ab], SN.act[c.ab] ? 'on' : 'off', 1600); return; }
   if (id === (PX + 'pcopy')){ SN.copy = SN.copy ? null : { src:null }; snSay('COPY', SN.copy ? 'press the page to copy' : 'cancelled', SN.copy ? 8000 : 1200); return; }
-  if (c.tg != null){ snMark(); SN.act[c.tg] = SN.act[c.tg] ? 0 : 1; snSay('PAGE ' + 'AB'[c.tg], SN.act[c.tg] ? 'on' : 'off', 1800); SN.dirty = true; snSaveSoon(); return; }
+  if (c.tg != null){ snMark(); SN.act[c.tg] = SN.act[c.tg] ? 0 : 1; snSay('PAGE ' + 'ABCD'[c.tg], SN.act[c.tg] ? 'on' : 'off', 1800); SN.dirty = true; snSaveSoon(); return; }
   if (id === (PX + 'msolo')){ SN.mon = !SN.mon; snSay('SOLO', SN.mon ? 'only in your ears' : 'off', 1800); return; }
   if (c.pg != null){
     if (c.pg === 4){ if (SN.cc && !SN.learn){ SN.hold = { c:c, t0:performance.now(), done:false }; return; } snCustomClick(); return; }       // with something learned, wait: a short click acts on release, a long hold clears it   // the custom lane: first click with nothing learned, or a second click, listens for a knob
@@ -283,7 +287,7 @@ function snPress(c){
   snSaveSoon();
 }
 function clock(t, N, sd, sw){                       // one call per 16th from the drum machine
-  var ev = [], swg = sw + SN.swing * 0.33, pp = SN.act[0] && SN.act[1] ? Math.floor(N / 16) % 2 : SN.act[1] ? 1 : 0, LS = SN.pgs[pp], mute = !SN.act[0] && !SN.act[1]; SN.playPg = mute ? -1 : pp;      // both pages on: a bar of A, a bar of B
+  var ev = [], swg = sw + SN.swing * 0.33, onP = [0, 1, 2, 3].filter(function(i){ return SN.act[i]; }), mute = !onP.length, pp = mute ? 0 : onP[Math.floor(N / 16) % onP.length], LS = SN.pgs[pp]; SN.playPg = mute ? -1 : pp;      // the patterns that are on play in turn, a bar each (A and B on: a bar of A, a bar of B, as before)
   [1, 2, 3, 4, 0].forEach(function(li, ord){ var L = LS[li], S = SNSPD[L.speed][0];
     for (var k = Math.ceil(N / S - 1e-6); k * S < N + 1 - 1e-6; k++){ var pos = k * S, r = Math.round(pos), on = Math.abs(pos - r) < 1e-6; ev.push([t + (pos - N) * sd + (on && r % 2 ? swg * sd : 0), ord, li, k, S]); } });
   ev.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
@@ -303,7 +307,7 @@ function snPaintDisp(){
   g.setTransform(2, 0, 0, 2, 0, 0); g.fillStyle = '#05080A'; g.fillRect(0, 0, 514, 212); g.textBaseline = 'middle'; g.textAlign = 'left';
   if (now < SN.msgUntil){ a = SN.msgA; b = SN.msgB; } else { a = SNLN[SN.page] + ' ' + SNSPD[L.speed][1]; b = SN.page === 4 ? (SN.learn ? 'move a knob...' : SN.cc ? SN.cc.name : 'nothing learned') : RK.on ? NOTEN[RK.root] + ' ' + SCALES[RK.scale][0] + ' room' : NOTEN[SN.root] + ' ' + SCALES[SN.scale][0]; }
   g.fillStyle = lane; g.font = '54px "Pixel Game", monospace'; g.fillText(String(a).toUpperCase(), 16, 44, 236);
-  g.fillStyle = SN.act[SN.view] ? lane : '#5A6068'; g.fillRect(264.6, 15.2, 45.4, 52.9); g.fillStyle = '#05080A'; g.font = '56px "Pixel Game", monospace'; g.textAlign = 'center'; g.fillText('AB'[SN.view], 287.3, 44); g.textAlign = 'left';
+  g.fillStyle = SN.act[SN.view] ? lane : '#5A6068'; g.fillRect(264.6, 15.2, 45.4, 52.9); g.fillStyle = '#05080A'; g.font = '56px "Pixel Game", monospace'; g.textAlign = 'center'; g.fillText('ABCD'[SN.view], 287.3, 44); g.textAlign = 'left';
   g.fillStyle = '#FFFFFF'; g.font = '88px "Pixel Game", monospace'; g.fillText(String(b).toUpperCase(), 16, 112, 310);
   g.save(); g.translate(16, 165); g.scale(0.75, 0.75); g.strokeStyle = '#FFFFFF'; g.lineWidth = 4; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(SPICON[L.dir])); g.restore();
   g.fillStyle = '#FFFFFF'; g.font = '42px "Merchant Copy", monospace'; g.fillText(SNDIR[L.dir].toUpperCase(), 62, 184, 260);
@@ -331,7 +335,7 @@ function update(now, dt){
     else if (c.oi != null) c.setBg(SN.out === c.oi ? (c.oi ? spOutCol(c.oi) : '#FFFFFF') : '#000000');
     else if (c.id === (PX + 'reset') || c.id === (PX + 'rand')) c.setBg(lane);
     else if (c.tg != null){ var tt = SN.act[c.tg] ? 'ON' : 'OFF'; if (c.tgT !== tt){ c.tgT = tt; c.repaintFace(tt); } c.setBg(SN.act[c.tg] ? '#3BFF6A' : '#FF2A3C');      /* green ON, red OFF */ }
-    else if (c.ab != null) L = (SN.copy && SN.copy.src === c.ab) ? (Math.floor(now / 110) % 2 ? 1 : 0.3) : SN.view === c.ab ? 1 : M.playing && SN.playPg === c.ab ? 0.4 : 0;
+    else if (c.ab != null) c.setBg((SN.copy && SN.copy.src === c.ab) ? (Math.floor(now / 110) % 2 ? '#3BFF6A' : '#C9F7D4') : SN.view === c.ab ? '#3BFF6A' : M.playing && SN.playPg === c.ab ? '#B5F5C4' : '#FFFFFF');      /* the one shown: green. the one playing: pale green */
     else if (c.id === (PX + 'pcopy')) L = SN.copy ? (Math.floor(now / 160) % 2 ? 1 : 0.15) : 0;
     else if (c.id === (PX + 'msolo')) L = SN.mon ? 1 : 0;
     if (c.down) L = Math.max(L, 0.8);
@@ -342,16 +346,15 @@ function update(now, dt){
   if (SN.dirty){ SN.dirty = false; snPaintDisp(); }
 }
 DEVH[DK] = { label:snLabel, press:snPress, release:snRelease, ctl:snCtl, turn:snTurn };
-function patterns(def, jam){ var d0 = snDef(); SN.view = 0; SN.act = [1, 0]; SN.copy = null; SN.pgs = [d0.lanes, snDefaults().lanes]; if (!def) SN.pgs[1][1].vals = SN.pgs[1][1].vals.map(function(){ return 0; }); if (def){ SN.root = d0.root; SN.scale = d0.scale; SN.swing = d0.swing; }
+function patterns(def, jam){ var d0 = snDef(); SN.view = 0; SN.act = [1, 0, 0, 0]; SN.copy = null; SN.pgs = [d0.lanes, snDefaults().lanes, snBlankPg(), snBlankPg()]; if (!def) SN.pgs[1][1].vals = SN.pgs[1][1].vals.map(function(){ return 0; }); if (def){ SN.root = d0.root; SN.scale = d0.scale; SN.swing = d0.swing; }
   var jx = jam && DEF && DEF.snakes && DEF.snakes[K]; if (jx && typeof jx.out === 'number'){ SN.out = clamp(jx.out | 0, 0, 9); SN.cv = 0; }      // a saved jam also says which synth each Snake plays
   if (!def){                                                        // cleared: both pages empty with every knob at 12 o'clock (notes and velocity in the middle, gates off; probability stays at always), and the Snake's own settings back to how it starts
-    var blank = function(){ var l = snDefaults().lanes, f = function(v){ return l[0].vals.map(function(){ return v; }); }; l[0].vals = f(42); l[1].vals = f(0); l[2].vals = f(64); l[3].vals = f(127); l[4].vals = f(64); return l; };
-    SN.pgs = [blank(), blank()]; SN.root = 0; SN.scale = 2; SN.swing = 0; SN.page = 0;
+    SN.pgs = [snBlankPg(), snBlankPg(), snBlankPg(), snBlankPg()]; SN.root = 0; SN.scale = 2; SN.swing = 0; SN.page = 0;
   }
   snSync(); snSaveSoon(); }
 RESTORE['jambutek-studio-snake-v3-' + K] = function(){ snRestore(); snSync(); }; SAVENOW.push(snSaveNow);
-function copyPage(){ SNCLIP = JSON.stringify(SN.pgs[SN.view]); snSay('COPIED', 'page ' + 'AB'[SN.view] + ' · Ctrl+V pastes', 2400); }                                     // Ctrl+C / Ctrl+V: the page being shown, all its lanes; it can be pasted on this Snake's other page or on another Snake
-function pastePage(){ var p = null; try { p = JSON.parse(SNCLIP); } catch (e) {} if (!snLanesOk(p)){ snSay('PASTE', 'nothing copied yet', 1600); return; } snMark(); SN.pgs[SN.view] = p; snSync(); SN.dirty = true; snSay('PASTED', 'to page ' + 'AB'[SN.view], 2200); snSaveSoon(); }
+function copyPage(){ SNCLIP = JSON.stringify(SN.pgs[SN.view]); snSay('COPIED', 'page ' + 'ABCD'[SN.view] + ' · Ctrl+V pastes', 2400); }                                     // Ctrl+C / Ctrl+V: the page being shown, all its lanes; it can be pasted on this Snake's other page or on another Snake
+function pastePage(){ var p = null; try { p = JSON.parse(SNCLIP); } catch (e) {} if (!snLanesOk(p)){ snSay('PASTE', 'nothing copied yet', 1600); return; } snMark(); SN.pgs[SN.view] = p; snSync(); SN.dirty = true; snSay('PASTED', 'to page ' + 'ABCD'[SN.view], 2200); snSaveSoon(); }
 return { SN:SN, G:SNG, key:DK, hp:HP, copyPage:copyPage, pastePage:pastePage, patterns:patterns, x:HP.x, z:HP.z, clock:clock, onStop:onStop, update:update, undo:undo };
 }
 /* one Snake behind every synth, each wired to its own by default (OUT numbers: 1 Synth, 2 Bass, 3 Blip, 4 Ambi, 5 Tape, 6 Shru) */
