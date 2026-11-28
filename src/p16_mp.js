@@ -176,7 +176,7 @@ var MP = (function(){
     Object.keys(s.kn || {}).forEach(function(id){ var c = CT[id], v = s.kn[id]; if (c && !c.dev && typeof v === 'number' && Math.abs(c.v - v) > 0.0005){ c.v = clamp(v, 0, 1); try { onCtl(c); } catch (e) {} c.show(); } });
     applyMix(); dispDirty = true;
   }
-  function trPat(i, p){ if (!(i >= 0 && i < 16) || !p || !Array.isArray(p.vars) || p.vars.length !== 8 || !Array.isArray(p.tones)) return; if (!p.vars.every(function(v){ return v && v.st && v.st.length === 11 && v.sb && v.acc; })) return; PAT[i] = p; dispDirty = true; }
+  function trPat(i, p){ if (!(i >= 0 && i < 16) || !p || !Array.isArray(p.vars) || p.vars.length !== 8 || !Array.isArray(p.tones)) return; if (!p.vars.every(function(v){ return v && v.st && v.st.length === 11 && v.sb && v.acc; })) return; PAT[i] = p; if (i === M.pat) TRVARKEY = '';      /* (its settings for the variation that is sounding are applied again) */ dispDirty = true; }
   function applySet(k, v, quiet){
     if (typeof k !== 'string') return;
     if (k === 'transport'){ transport(v); return; }

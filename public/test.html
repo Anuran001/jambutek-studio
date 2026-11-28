@@ -298,7 +298,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.298</span>
+    <span id="verFps">studio v0.299</span>
   </div>
 </div>
 
@@ -330,7 +330,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.298</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.299</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -5536,11 +5536,36 @@ function press(c){
   }
 }
 function release(c){ if (c.dev){ c.down = 0; DEVH[c.dev].release(c); return; } c.down = 0; if (c.pi != null) stopRoll(); if (c.id === 'fxrpt') ifxSet('r', false); else if (c.id === 'fxwarp') ifxSet('w', false); }
+/* ---- each variation (A to H) keeps its own settings, the way a room scene does ----
+   Not only its steps: the knobs and faders (all but the main volume) and each instrument's tone, reverb send and delay send.
+   Turn a knob and it is written into the variation that is sounding (while stopped: the one being edited); when another variation
+   comes round, or is chosen, its own settings come back. A variation that has never had a knob touched has none of its own and
+   changes nothing, so older jams play as they did; the first time a knob is turned in a pattern, its other variations are given
+   the settings as they were just before, so they keep sounding the way they did. */
+var TRVARKEY = '', TRPREV = null, TRPREVAT = 0;
+function trCurVar(){ return M.playing ? M.varSel[M.varIx % M.varSel.length] : M.editVar; }
+function trSetSnap(){ var kn = {}; CTLIST.forEach(function(c){ if (!c.dev && c.id !== 'volume' && ((c.kind === 'knob' && !c.endless) || c.kind === 'fader')) kn[c.id] = +c.v.toFixed(3); });
+  return { kn:kn, fx:{ r:TRS.r.slice(), d:TRS.d.slice(), t:TRS.t.slice() } }; }
+function trVarKeep(){
+  if (MPQUIET) return; var p = pat(), now = trSetSnap(), was = TRPREV || now;
+  p.vars.forEach(function(v){ if (!v.set) v.set = defCopy(was); }); p.vars[trCurVar()].set = now; TRPREV = now;
+}
+function trVarApply(v){
+  var S = v && v.set; if (!S || !S.kn) return;
+  Object.keys(S.kn).forEach(function(id){ var c = CT[id], x = S.kn[id]; if (c && !c.dev && typeof x === 'number' && Math.abs(c.v - x) > 0.0005){ c.v = clamp(x, 0, 1); c.show(); } });
+  if (S.fx) ['r', 'd', 't'].forEach(function(k){ if (Array.isArray(S.fx[k]) && S.fx[k].length === 11) TRS[k] = S.fx[k].slice(); }); trsShow();
+  applyMix(); dispDirty = true; TRPREV = trSetSnap();
+}
+function trVarTick(now){                             // every frame: has the variation that is sounding changed?
+  var k = M.pat + ':' + trCurVar(); if (k !== TRVARKEY){ TRVARKEY = k; trVarApply(pat().vars[trCurVar()]); }
+  else if (now - TRPREVAT > 400){ TRPREVAT = now; TRPREV = trSetSnap(); }      /* how things stood, for the variations that have no settings of their own yet */
+}
 function onCtl(c){                                 // a knob or fader moved
   c.show();
   if (c.dev){ DEVH[c.dev].ctl(c); return; }
   if (c.inst != null && c.kind === 'knob'){ var sk = c.id.indexOf('ctrl') === 0 ? 't' : c.id.indexOf('rsend') === 0 ? 'r' : c.id.indexOf('dsend') === 0 ? 'd' : '';
-    if (sk){ TRS[sk][c.inst] = c.v; say(INST[c.inst] + (sk === 't' ? ' TONE  ' : sk === 'r' ? ' REVERB SEND  ' : ' DELAY SEND  ') + valText(c)); applyMix(); saveSoon(); return; } }
+    if (sk){ TRS[sk][c.inst] = c.v; trVarKeep(); say(INST[c.inst] + (sk === 't' ? ' TONE  ' : sk === 'r' ? ' REVERB SEND  ' : ' DELAY SEND  ') + valText(c)); applyMix(); saveSoon(); return; } }
+  if (c.id !== 'volume' && !c.endless) trVarKeep();
   say((c.inst != null ? INST[c.inst] + ' ' + c.id.replace(/\d+$/, '').replace('lev', 'level').toUpperCase() : c.name.toUpperCase()) + '  ' + valText(c));
   applyMix(); saveSoon();
 }
@@ -5599,6 +5624,7 @@ function paintTempo(){                                /* the window is 204.7 x 1
 /* ---- lights: called every frame ---- */
 var VARL = 'ABCDEFGH';
 function updateTR(now, dt){
+  trVarTick(now);
   for (var hb = 0; hb < 2; hb++) HALFBAR[hb].material.color.setHex((M.kbHalf ? 1 : 0) === hb ? 0x2DFF2D : 0xFFFFFF);
   if (ac && M.playing){ var ct = ac.currentTime; while (SEQ.vis.length && SEQ.vis[0].t <= ct){ var e = SEQ.vis.shift(); SEQ.visStep = e.step; SEQ.visN = e.n; e.hits.forEach(function(i){ SEQ.flash[i] = 1; if (i === 0) SEQ.kick = 1; }); if (e.sv) SEQ.snare = e.sv; } }
   var blink = (now % 420) < 210, fast = (now % 200) < 100, v = editV(), pv = playV(), vs = M.playing ? SEQ.visStep : -1;
@@ -10035,7 +10061,7 @@ var MP = (function(){
     Object.keys(s.kn || {}).forEach(function(id){ var c = CT[id], v = s.kn[id]; if (c && !c.dev && typeof v === 'number' && Math.abs(c.v - v) > 0.0005){ c.v = clamp(v, 0, 1); try { onCtl(c); } catch (e) {} c.show(); } });
     applyMix(); dispDirty = true;
   }
-  function trPat(i, p){ if (!(i >= 0 && i < 16) || !p || !Array.isArray(p.vars) || p.vars.length !== 8 || !Array.isArray(p.tones)) return; if (!p.vars.every(function(v){ return v && v.st && v.st.length === 11 && v.sb && v.acc; })) return; PAT[i] = p; dispDirty = true; }
+  function trPat(i, p){ if (!(i >= 0 && i < 16) || !p || !Array.isArray(p.vars) || p.vars.length !== 8 || !Array.isArray(p.tones)) return; if (!p.vars.every(function(v){ return v && v.st && v.st.length === 11 && v.sb && v.acc; })) return; PAT[i] = p; if (i === M.pat) TRVARKEY = '';      /* (its settings for the variation that is sounding are applied again) */ dispDirty = true; }
   function applySet(k, v, quiet){
     if (typeof k !== 'string') return;
     if (k === 'transport'){ transport(v); return; }
@@ -11002,7 +11028,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.298 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.299 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

@@ -308,11 +308,36 @@ function press(c){
   }
 }
 function release(c){ if (c.dev){ c.down = 0; DEVH[c.dev].release(c); return; } c.down = 0; if (c.pi != null) stopRoll(); if (c.id === 'fxrpt') ifxSet('r', false); else if (c.id === 'fxwarp') ifxSet('w', false); }
+/* ---- each variation (A to H) keeps its own settings, the way a room scene does ----
+   Not only its steps: the knobs and faders (all but the main volume) and each instrument's tone, reverb send and delay send.
+   Turn a knob and it is written into the variation that is sounding (while stopped: the one being edited); when another variation
+   comes round, or is chosen, its own settings come back. A variation that has never had a knob touched has none of its own and
+   changes nothing, so older jams play as they did; the first time a knob is turned in a pattern, its other variations are given
+   the settings as they were just before, so they keep sounding the way they did. */
+var TRVARKEY = '', TRPREV = null, TRPREVAT = 0;
+function trCurVar(){ return M.playing ? M.varSel[M.varIx % M.varSel.length] : M.editVar; }
+function trSetSnap(){ var kn = {}; CTLIST.forEach(function(c){ if (!c.dev && c.id !== 'volume' && ((c.kind === 'knob' && !c.endless) || c.kind === 'fader')) kn[c.id] = +c.v.toFixed(3); });
+  return { kn:kn, fx:{ r:TRS.r.slice(), d:TRS.d.slice(), t:TRS.t.slice() } }; }
+function trVarKeep(){
+  if (MPQUIET) return; var p = pat(), now = trSetSnap(), was = TRPREV || now;
+  p.vars.forEach(function(v){ if (!v.set) v.set = defCopy(was); }); p.vars[trCurVar()].set = now; TRPREV = now;
+}
+function trVarApply(v){
+  var S = v && v.set; if (!S || !S.kn) return;
+  Object.keys(S.kn).forEach(function(id){ var c = CT[id], x = S.kn[id]; if (c && !c.dev && typeof x === 'number' && Math.abs(c.v - x) > 0.0005){ c.v = clamp(x, 0, 1); c.show(); } });
+  if (S.fx) ['r', 'd', 't'].forEach(function(k){ if (Array.isArray(S.fx[k]) && S.fx[k].length === 11) TRS[k] = S.fx[k].slice(); }); trsShow();
+  applyMix(); dispDirty = true; TRPREV = trSetSnap();
+}
+function trVarTick(now){                             // every frame: has the variation that is sounding changed?
+  var k = M.pat + ':' + trCurVar(); if (k !== TRVARKEY){ TRVARKEY = k; trVarApply(pat().vars[trCurVar()]); }
+  else if (now - TRPREVAT > 400){ TRPREVAT = now; TRPREV = trSetSnap(); }      /* how things stood, for the variations that have no settings of their own yet */
+}
 function onCtl(c){                                 // a knob or fader moved
   c.show();
   if (c.dev){ DEVH[c.dev].ctl(c); return; }
   if (c.inst != null && c.kind === 'knob'){ var sk = c.id.indexOf('ctrl') === 0 ? 't' : c.id.indexOf('rsend') === 0 ? 'r' : c.id.indexOf('dsend') === 0 ? 'd' : '';
-    if (sk){ TRS[sk][c.inst] = c.v; say(INST[c.inst] + (sk === 't' ? ' TONE  ' : sk === 'r' ? ' REVERB SEND  ' : ' DELAY SEND  ') + valText(c)); applyMix(); saveSoon(); return; } }
+    if (sk){ TRS[sk][c.inst] = c.v; trVarKeep(); say(INST[c.inst] + (sk === 't' ? ' TONE  ' : sk === 'r' ? ' REVERB SEND  ' : ' DELAY SEND  ') + valText(c)); applyMix(); saveSoon(); return; } }
+  if (c.id !== 'volume' && !c.endless) trVarKeep();
   say((c.inst != null ? INST[c.inst] + ' ' + c.id.replace(/\d+$/, '').replace('lev', 'level').toUpperCase() : c.name.toUpperCase()) + '  ' + valText(c));
   applyMix(); saveSoon();
 }
@@ -371,6 +396,7 @@ function paintTempo(){                                /* the window is 204.7 x 1
 /* ---- lights: called every frame ---- */
 var VARL = 'ABCDEFGH';
 function updateTR(now, dt){
+  trVarTick(now);
   for (var hb = 0; hb < 2; hb++) HALFBAR[hb].material.color.setHex((M.kbHalf ? 1 : 0) === hb ? 0x2DFF2D : 0xFFFFFF);
   if (ac && M.playing){ var ct = ac.currentTime; while (SEQ.vis.length && SEQ.vis[0].t <= ct){ var e = SEQ.vis.shift(); SEQ.visStep = e.step; SEQ.visN = e.n; e.hits.forEach(function(i){ SEQ.flash[i] = 1; if (i === 0) SEQ.kick = 1; }); if (e.sv) SEQ.snare = e.sv; } }
   var blink = (now % 420) < 210, fast = (now % 200) < 100, v = editV(), pv = playV(), vs = M.playing ? SEQ.visStep : -1;
