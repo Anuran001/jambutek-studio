@@ -24,7 +24,7 @@ mp = rd('src', 'p16_mp.js')
 skinr = re.search(r'var SKINR = (\{.*?\]\]\})', mp, re.S).group(1)
 names = re.findall(r"\{ n:'([^']+)', a:'(sk\d+)' \}", mp)
 assets = json.loads(rd('vendor', 'assets.json'))
-a = mp.index('  function emote(P, id, t, k, now){'); b = mp.index('\n  function emoteSet(', a)
+a = mp.index('  function emote(P, id, t, k, now, half){'); b = mp.index('\n  function emoteSet(', a)
 page = rd('src', 'creator.html')
 for key, val in (('/*__THREE__*/', rd('vendor', 'three-header.html').rstrip('\n').replace('<script>', '', 1) + '\n' + rd('vendor', 'three.min.js').rstrip('\n')), ('/*__SKINR__*/', skinr), ('/*__SKINS__*/', json.dumps({n: assets[k] for n, k in names}, separators=(',', ':'))), ('/*__EMOTE__*/', mp[a:b].strip())):
     assert page.count(key) == 1, key
