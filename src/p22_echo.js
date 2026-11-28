@@ -74,4 +74,4 @@ function ecUpdate(now, dt){
     if (id === 'ecsync'){ c.repaintFace(on ? 'SYNC ON' : 'SYNC OFF'); c.setBg(on ? '#3BFF6A' : '#FFFFFF'); } else c.setBg(on ? '#FFFFFF' : '#FF2A3C');
     c.paintLit(); var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
 }
-RESTORE['jambutek-studio-echo-v1'] = function(){ ecRestore(); CTLIST.forEach(function(c){ if (c.dev === 'ec' && c.kind === 'knob' && !c.rv){ c.v = EC.p[c.pk]; c.show(); } }); ecApply(); }; SAVENOW.push(ecSaveNow);
+RESTORE['jambutek-studio-echo-v1'] = function(){ ecRestore(); CTLIST.forEach(function(c){ if (c.dev === 'ec' && c.kind === 'knob' && c.pk){ c.v = EC.p[c.pk]; c.show(); } }); ecApply(); }; SAVENOW.push(ecSaveNow);

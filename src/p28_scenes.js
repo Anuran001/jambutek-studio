@@ -12,7 +12,7 @@
 var SCD = 58, SCOFF = 0.45;
 function scx(u){ return (u - ECW / 2) * SC; }
 function scz(u){ return (u - SCD / 2) * SC + SCOFF; }
-var SCKEY = 'jambutek-studio-scenes-v1', SCSLOT = 'jambutek-studio-scene-v1-', SCBARS = [1, 2, 4, 8], SCHOLD = 900;
+var SCKEY = 'jambutek-studio-scenes-v1', SCSLOT = 'jambutek-studio-scene-v1-', SCBARS = [1, 2, 4, 8, 16, 32], SCHOLD = 900;
 var SCN = { cur:-1, next:-1, at:-1, mine:false, chain:[], anchor:0, bars:4, slots:[null, null, null, null], raw:['', '', '', ''], copy:0, src:-1, hold:null };
 
 function scMetaSave(){ store(SCKEY, JSON.stringify({ v:1, cur:SCN.cur, chain:SCN.chain, anchor:SCN.anchor, bars:SCN.bars })); }
@@ -70,7 +70,7 @@ function scGo(j){                                               // this player a
   else { scDo(j, true); scNet(j, -1); toast('Scene ' + (j + 1)); }
 }
 function scPress(c){
-  if (c.bars){ SCN.bars = c.bars; scMetaSave(); toast('Chained scenes play ' + SCN.bars + (SCN.bars === 1 ? ' bar' : ' bars') + ' each'); return; }
+  if (c.barsDisp){ scBarsSet(SCBARS[(SCBARS.indexOf(SCN.bars) + 1) % SCBARS.length]); return; }      /* clicking the little screen steps to the next length */
   if (c.id === 'sccopy'){ SCN.copy = SCN.copy ? 0 : 1; SCN.src = -1; toast(SCN.copy ? 'Copy: click the scene to copy from' : 'Copy cancelled'); return; }
   if (c.id === 'scclear'){ if (SCN.cur < 0){ toast('No scene is selected'); return; } SCN.hold = { c:c, t0:performance.now(), done:false }; return; }
   var j = c.slot, has = !!SCN.slots[j];
@@ -90,7 +90,7 @@ function scPress(c){
 }
 function scRelease(c){ if (SCN.hold && SCN.hold.c === c){ if (!SCN.hold.done) toast('Keep holding to clear the scene'); SCN.hold = null; } }
 function scLabel(c){
-  if (c.bars) return 'Chained scenes play ' + c.bars + (c.bars === 1 ? ' bar' : ' bars') + ' each' + (SCN.bars === c.bars ? ' · on' : ' · click');
+  if (c.barsDisp || c.barsKnob) return 'Chained scenes play ' + SCN.bars + (SCN.bars === 1 ? ' bar' : ' bars') + ' each · ' + (c.barsKnob ? 'scroll or drag: 1, 2, 4, 8, 16, 32' : 'click for the next');
   if (c.id === 'sccopy') return c.name + ' · click, then two scenes';
   if (c.id === 'scclear') return c.name + ' · press and hold';
   var j = c.slot; return 'Scene ' + (j + 1) + (j === SCN.cur ? ' · on' : SCN.slots[j] ? ' · stored' : ' · empty') + (SCN.chain.indexOf(j) >= 0 ? ' · in the chain' : '') + ' · click, Shift + click to chain';
@@ -113,10 +113,15 @@ var SCBTN = [];
 [76.5, 292.5, 513.5, 736.5].forEach(function(x, j){ var b = spButton('scslot' + j, [x, 171.5, 184, 209], 'Scene ' + (j + 1), { text:[String(j + 1)], size:166 }); b.scn = true; b.slot = j; SCBTN.push(b); });
 var scCopyB = spButton('sccopy', [965.7, 174.5, 173, 91], 'Copy a scene', { bg:'#FFA83D', text:['COPY'], size:72 }); scCopyB.scn = true;
 var scClearB = spButton('scclear', [965.7, 289.5, 173, 93.9], 'Clear this scene', { bg:'#FF4B3D', text:['CLEAR'], size:72, progCol:'#FFFFFF' }); scClearB.scn = true;      /* while held, white fills across it */
-var scBarsBs = [[100, 1], [171, 2], [242, 4], [313, 8]].map(function(a){ var b = spButton('scbars' + a[1], [1173.5, a[0], 116, 60],      /* four, under the raised BARS label */ 'Bars per chained scene: ' + a[1], { text:['x' + a[1]], size:80 }); b.scn = true; b.bars = a[1]; return b; });
+/* BARS: a little screen showing the length, and a six-position knob under it (1, 2, 4, 8, 16, 32 bars per chained scene) */
+var scBarsD = spButton('scbarsd', [1173.5, 100, 116, 96], 'Bars per chained scene', { bg:'#0C1210', ink:'#3BFF6A', text:['x' + SCN.bars], size:74 }); scBarsD.scn = true; scBarsD.barsDisp = true;
+var scBarsK = trKnob('scbarsk', 1231.5, 296, 'mxf', '#FFFFFF', '#0B0B0D', 'Bars per chained scene', SCBARS.indexOf(SCN.bars) / (SCBARS.length - 1)); scBarsK.detents = SCBARS.length - 1; scBarsK.scn = true; scBarsK.barsKnob = true; scBarsK.def = 0.4;
+function scBarsShow(){ scBarsK.v = Math.max(0, SCBARS.indexOf(SCN.bars)) / (SCBARS.length - 1); scBarsK.show(); scBarsD.repaintFace('x' + SCN.bars); }
+function scBarsSet(n){ if (n === SCN.bars){ scBarsShow(); return; } SCN.bars = n; scBarsShow(); scMetaSave(); toast('Chained scenes play ' + n + (n === 1 ? ' bar' : ' bars') + ' each'); }
+function scCtl(c){ if (c.barsKnob) scBarsSet(SCBARS[clamp(Math.round(c.v * (SCBARS.length - 1)), 0, SCBARS.length - 1)]); }
 KB = KBS;
 HOST = TRG; LX = lx; LZ = lz; DEV = null;
-(function(){ var E = DEVH.ec; DEVH.ec = { label:function(c){ return c.scn ? scLabel(c) : E.label(c); }, press:function(c){ return c.scn ? scPress(c) : E.press(c); }, release:function(c){ return c.scn ? scRelease(c) : E.release(c); }, ctl:E.ctl, turn:E.turn }; })();
+(function(){ var E = DEVH.ec; DEVH.ec = { label:function(c){ return c.scn ? scLabel(c) : E.label(c); }, press:function(c){ return c.scn ? scPress(c) : E.press(c); }, release:function(c){ return c.scn ? scRelease(c) : E.release(c); }, ctl:function(c){ return c.scn ? scCtl(c) : E.ctl(c); }, turn:E.turn }; })();
 
 function scUpdate(now, dt){
   var b = scBar();
@@ -136,11 +141,10 @@ function scUpdate(now, dt){
     c.setBg(bg); c.paintLit(); var y = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== y) c.m.position.y = y; });
   scCopyB.setBg(SCN.copy && !bl ? '#FFFFFF' : ORANGE);
   var hk = SCN.hold ? clamp((now - SCN.hold.t0) / SCHOLD, 0, 1) : 0; scClearB.repaintFace(null, Math.round(hk * 40) / 40);
-  scBarsBs.forEach(function(c){ c.setBg(SCN.bars === c.bars ? GREEN : '#FFFFFF'); });
-  [scCopyB, scClearB].concat(scBarsBs).forEach(function(c){ c.paintLit(); var y = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== y) c.m.position.y = y; });
+  [scCopyB, scClearB, scBarsD].forEach(function(c){ c.paintLit(); var y = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== y) c.m.position.y = y; });
 }
 function scWipe(){ SCN.cur = -1; SCN.next = -1; SCN.at = -1; SCN.chain = []; SCN.copy = 0; [0, 1, 2, 3].forEach(function(i){ if (SCN.slots[i]){ SCN.slots[i] = null; scSlotSave(i); } }); scMetaSave(); }
 /* scenes travel with the room and with a jam: one small key for which is on and the chain, one key per stored scene */
-RESTORE[SCKEY] = function(){ scMetaRead(); SCN.next = -1; SCN.at = -1; };
+RESTORE[SCKEY] = function(){ scMetaRead(); SCN.next = -1; SCN.at = -1; scBarsShow(); };
 [0, 1, 2, 3].forEach(function(i){ RESTORE[SCSLOT + i] = function(){ scSlotRead(i); if (!SCN.slots[i]){ if (SCN.cur === i) SCN.cur = -1; var ix = SCN.chain.indexOf(i); if (ix >= 0) SCN.chain.splice(ix, 1); } }; });
 SAVENOW.push(function(){ [0, 1, 2, 3].forEach(function(i){ store(SCSLOT + i, SCN.raw[i]); }); scMetaSave(); });
