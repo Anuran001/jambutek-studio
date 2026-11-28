@@ -298,7 +298,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.299</span>
+    <span id="verFps">studio v0.300</span>
   </div>
 </div>
 
@@ -330,7 +330,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.299</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.300</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -8178,7 +8178,7 @@ RESTORE['jambutek-studio-reverb-v1'] = function(){ rvRestore(); CTLIST.forEach(f
 var SCD = 58, SCOFF = 0.45;
 function scx(u){ return (u - ECW / 2) * SC; }
 function scz(u){ return (u - SCD / 2) * SC + SCOFF; }
-var SCKEY = 'jambutek-studio-scenes-v1', SCSLOT = 'jambutek-studio-scene-v1-', SCBARS = [1, 2, 4], SCHOLD = 900;
+var SCKEY = 'jambutek-studio-scenes-v1', SCSLOT = 'jambutek-studio-scene-v1-', SCBARS = [1, 2, 4, 8], SCHOLD = 900;
 var SCN = { cur:-1, next:-1, at:-1, mine:false, chain:[], anchor:0, bars:4, slots:[null, null, null, null], raw:['', '', '', ''], copy:0, src:-1, hold:null };
 
 function scMetaSave(){ store(SCKEY, JSON.stringify({ v:1, cur:SCN.cur, chain:SCN.chain, anchor:SCN.anchor, bars:SCN.bars })); }
@@ -8186,7 +8186,7 @@ function scSlotSave(i){ SCN.raw[i] = SCN.slots[i] ? JSON.stringify(SCN.slots[i])
 function scSlotRead(i){ var r = store(SCSLOT + i) || ''; SCN.raw[i] = r; SCN.slots[i] = null; if (r){ try { var o = JSON.parse(r); if (o && typeof o === 'object') SCN.slots[i] = o; } catch (e) {} } if (!SCN.slots[i]) SCN.raw[i] = ''; }
 function scMetaRead(){
   try { var s = JSON.parse(store(SCKEY) || 'null'); if (!s || s.v !== 1) return;
-    SCN.cur = s.cur >= 0 && s.cur < 4 ? s.cur | 0 : -1; SCN.bars = SCBARS.indexOf(s.bars) >= 0 ? s.bars : 4;      /* (x8 is gone: an old x8 reads as x4) */ SCN.anchor = s.anchor | 0;
+    SCN.cur = s.cur >= 0 && s.cur < 4 ? s.cur | 0 : -1; SCN.bars = SCBARS.indexOf(s.bars) >= 0 ? s.bars : 4; SCN.anchor = s.anchor | 0;
     SCN.chain = Array.isArray(s.chain) ? s.chain.filter(function(x, i, l){ return x === (x | 0) && x >= 0 && x < 4 && l.indexOf(x) === i; }) : [];
   } catch (e) {}
 }
@@ -8279,7 +8279,7 @@ var SCBTN = [];
 [76.5, 292.5, 513.5, 736.5].forEach(function(x, j){ var b = spButton('scslot' + j, [x, 171.5, 184, 209], 'Scene ' + (j + 1), { text:[String(j + 1)], size:166 }); b.scn = true; b.slot = j; SCBTN.push(b); });
 var scCopyB = spButton('sccopy', [965.7, 174.5, 173, 91], 'Copy a scene', { bg:'#FFA83D', text:['COPY'], size:72 }); scCopyB.scn = true;
 var scClearB = spButton('scclear', [965.7, 289.5, 173, 93.9], 'Clear this scene', { bg:'#FF4B3D', text:['CLEAR'], size:72, progCol:'#FFFFFF' }); scClearB.scn = true;      /* while held, white fills across it */
-var scBarsBs = [[170.5, 1], [246.3, 2], [320.2, 4]].map(function(a){ var b = spButton('scbars' + a[1], [1173.5, a[0], 116, 61.3], 'Bars per chained scene: ' + a[1], { text:['x' + a[1]], size:80 }); b.scn = true; b.bars = a[1]; return b; });
+var scBarsBs = [[100, 1], [171, 2], [242, 4], [313, 8]].map(function(a){ var b = spButton('scbars' + a[1], [1173.5, a[0], 116, 60],      /* four, under the raised BARS label */ 'Bars per chained scene: ' + a[1], { text:['x' + a[1]], size:80 }); b.scn = true; b.bars = a[1]; return b; });
 KB = KBS;
 HOST = TRG; LX = lx; LZ = lz; DEV = null;
 (function(){ var E = DEVH.ec; DEVH.ec = { label:function(c){ return c.scn ? scLabel(c) : E.label(c); }, press:function(c){ return c.scn ? scPress(c) : E.press(c); }, release:function(c){ return c.scn ? scRelease(c) : E.release(c); }, ctl:E.ctl, turn:E.turn }; })();
@@ -10762,7 +10762,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.299 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.300 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
