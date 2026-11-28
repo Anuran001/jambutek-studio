@@ -336,12 +336,12 @@ function onCtl(c){                                 // a knob or fader moved
   c.show();
   if (c.dev){ DEVH[c.dev].ctl(c); return; }
   if (c.inst != null && c.kind === 'knob'){ var sk = c.id.indexOf('ctrl') === 0 ? 't' : c.id.indexOf('rsend') === 0 ? 'r' : c.id.indexOf('dsend') === 0 ? 'd' : '';
-    if (sk){ TRS[sk][c.inst] = c.v; trVarKeep(); say(INST[c.inst] + (sk === 't' ? ' TONE  ' : sk === 'r' ? ' REVERB SEND  ' : ' DELAY SEND  ') + valText(c)); applyMix(); saveSoon(); return; } }
-  if (c.id !== 'volume' && !c.endless) trVarKeep();
+    if (sk){ TRS[sk][c.inst] = c.v; say(INST[c.inst] + (sk === 't' ? ' TONE  ' : sk === 'r' ? ' REVERB SEND  ' : ' DELAY SEND  ') + valText(c)); applyMix(); saveSoon(); return; } }
   say((c.inst != null ? INST[c.inst] + ' ' + c.id.replace(/\d+$/, '').replace('lev', 'level').toUpperCase() : c.name.toUpperCase()) + '  ' + valText(c));
   applyMix(); saveSoon();
 }
-function setCtl(c, v){ v = clamp(v, 0, 1); if (v === c.v) return; c.v = v; onCtl(c); if (SNLEARN && !MPQUIET) SNLEARN(c); }
+function setCtl(c, v){ v = clamp(v, 0, 1); if (v === c.v) return; c.v = v; onCtl(c); if (!c.dev && c.id !== 'volume' && !c.endless) trVarKeep();      /* only a knob that is turned: a jam or a scene being loaded sets the knobs without writing them into a variation */
+  if (SNLEARN && !MPQUIET) SNLEARN(c); }
 function turnCtl(c, n){                            // the two endless encoders, in clicks
   if (!n) return; c.v += n / 24; c.show();
   if (c.dev){ DEVH[c.dev].turn(c, n); return; }
