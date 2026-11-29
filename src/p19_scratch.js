@@ -17,8 +17,7 @@ var skSaveT = null; function skSaveNow(){ store('jambutek-studio-scratch-v1', JS
 var SKLED = {};
 (function(){
   var W2 = SCW * SC, D2 = SCD * SC, TH = 0.075;
-  var teal = new THREE.MeshPhongMaterial({ color:0x2A8F6C, emissive:0x41E2A9, emissiveIntensity:0.45, shininess:10, specular:0x000000 });      /* the plate's turquoise */
-  var body = new THREE.Mesh(new THREE.BoxGeometry(W2, TH, D2), teal); body.position.y = -TH / 2 - 0.0015; SCG.add(body);
+  var body = new THREE.Mesh(new THREE.BoxGeometry(W2, TH, D2), new THREE.MeshPhongMaterial({ color:0x1A1A1B, shininess:30, specular:0x222222, flatShading:true }));      /* black sides, the same as the Chordfrog */ body.position.y = -TH / 2 - 0.0015; SCG.add(body);
   /* the SKRATCH BOX's plate: the designer's artwork, 1360 x 1568 px (8 px per mm), with the platter, buttons and lights cut out (tools/make_skratch.py) */
   var skC = mk(1360, 1568), skT = null, skI = new Image(); function paintSK(){ var g = skC.getContext('2d'); if (skI.ok) g.drawImage(skI, 0, 0); else { g.fillStyle = '#41E2A9'; g.fillRect(0, 0, 1360, 1568); g.fillStyle = '#262627'; g.fillRect(74, 104, 1215, 1397); } if (skT) skT.needsUpdate = true; }
   skI.onload = function(){ skI.ok = true; paintSK(); }; skI.src = 'tr/skratch.jpg'; paintSK(); skT = smoothTex(skC);
