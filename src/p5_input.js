@@ -24,7 +24,7 @@ var xh = document.getElementById('xh'), xhLab = document.getElementById('xhLab')
 /* ================= leaning over an instrument ================= */
 var DEVS = {
   tr:{ key:'tr', g:TRG, name:'drum machine', stand:devStand(TRPOS), yaw:TRPOS.r, pitch:-0.42, d:0.78, asp:1.6, off:0.06, lookz:0.03, hud:'' },
-  mf:{ key:'mf', g:MFG, name:'synth', stand:devStand(MFPOS), yaw:MFPOS.r, pitch:-0.42, d:0.69, asp:1.78, off:0.04, lookz:0.02, hud:'hudMf', keys:{ down:mfKbDown, up:mfKbUp, play:function(){ press(CT.mfplay); release(CT.mfplay); } } },
+  mf:{ key:'mf', g:MFG, name:'Poly Piglet', stand:devStand(MFPOS), yaw:MFPOS.r, pitch:-0.42, d:0.69, asp:1.78, off:0.04, lookz:0.02, hud:'hudMf', keys:{ down:mfKbDown, up:mfKbUp, play:function(){ press(CT.mfplay); release(CT.mfplay); } } },
   bs:{ key:'bs', g:BSG, name:'Bass Ghost', stand:devStand(BSPOS), yaw:BSPOS.r, pitch:-0.42, d:0.66, asp:1.6, off:0.05, lookz:0.025, hud:'hudBs', keys:{ down:bsKbDown, up:bsKbUp, play:function(){ press(CT.bson); release(CT.bson); } } },
   zk:{ key:'zk', g:ZKG, name:'Kit synth', stand:devStand(ZKPOS), yaw:ZKPOS.r, pitch:-0.42, d:0.42, asp:1.35, off:0.04, lookz:0.005, hud:'hudZk', keys:{ down:zkKbDown, up:zkKbUp, play:function(){ toggleSeq(); } } },
   mb:{ key:'mb', g:MBG, name:'Blip synth', stand:devStand(MBPOS), yaw:MBPOS.r, pitch:-0.42, d:0.36, asp:1.1, off:0.04, lookz:0.005, hud:'hudMb', keys:{ down:mbKbDown, up:mbKbUp, play:function(){ toggleSeq(); } } },
@@ -415,7 +415,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.319 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.320 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

@@ -49,6 +49,15 @@ function keyGlow(c, on, latched, dt){
   c.glow = lerp(c.glow, on ? 1 : 0, 1 - Math.exp(-dt * 30)); c.m.position.y = c.y0 - c.glow * 0.007;
   c.mat.emissive.setHex(c.base).lerp(MINT, clamp(c.glow * 0.5 + (c.hov ? 0.18 : 0) + (latched ? 0.25 : 0), 0, 0.8));
 }
+/* a key that wears the faceplate's picture: its top shows the plate under it, its sides a plain spot of the same key. W2, D2: the plate's size */
+function keyPic(c, tex, W2, D2){
+  var g = c.m.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, i;
+  var su = (c.m.position.x + W2 / 2) / W2, sv = 0.5 - (c.zf + c.len * (c.black ? 0.3 : 0.06)) / D2;
+  for (i = 0; i < P.count; i++){ if (N.getY(i) > 0.5) U.setXY(i, (c.m.position.x + P.getX(i) + W2 / 2) / W2, 0.5 - (c.m.position.z + P.getZ(i)) / D2); else U.setXY(i, su, sv); }
+  U.needsUpdate = true; c.m.geometry = g; c.mat.map = tex; c.mat.color.setHex(c.black ? 0x8E8E8E : 0x484848);
+  if (!c.black){ c.mat.emissiveMap = tex; c.base = 0xA8A8A8; c.mat.emissive.setHex(c.base); c.mat.shininess = 6; c.mat.specular.setHex(0x000000); }      /* the white keys glow in their own picture, like the plate, so the lamps do not wash it out */
+  c.mat.needsUpdate = true;
+}
 function cable(pts, r){
   var c = new THREE.CatmullRomCurve3(pts.map(function(p){ return new THREE.Vector3(p[0], p[1], p[2]); }));
   var m = new THREE.Mesh(new THREE.TubeGeometry(c, 48, r || 0.007, 5, false), new THREE.MeshPhongMaterial({ color:0x2A2B30, shininess:40, specular:0x333333 })); scene.add(m); return m;

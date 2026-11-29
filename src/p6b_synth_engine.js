@@ -96,11 +96,11 @@ function mfLabel(c){
 }
 function mfPaintDisp(){
   var g = mfDispC.getContext('2d'), now = performance.now(), P = MF.p, a, b;
-  g.fillStyle = '#000'; g.fillRect(0, 0, 320, 152); g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.fillStyle = '#111118'; g.fillRect(0, 0, 320, 152); g.textBaseline = 'middle'; g.textAlign = 'left';
   if (now < MF.msgUntil){ a = MF.msgA; b = MF.msgB; }
   else { a = ('0' + (MF.cur + 1)).slice(-2) + ' ' + P.name; b = P.cat + ' · ' + MFMODE[P.mode] + (MF.as ? ' · ' + (MF.as === 1 ? 'Arp ' + MFSTEPN[MF.arpMode] : 'Seq' + (MF.rec ? ' REC' : '')) : ''); }
-  g.fillStyle = '#F2F2F2'; g.font = 'bold 34px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillText(a, 10, 44, 300);
-  g.fillStyle = now < MF.msgUntil ? '#FFFFFF' : '#9CC8FF'; g.font = 'bold ' + (now < MF.msgUntil ? 46 : 28) + 'px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillText(b, 10, 108, 300);
+  g.fillStyle = '#FCF4E6'; g.font = '40px "Pixel Game", monospace'; g.fillText(String(a).toUpperCase(), 14, 48, 292);
+  g.fillStyle = now < MF.msgUntil ? '#FCF4E6' : '#43BDDF'; g.font = (now < MF.msgUntil ? 64 : 52) + 'px "Merchant Copy", monospace'; g.fillText(String(b).toUpperCase().replace(/ · /g, ' / '), 14, 106, 292);
   mfDispT.needsUpdate = true;
 }
 function mfSync(){                                    // put every knob where the patch says it is
@@ -110,7 +110,7 @@ function mfSync(){                                    // put every knob where th
   Object.keys(m).forEach(function(k){ CT[k].v = m[k]; CT[k].show(); });
   for (var r = 0; r < 7; r++) for (var c = 0; c < 7; c++) CT['mfm' + r + '_' + c].v = 0.5 + P.mat[r][c] / 2;
   CT.mfs1.bip = MF.strip === 0; CT.mfs1.v = MF.sv[MF.strip][0]; CT.mfs2.v = MF.sv[MF.strip][1]; CT.mfs1.show(); CT.mfs2.show(); CT.mfmaster.show();
-  var sc = [0x4AA8FF, 0x4AA8FF, 0xFF8A2A][MF.strip]; CT.mfs1.glowM.color.setHex(sc); CT.mfs2.glowM.color.setHex(sc);
+  var sc = [0x43BDDF, 0x43BDDF, 0xF3BB70][MF.strip]; CT.mfs1.glowM.color.setHex(sc); CT.mfs2.glowM.color.setHex(sc);
   MF.dirty = true;
 }
 mfSync();
@@ -352,7 +352,7 @@ function mfStep(t, sd, kk){
 /* ---- every control ---- */
 function mfCtl(c){
   var id = c.id, P = MF.p, o = P.o[MF.oscSel], f = P.fx[MF.fxSel], l = P.l[MF.lfoSel], v = c.v, live = !!MFA;
-  if (id.indexOf('mfm') === 0){ var a = Math.round((v - 0.5) * 200) / 100; if (Math.abs(a) < 0.02) a = 0; P.mat[c.r][c.c] = a; MF.mcur = c.r * 7 + c.c; }
+  if (id.indexOf('mfm') === 0 && c.r != null){ /* (c.r: a matrix dot, not the MASTER or MATRIX knob, whose names start the same way) */ var a = Math.round((v - 0.5) * 200) / 100; if (Math.abs(a) < 0.02) a = 0; P.mat[c.r][c.c] = a; MF.mcur = c.r * 7 + c.c; }
   else switch (id){
     case 'mftype': var nt = Math.round(v * 7); if (nt !== o.t){ o.t = nt; } break;
     case 'mfwave': o.w = v; break; case 'mftimbre': o.ti = v; break; case 'mfshape': o.s = v; break;
@@ -512,7 +512,7 @@ function mfUpdate(now, dt){
     } else if (c.pg != null) L = MF.page === c.pg ? 1 : (c.pg * 16 < MF.seqLen ? 0.2 : 0);
     else L = B[c.id] === true ? 1 : +B[c.id] || 0;
     if (c.down) L = Math.max(L, 0.8);
-    if (L !== c.lit){ c.lit = L; c.paintLit(); }
+    if (L !== c.lit){ c.lit = L; if (c.sp) c.setBg(L > 0.5 ? c.bgL : c.bg0, L > 0.5 ? c.inkL : c.ink0); c.paintLit(); }
     var ty = c.y0 - (c.down ? 0.002 : 0); if (c.m.position.y !== ty) c.m.position.y = ty;
   });
   if (now > MF.msgUntil && MF.msgA){ MF.msgA = ''; MF.dirty = true; }

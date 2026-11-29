@@ -64,12 +64,7 @@ vfader('bspitch', 346, 775, 945, 'Pitch wheel', 0.5, { w:0.0275, h:0.012, d:0.01
   Object.keys(BSLED).forEach(function(k){ var L = BSLED[k], h = /^(sh|ft|sl)/.test(k) ? 0xFF698C : /^tg/.test(k) ? 0xFFDA55 : /^(on|latch|tempo)/.test(k) ? 0xB39AFF : 0x66ECC3; L.col.setHex(h); L.off.setHex(0x575160); L.mat.color.copy(L.off); if (/^(ft|sl)/.test(k)) L.mat.visible = false; });      /* each section's lights in its own colour. The design has no lights by TYPE and SLOPE (their names are printed there): the switches show it */
 })();
 var BSKEYS = keybed('bsk', 25, 516, 1644, 666, 1100, BSS);
-BSKEYS.forEach(function(c){
-  var W2 = 1442 * BSS, D2 = 857 * BSS, g = c.m.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, i;
-  var su = (c.m.position.x + W2 / 2) / W2, sv = 0.5 - (c.zf + c.len * (c.black ? 0.3 : 0.06)) / D2;      /* the sides take the key's plain colour */
-  for (i = 0; i < P.count; i++){ if (N.getY(i) > 0.5) U.setXY(i, (c.m.position.x + P.getX(i) + W2 / 2) / W2, 0.5 - (c.m.position.z + P.getZ(i)) / D2); else U.setXY(i, su, sv); }
-  U.needsUpdate = true; c.m.geometry = g; c.mat.map = bsTex; c.mat.color.setHex(c.black ? 0x8E8E8E : 0x484848); if (!c.black){ c.mat.emissiveMap = bsTex; c.base = 0xA8A8A8; c.mat.emissive.setHex(c.base); c.mat.shininess = 6; c.mat.specular.setHex(0x000000); } c.mat.needsUpdate = true;      /* the white keys glow in their own picture, like the plate, so the lamps do not wash the ghost out */
-});
+BSKEYS.forEach(function(c){ keyPic(c, bsTex, 1442 * BSS, 857 * BSS); });      /* the picture carries on over the keys (the ghost) */
 var bsDispC = mk(288, 100), bsDispT = canvasTex(bsDispC); bsDispT.minFilter = THREE.LinearFilter; bsDispT.magFilter = THREE.LinearFilter;
 (function(){ var d = new THREE.Mesh(new THREE.PlaneGeometry(143 * BSS, 50 * BSS), new THREE.MeshBasicMaterial({ map:bsDispT })); d.rotation.x = -Math.PI / 2; d.position.set(bx(519.5), 0.002, bz(329)); d.userData.noShadow = true; d.userData.ia = 'trbody'; d.userData.dev = 'bs'; BSG.add(d); solids.push(d); })();
 HOST = TRG; LX = lx; LZ = lz; DEV = null; FACE = { bg:'#C9C7C0', fg:'#0B0B0D' };

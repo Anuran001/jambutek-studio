@@ -42,7 +42,7 @@ def patch(text, old, new, count=1):
     return text.replace(old, new)
 T = {f: rd('src', f) for f in PARTS}
 T['p1_room.js'] = patch(patch(T['p1_room.js'], 'var got = localStorage.getItem(k);', "var got = localStorage.getItem('test:' + k);"), 'localStorage.setItem(k, v);', "localStorage.setItem('test:' + k, v);")      # its own saved state
-T['p6a_synth_model.js'] = patch(T['p6a_synth_model.js'], "knob('mftype', 762, 135, mm(21), 'Type', 0, ORG2).detents = 7;", "knob('mftype', 762, 135, mm(21), 'Type', 0, ORG2).detents = 17;")
+T['p6a_synth_model.js'] = patch(T['p6a_synth_model.js'], "K('mftype', 762, 135, 38, 's', 'Type', 0).detents = 7;", "K('mftype', 762, 135, 38, 's', 'Type', 0).detents = 17;")
 T['p6b_synth_engine.js'] = patch(patch(T['p6b_synth_engine.js'], 'mftype:o.t / 7,', 'mftype:o.t / 17,'), "case 'mftype': var nt = Math.round(v * 7);", "case 'mftype': var nt = Math.round(v * 17);")      # eighteen types on the TYPE knob
 T['p11_ambika.js'] = patch(T['p11_ambika.js'], 'MFENG[', 'MFENG0[', 4)
 m8 = T['p8_mixer.js']
