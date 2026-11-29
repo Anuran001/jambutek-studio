@@ -298,7 +298,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.305</span>
+    <span id="verFps">studio v0.306</span>
   </div>
 </div>
 
@@ -330,7 +330,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.305</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.306</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -356,7 +356,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
   <div class="keys desk" id="hudMf" hidden><b>Click</b> or drag across the keys &middot; <b>scroll</b> or <b>drag</b> knobs, strips and matrix dots &middot; <b>click</b> an encoder to push it<br><b>A W S E D F T G Y H U J K O L P</b> play notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Space</b> play / stop &middot; <b>Enter</b> drums &middot; <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudBs" hidden><b>Click</b> or drag across the keys &middot; <b>scroll</b> or <b>drag</b> knobs, faders and wheels &middot; <b>click</b> switches to flip them<br><b>A W S E D F T G Y H U J K O L P</b> play notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Space</b> arp on / off &middot; <b>Enter</b> drums &middot; <b>Esc</b> steps back</div>
   <div class="keys desk cols" id="hudMx" hidden><div><i>Mixer controls</i><b>Scroll</b> or <b>drag</b> knobs and faders<br><b>Double-click</b> a knob or fader to reset<br><b>Click</b> to toggle buttons</div><div><i>Keyboard shortcuts</i><b>1</b>&ndash;<b>10</b>: mute <span>(0 is 10)</span><br><b>Shift</b> + <b>1</b>&ndash;<b>10</b>: solo<br><b>Space</b>: start / stop sequence</div><div><i>&nbsp;</i><b>Q</b>: look up <span>(hold)</span><br><b>E</b> / <b>Esc</b>: step away</div></div>
-  <div class="keys desk cols" id="hudSn" hidden><div><i>Sequencer controls</i><b>Scroll</b> or <b>drag</b> knobs<br><b>Double-click</b> knobs to reset<br><b>Click</b> to toggle buttons<br><b>Hold</b> reset, clear and random</div><div><i>Keyboard shortcuts</i><b>1</b>&ndash;<b>8</b>: toggle gates 1&ndash;8<br><b>Shift</b> + <b>1</b>&ndash;<b>8</b>: toggle gates 9&ndash;16<br><b>Space</b>: start / stop sequence</div><div><i>&nbsp;</i><b>Q</b>: swap to instrument<br><b>Ctrl</b> + <b>Z</b>: undo<br><b>Ctrl</b> + <b>C</b> / <b>V</b>: copy / paste the pattern<br><b>E</b> / <b>Esc</b>: step away</div></div>
+  <div class="keys desk cols" id="hudSn" hidden><div><i>Sequencer controls</i><b>Scroll</b> or <b>drag</b> knobs<br><b>Double-click</b> knobs to reset<br><b>Click</b> to toggle buttons<br><b>Hold</b> reset, clear and random</div><div><i>Keyboard shortcuts</i><b>1</b>&ndash;<b>8</b>: toggle gates 1&ndash;8<br><b>Shift</b> + <b>1</b>&ndash;<b>8</b>: toggle gates 9&ndash;16<br><b>Shift</b> + <b>scroll</b> a note: up or down an octave<br><b>Ctrl</b> + <b>drag</b> a step: move its note<br><b>Space</b>: start / stop sequence</div><div><i>&nbsp;</i><b>Q</b>: swap to instrument<br><b>Ctrl</b> + <b>Z</b>: undo<br><b>Ctrl</b> + <b>C</b> / <b>V</b>: copy / paste the pattern<br><b>E</b> / <b>Esc</b>: step away</div></div>
   <div class="keys desk" id="hudEc" hidden><b>ECHO JELLY</b> (top) is fed by <b>SEND A</b> on the mixer, <b>BEEVERB</b> (bottom) by <b>SEND B</b> &middot; Beeverb: low <b>DENSITY</b> gives repeats, high a wash; <b>HALL</b> button picks the space &middot; <b>scroll</b> or <b>drag</b> the knobs &middot; <b>SYNC</b> locks the time to the tempo &middot; <b>BYPASS</b> (red) stops feeding it, the tail rings out<br><b>SCENESTER</b>: click an empty slot (or keys <b>1</b>&ndash;<b>4</b>) to store the whole room, a stored one to switch to it (on the next bar) &middot; <b>Shift + click</b> slots to chain them &middot; <b>COPY</b>, then two slots &middot; hold <b>CLEAR</b> to empty the one you are on<br><b>Enter</b> start / stop &middot; hold <b>Q</b> to look up at the room &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudBz" hidden>Video synth B, after Fosfora: it moves to the music and the drum machine&rsquo;s kick and snare &middot; the ten buttons pick the effect &middot; pots <b>A B C</b> shape it, <b>HUE</b> picks its one colour, <b>SPEED</b> sets its pace &middot; the big button freezes it<br>Its own screen shows the picture even when it is not on the roof &middot; the box on the right picks what the roof shows: <b>A</b>, <b>B</b> or <b>OFF</b> &middot; hold <b>Q</b> to look up at the room &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudZk" hidden>Four voices through one filter &middot; play it with <b>A W S E D F T G Y H U J K</b>, <b>Z</b> / <b>X</b> octave, or the four pads &middot; <b>scroll</b> or <b>drag</b> the knobs &middot; <b>click</b> the switches: LP / BP, POLY / ACID, THIN / FAT<br><b>WAVE</b>, <b>OCTAVE</b> and <b>HOLD</b> are the three buttons on the left &middot; <b>Q</b> hops to its sequencer &middot; <b>Enter</b> start / stop &middot; <b>E</b> or <b>Esc</b> steps back</div>
@@ -9054,7 +9054,13 @@ function update(now, dt){
   if (now > SN.msgUntil && SN.msgA){ SN.msgA = ''; SN.dirty = true; }
   if (SN.dirty){ SN.dirty = false; snPaintDisp(); }
 }
-DEVH[DK] = { label:snLabel, press:snPress, release:snRelease, ctl:snCtl, turn:snTurn };
+function snNoteGrab(i){ if (!SN.lanes[1].vals[i]){ snSay('STEP ' + (i + 1), 'no note to move'); return false; } snSay('MOVE STEP ' + (i + 1), 'drop it on another step', 6000); return true; }
+function snNoteMove(a, b){                          // the note on step a goes to step b: its pitch, velocity and chance with it. Step a is left switched off
+  if (b < 0 || b === a){ snSay('MOVE', 'cancelled'); return; }
+  snMark(); var P = SN.lanes; [0, 2, 3].forEach(function(l){ P[l].vals[b] = P[l].vals[a]; }); P[1].vals[b] = 1; P[1].vals[a] = 0;
+  snSync(); snSay('MOVED', 'step ' + (a + 1) + ' to ' + (b + 1), 1800); snSaveSoon();
+}
+DEVH[DK] = { label:snLabel, press:snPress, release:snRelease, ctl:snCtl, turn:snTurn, noteGrab:snNoteGrab, noteMove:snNoteMove };
 function patterns(def, jam){ var d0 = snDef(); SN.view = 0; SN.act = [1, 0, 0, 0]; SN.copy = null; SN.pgs = [d0.lanes, snDefaults().lanes, snBlankPg(), snBlankPg()]; if (!def) SN.pgs[1][1].vals = SN.pgs[1][1].vals.map(function(){ return 0; }); if (def){ SN.root = d0.root; SN.scale = d0.scale; SN.swing = d0.swing; }
   var jx = jam && DEF && DEF.snakes && DEF.snakes[K]; if (jx && typeof jx.out === 'number'){ SN.out = clamp(jx.out | 0, 0, 9); SN.cv = 0; }      // a saved jam also says which synth each Snake plays
   if (!def){                                                        // cleared: both pages empty with every knob at 12 o'clock (notes and velocity in the middle, gates off; probability stays at always), and the Snake's own settings back to how it starts
@@ -10908,13 +10914,15 @@ function act(hit, byTouch){
   if (ia === 'monitor'){ toast(M.playing ? 'Loud.' : 'Press START on the drum machine'); return; }
 }
 
-var look = null;
+var look = null, noteDrag = null;
 canvas.addEventListener('mousedown', function(e){ if (e.button === 1) e.preventDefault(); });      // the middle button pings; it must not start the browser's scroll
 canvas.addEventListener('pointerdown', function(e){
   unlock(); dimHint();
   if (e.button === 1){ e.preventDefault(); if (!SPEC.on) MP.ping(); return; }
   var isMouse = e.pointerType === 'mouse'; pointer.mouse = isMouse;
   var h = centred() ? aim() : aim(ndcOf(e)), c = e.button === 0 ? ctlOf(h) : null;
+  if (c && (e.ctrlKey || e.metaKey) && (c.cell != null || c.gate != null) && DEVH[c.dev] && DEVH[c.dev].noteGrab && !MP.guest){      /* Ctrl (or Cmd) and drag: carry a sequencer's note to another step */
+    var gi = c.cell != null ? c.cell : c.gate; if (DEVH[c.dev].noteGrab(gi)){ noteDrag = { dev:c.dev, from:gi }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} } return; }
   if (c && (isMouse || mode === 'tr')){ startCtl(c, e, h); return; }
   if (mode === 'tr') return;
   if (locked){ if (!SPEC.on) act(h, false); return; }
@@ -10947,12 +10955,13 @@ canvas.addEventListener('pointermove', function(e){
 });
 canvas.addEventListener('pointerleave', function(){ pointer.in = false; pointer.has = false; });
 function pointerDone(){
+  if (noteDrag){ var nd = noteDrag, tc = ctlOf(curAim()); noteDrag = null; DEVH[nd.dev].noteMove(nd.from, tc && tc.dev === nd.dev ? (tc.cell != null ? tc.cell : tc.gate != null ? tc.gate : -1) : -1); return; }
   if (drag || pressed){ endCtl(); return; }
   if (look && !look.moved && look.hit) act(look.hit, true);
   look = null;
 }
 canvas.addEventListener('pointerup', pointerDone);
-canvas.addEventListener('pointercancel', function(){ endCtl(true); look = null; });
+canvas.addEventListener('pointercancel', function(){ endCtl(true); look = null; noteDrag = null; });
 window.addEventListener('blur', function(){ MXSHIFT = false; endCtl(true); keys = {}; Object.keys(MF.kb).forEach(mfKbUp); Object.keys(BS.kb).forEach(bsKbUp); });
 canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 var wheelAcc = 0, wheelOn = null;
@@ -10968,6 +10977,7 @@ canvas.addEventListener('wheel', function(e){
     var n;
     if (Math.abs(dy) >= 50 && c.dev !== 'mf'){ n = dy > 0 ? 1 : -1; wheelAcc = 0; }      /* a mouse wheel's click (100 or so) is one notch: it used to count as two, so every other note was skipped. (The MiniFreak's knobs are left as they were) */
     else { wheelAcc += dy; n = Math.trunc(wheelAcc / 50); if (!n) return; wheelAcc -= n * 50; }      /* a trackpad's small movements add up */
+    if (e.shiftKey && c.cell != null && c.detents === 83){ var oc = Math.round(c.v * 83) - (n > 0 ? 12 : -12); if (oc >= 0 && oc <= 83) setCtl(c, oc / 83); return; }      /* a sequencer's note with Shift: an octave at a time */
     if (c.endless) turnCtl(c, -n); else setCtl(c, Math.round((c.v - n / c.detents) * c.detents) / c.detents);
   } else setCtl(c, c.v - dy / 100 * 0.04 * (e.shiftKey ? 0.15 : 1));      // Shift: fine steps
 }, { passive:false });
@@ -11073,7 +11083,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.305 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.306 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

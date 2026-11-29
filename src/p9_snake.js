@@ -384,7 +384,13 @@ function update(now, dt){
   if (now > SN.msgUntil && SN.msgA){ SN.msgA = ''; SN.dirty = true; }
   if (SN.dirty){ SN.dirty = false; snPaintDisp(); }
 }
-DEVH[DK] = { label:snLabel, press:snPress, release:snRelease, ctl:snCtl, turn:snTurn };
+function snNoteGrab(i){ if (!SN.lanes[1].vals[i]){ snSay('STEP ' + (i + 1), 'no note to move'); return false; } snSay('MOVE STEP ' + (i + 1), 'drop it on another step', 6000); return true; }
+function snNoteMove(a, b){                          // the note on step a goes to step b: its pitch, velocity and chance with it. Step a is left switched off
+  if (b < 0 || b === a){ snSay('MOVE', 'cancelled'); return; }
+  snMark(); var P = SN.lanes; [0, 2, 3].forEach(function(l){ P[l].vals[b] = P[l].vals[a]; }); P[1].vals[b] = 1; P[1].vals[a] = 0;
+  snSync(); snSay('MOVED', 'step ' + (a + 1) + ' to ' + (b + 1), 1800); snSaveSoon();
+}
+DEVH[DK] = { label:snLabel, press:snPress, release:snRelease, ctl:snCtl, turn:snTurn, noteGrab:snNoteGrab, noteMove:snNoteMove };
 function patterns(def, jam){ var d0 = snDef(); SN.view = 0; SN.act = [1, 0, 0, 0]; SN.copy = null; SN.pgs = [d0.lanes, snDefaults().lanes, snBlankPg(), snBlankPg()]; if (!def) SN.pgs[1][1].vals = SN.pgs[1][1].vals.map(function(){ return 0; }); if (def){ SN.root = d0.root; SN.scale = d0.scale; SN.swing = d0.swing; }
   var jx = jam && DEF && DEF.snakes && DEF.snakes[K]; if (jx && typeof jx.out === 'number'){ SN.out = clamp(jx.out | 0, 0, 9); SN.cv = 0; }      // a saved jam also says which synth each Snake plays
   if (!def){                                                        // cleared: both pages empty with every knob at 12 o'clock (notes and velocity in the middle, gates off; probability stays at always), and the Snake's own settings back to how it starts

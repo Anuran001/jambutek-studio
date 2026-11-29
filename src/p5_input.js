@@ -236,13 +236,15 @@ function act(hit, byTouch){
   if (ia === 'monitor'){ toast(M.playing ? 'Loud.' : 'Press START on the drum machine'); return; }
 }
 
-var look = null;
+var look = null, noteDrag = null;
 canvas.addEventListener('mousedown', function(e){ if (e.button === 1) e.preventDefault(); });      // the middle button pings; it must not start the browser's scroll
 canvas.addEventListener('pointerdown', function(e){
   unlock(); dimHint();
   if (e.button === 1){ e.preventDefault(); if (!SPEC.on) MP.ping(); return; }
   var isMouse = e.pointerType === 'mouse'; pointer.mouse = isMouse;
   var h = centred() ? aim() : aim(ndcOf(e)), c = e.button === 0 ? ctlOf(h) : null;
+  if (c && (e.ctrlKey || e.metaKey) && (c.cell != null || c.gate != null) && DEVH[c.dev] && DEVH[c.dev].noteGrab && !MP.guest){      /* Ctrl (or Cmd) and drag: carry a sequencer's note to another step */
+    var gi = c.cell != null ? c.cell : c.gate; if (DEVH[c.dev].noteGrab(gi)){ noteDrag = { dev:c.dev, from:gi }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} } return; }
   if (c && (isMouse || mode === 'tr')){ startCtl(c, e, h); return; }
   if (mode === 'tr') return;
   if (locked){ if (!SPEC.on) act(h, false); return; }
@@ -275,12 +277,13 @@ canvas.addEventListener('pointermove', function(e){
 });
 canvas.addEventListener('pointerleave', function(){ pointer.in = false; pointer.has = false; });
 function pointerDone(){
+  if (noteDrag){ var nd = noteDrag, tc = ctlOf(curAim()); noteDrag = null; DEVH[nd.dev].noteMove(nd.from, tc && tc.dev === nd.dev ? (tc.cell != null ? tc.cell : tc.gate != null ? tc.gate : -1) : -1); return; }
   if (drag || pressed){ endCtl(); return; }
   if (look && !look.moved && look.hit) act(look.hit, true);
   look = null;
 }
 canvas.addEventListener('pointerup', pointerDone);
-canvas.addEventListener('pointercancel', function(){ endCtl(true); look = null; });
+canvas.addEventListener('pointercancel', function(){ endCtl(true); look = null; noteDrag = null; });
 window.addEventListener('blur', function(){ MXSHIFT = false; endCtl(true); keys = {}; Object.keys(MF.kb).forEach(mfKbUp); Object.keys(BS.kb).forEach(bsKbUp); });
 canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 var wheelAcc = 0, wheelOn = null;
@@ -296,6 +299,7 @@ canvas.addEventListener('wheel', function(e){
     var n;
     if (Math.abs(dy) >= 50 && c.dev !== 'mf'){ n = dy > 0 ? 1 : -1; wheelAcc = 0; }      /* a mouse wheel's click (100 or so) is one notch: it used to count as two, so every other note was skipped. (The MiniFreak's knobs are left as they were) */
     else { wheelAcc += dy; n = Math.trunc(wheelAcc / 50); if (!n) return; wheelAcc -= n * 50; }      /* a trackpad's small movements add up */
+    if (e.shiftKey && c.cell != null && c.detents === 83){ var oc = Math.round(c.v * 83) - (n > 0 ? 12 : -12); if (oc >= 0 && oc <= 83) setCtl(c, oc / 83); return; }      /* a sequencer's note with Shift: an octave at a time */
     if (c.endless) turnCtl(c, -n); else setCtl(c, Math.round((c.v - n / c.detents) * c.detents) / c.detents);
   } else setCtl(c, c.v - dy / 100 * 0.04 * (e.shiftKey ? 0.15 : 1));      // Shift: fine steps
 }, { passive:false });
@@ -401,7 +405,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.305 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.306 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
