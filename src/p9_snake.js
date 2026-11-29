@@ -53,7 +53,7 @@ function spButton(id, r, name, o){
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; g.fillRect(e, e, W - 2 * e, H - 2 * e);
     if (st.prog > 0){ g.fillStyle = o.progCol || '#E0193C'; g.fillRect(e, e, (W - 2 * e) * Math.min(1, st.prog), H - 2 * e); }
     if (st.text){
-      var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, 0.92 * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + 'px "Pixel Game", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + 'px "Pixel Game", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
       st.text.forEach(function(s, i){ var y = H / 2 + (i - (n - 1) / 2) * fs * 0.95 + fs * 0.06;
         if (o.stroke){ g.lineWidth = fs * 0.14; g.strokeStyle = o.stroke; g.lineJoin = 'round'; g.strokeText(s, W / 2, y, W - 4 * e); }
         g.fillStyle = o.ink || '#000'; g.fillText(s, W / 2, y, W - 4 * e); });
@@ -75,6 +75,20 @@ function snCellAt(L, k){
   return SNSHAPE[L.shape][(i + L.shift) % 16];
 }
 function snDice(n){ var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+/* ---- recording: notes played by hand on an instrument reach every Serpent that is pointed at it ----
+   The instruments' own key functions are wrapped here, so none of their files change. A note another player plays is theirs to record. */
+var SNHAND = [], SNHOFF = [0, 12, 0, 0, 12, 24, 12, 0, 12, 0];      /* how far above the Serpent's note each instrument is played (see clock) */
+function snHand(o, m, vel){ if (typeof MP !== 'undefined' && MP && MP.applying) return; for (var i = 0; i < SNHAND.length; i++) SNHAND[i](o, m - SNHOFF[o], vel == null ? 0.8 : vel); }
+(function(){
+  var f1 = mfKeyDown; mfKeyDown = function(n, vel){ snHand(1, n, vel); return f1(n, vel); };
+  var f2 = bsKeyDown; bsKeyDown = function(n, vel){ snHand(2, n, vel); return f2(n, vel); };
+  var f3 = mbKeyDown; mbKeyDown = function(n){ snHand(3, n); return f3(n); };
+  var f4 = amKeyDown; amKeyDown = function(n, vel){ snHand(4, n, vel); return f4(n, vel); };
+  var f5 = tpKeyDown; tpKeyDown = function(n, vel){ snHand(5, n, vel); return f5(n, vel); };
+  var f6 = shKeyDown; shKeyDown = function(n){ snHand(6, n); return f6(n); };
+  var f8 = zkKeyDown; zkKeyDown = function(n){ snHand(8, n); return f8(n); };
+  var f7 = mcChord; mcChord = function(c, r, on){ if (on) snHand(7, 48 + (c % 12)); return f7(c, r, on); };      /* the chord machine: the chord's root */
+})();
 function makeSnake(K, HP, DEFOUT){
 var DK = 'sn' + K, PX = 'sn' + K + '_';
 function snDef(){ var d = snDefaults(), x = DEF && DEF.snakes && DEF.snakes[K];      // this Snake's own factory pattern, when the set has one
@@ -142,6 +156,8 @@ trKnob((PX + 'shift'), 950.7, 793.3, 'serp', SPPINK, '#FFFFFF', 'Start', 0).dete
 trKnob((PX + 'shape'), 1133.3, 793.3, 'serp', SPPINK, '#FFFFFF', 'Shape', 0, { endless:true });
 spButton((PX + 'reset'), [686.5, 962.5, 233, 93], 'Clear this lane on this pattern · hold', { bgref:SPPINK, ink:'#000000', bg:SPPINK });
 spButton((PX + 'rand'), [962.5, 962.5, 233, 93], 'Random this lane · hold', { bgref:SPPINK, ink:'#000000', bg:SPPINK });
+spButton((PX + 'rec'), [686.5, 1144, 233, 93], 'Record notes played on the instrument', { bg:'#FF1E1E', text:['RECORD', 'NOTES'], size:70, tight:1.35 });      /* in the panel under the lane buttons */
+spButton((PX + 'dub'), [962.5, 1144, 233, 93], 'Overdub', { text:['OVERDUB'], size:58 });
 /* the 16 cells: a knob for the lane's value, and under it the step's on/off button, which also shows the value */
 var SPCX = [1441.9, 1698.3, 1954.7, 2210.3], SPCY = [269.3, 604.9, 940.1, 1277.4], SPBX = [1360.4, 1616.4, 1872.4, 2128.4], SPBY = [369.2, 707.8, 1044.6, 1377.8];
 for (var sni = 0; sni < 16; sni++){ (function(i){ var c = trKnob((PX + 'c') + i, SPCX[i % 4], SPCY[(i / 4) | 0], 'serp', SPPINK, '#FFFFFF', 'Cell ' + (i + 1), 0); c.cell = i; })(sni); }
@@ -170,6 +186,8 @@ function snLabel(c){
   var L = SN.lanes[SN.page], id = c.id;
   if (c.di != null) return 'Direction: ' + SNDIR[c.di] + (L.dir === c.di ? ' · on' : ' · click');
   if (c.si != null) return 'Speed: ' + SNSPD[c.si][1] + (L.speed === c.si ? ' · on' : ' · click');
+  if (c.id === (PX + 'rec')) return SN.rec ? 'Recording what you play on ' + SNOUT[SN.out] + ' · click to stop' : 'Record notes: play them on ' + (SN.out ? SNOUT[SN.out] : 'the instrument') + ' and they are written into the patterns that are on';
+  if (c.id === (PX + 'dub')) return 'Overdub ' + (SN.dub ? 'on: recording keeps going round, new notes replace old' : 'off: recording stops once every pattern that is on has played through');
   if (c.oi != null) return 'Inst: ' + SNOUT[c.oi] + (SN.out === c.oi ? ' · playing' : ' · click');
   if (c.gate != null) return 'Step ' + (c.gate + 1) + ': ' + (SN.lanes[1].vals[c.gate] ? 'On' : 'Off') + ' · click to switch';
   if (c.cell != null) return SNLN[SN.page].charAt(0) + SNLN[SN.page].slice(1).toLowerCase() + ' ' + (c.cell + 1) + ': ' + snCellTxt(SN.page, L.vals[c.cell]) + ' · scroll or drag';
@@ -273,6 +291,9 @@ function snPress(c){
     SN.view = c.ab; snSync(); snSay('PAGE ' + 'ABCD'[c.ab], SN.act[c.ab] ? 'on' : 'off', 1600); return; }
   if (id === (PX + 'pcopy')){ SN.copy = SN.copy ? null : { src:null }; snSay('COPY', SN.copy ? 'press the page to copy' : 'cancelled', SN.copy ? 8000 : 1200); return; }
   if (c.tg != null){ snMark(); SN.act[c.tg] = SN.act[c.tg] ? 0 : 1; snSay('PAGE ' + 'ABCD'[c.tg], SN.act[c.tg] ? 'on' : 'off', 1800); SN.dirty = true; snSaveSoon(); return; }
+  if (id === (PX + 'rec')){ SN.rec = !SN.rec; SN.recEnd = null; SN.recQ = [];
+    snSay('RECORD', SN.rec ? (!SN.out ? 'pick an inst first' : !M.playing ? 'start the drums, then play' : 'play ' + SNOUT[SN.out]) : 'off', 2600); return; }
+  if (id === (PX + 'dub')){ SN.dub = !SN.dub; SN.recEnd = null; snSay('OVERDUB', SN.dub ? 'on: keeps recording' : 'off: one pass, then stops', 2600); return; }
   if (id === (PX + 'msolo')){ SN.mon = !SN.mon; snSay('SOLO', SN.mon ? 'only in your ears' : 'off', 1800); return; }
   if (c.pg != null){
     if (c.pg === 4){ if (SN.cc && !SN.learn){ SN.hold = { c:c, t0:performance.now(), done:false }; return; } snCustomClick(); return; }       // with something learned, wait: a short click acts on release, a long hold clears it   // the custom lane: first click with nothing learned, or a second click, listens for a knob
@@ -286,13 +307,29 @@ function snPress(c){
   }
   snSaveSoon();
 }
+SN.rec = false; SN.dub = false; SN.recEnd = null; SN.recQ = []; SN.recent = [];
+function snRecWrite(pg, cell, v, vel){                 // a played note into a step: its pitch, its button on, its velocity, and always played
+  var P = SN.pgs[pg]; P[0].vals[cell] = v; P[1].vals[cell] = 1; P[2].vals[SN.cell[2] >= 0 ? SN.cell[2] : cell] = clamp(Math.round(vel * 127), 1, 127); P[3].vals[SN.cell[3] >= 0 ? SN.cell[3] : cell] = 127;
+  if (pg === SN.view) snSync(); SN.dirty = true; snSaveSoon();
+}
+SNHAND.push(function(o, n, vel){
+  if (!SN.rec || SN.out !== o || !M.playing || !ac) return;
+  var root = RK.on ? RK.root : SN.root, v = n - 24 - root; while (v < 0) v += 12; while (v > 83) v -= 12;
+  var now = ac.currentTime, best = null; SN.recent.forEach(function(r){ var d = Math.abs(r.t - now); if (d <= r.d / 2 && (!best || d < best.d)) best = { r:r, d:d }; });
+  if (best) snRecWrite(best.r.pp, best.r.cell, v, vel); else SN.recQ.push({ v:v, vel:vel, at:now });      /* nearer the step still to come: it is written when that step is reached */
+});
 function clock(t, N, sd, sw){                       // one call per 16th from the drum machine
   var ev = [], swg = sw + SN.swing * 0.33, onP = [0, 1, 2, 3].filter(function(i){ return SN.act[i]; }), mute = !onP.length, pp = mute ? 0 : onP[Math.floor(N / 16) % onP.length], LS = SN.pgs[pp]; SN.playPg = mute ? -1 : pp;      // the patterns that are on play in turn, a bar each (A and B on: a bar of A, a bar of B, as before)
   [1, 2, 3, 4, 0].forEach(function(li, ord){ var L = LS[li], S = SNSPD[L.speed][0];
     for (var k = Math.ceil(N / S - 1e-6); k * S < N + 1 - 1e-6; k++){ var pos = k * S, r = Math.round(pos), on = Math.abs(pos - r) < 1e-6; ev.push([t + (pos - N) * sd + (on && r % 2 ? swg * sd : 0), ord, li, k, S]); } });
   ev.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
+  if (SN.rec && !SN.dub && !mute){ if (SN.recEnd == null) SN.recEnd = N + onP.length * 16; else if (N >= SN.recEnd){ SN.rec = false; SN.recEnd = null; SN.recQ = []; snSay('RECORD', 'done', 2200); } }      /* without overdub: once round every pattern that is on, then it stops */
   ev.forEach(function(e){
-    var li = e[2], L = LS[li], cell = snCellAt(L, e[3]); SN.cell[li] = cell; SN.vis.push({ t:e[0], l:li, c:cell }); if (li === 4 && SN.cc && !mute) SN.vis.push({ t:e[0], cc:L.vals[cell] / 127 });
+    var li = e[2], L = LS[li], cell = snCellAt(L, e[3]); SN.cell[li] = cell;
+    if (li === 0 && !mute){ var ed = sd * e[4], took = false;
+      SN.recent.push({ t:e[0], pp:pp, cell:cell, d:ed }); if (SN.recent.length > 8) SN.recent.shift();
+      if (SN.rec && SN.recQ.length){ SN.recQ = SN.recQ.filter(function(q){ if (q.at > e[0] + ed / 2) return true; if (q.at > e[0] - ed) { snRecWrite(pp, cell, q.v, q.vel); took = true; } return false; }); }
+      if (took){ SN.vis.push({ t:e[0], l:li, c:cell }); return; } }      /* a note played just ahead of this step lands on it; the hand has already sounded it, so the step keeps quiet this once */ SN.vis.push({ t:e[0], l:li, c:cell }); if (li === 4 && SN.cc && !mute) SN.vis.push({ t:e[0], cc:L.vals[cell] / 127 });
     if (mute || li !== 0 || !SN.out || !LS[1].vals[cell] || snDice(N * 31 + e[3] * 7 + K * 131) * 127 >= LS[3].vals[SN.cell[3]]) return;   // the step's own button, then its dice roll
     var n = snNote(L.vals[cell]), vel = clamp(LS[2].vals[SN.cell[2]] / 127, 0.05, 1), dur = sd * e[4] * 0.6;
     var o = SN.out; if (o === 1){ if (mfAudio()) mfNoteAt(n + 12, vel, e[0], dur); } else if (o === 2){ if (bsAudio()) bsNoteAt(n, vel, e[0], dur); } else if (o === 3) mbNoteAt(n, vel, e[0], dur); else if (o === 4) amNoteAt(n + 12, vel, e[0], dur); else if (o === 5) tpNoteAt(n + 24, vel, e[0], dur); else if (o === 6) shNoteAt(n + 12, vel, e[0], dur); else if (o === 8) zkNoteAt(n + 12, vel, e[0], dur); else if (o === 9) skSeqAt(n, vel, e[0], dur); else mcSeqAt(n, vel, e[0], dur);
@@ -334,6 +371,8 @@ function update(now, dt){
     else if (c.si != null) c.setBg(SN.lanes[SN.page].speed === c.si ? lane : SPGREY);
     else if (c.oi != null) c.setBg(SN.out === c.oi ? (c.oi ? spOutCol(c.oi) : '#FFFFFF') : '#000000');
     else if (c.id === (PX + 'reset') || c.id === (PX + 'rand')) c.setBg(lane);
+    else if (c.id === (PX + 'rec')) c.setBg(SN.rec && Math.floor(now / 260) % 2 ? '#FFFFFF' : '#FF1E1E');      /* flashes while recording */
+    else if (c.id === (PX + 'dub')) c.setBg(SN.dub ? '#3BFF6A' : '#FFFFFF');
     else if (c.tg != null){ var tt = SN.act[c.tg] ? 'ON' : 'OFF'; if (c.tgT !== tt){ c.tgT = tt; c.repaintFace(tt); } c.setBg(SN.act[c.tg] ? '#3BFF6A' : '#FF2A3C');      /* green ON, red OFF */ }
     else if (c.ab != null) c.setBg((SN.copy && SN.copy.src === c.ab) ? (Math.floor(now / 110) % 2 ? '#3BFF6A' : '#C9F7D4') : SN.view === c.ab ? '#3BFF6A' : M.playing && SN.playPg === c.ab ? '#B5F5C4' : '#FFFFFF');      /* the one shown: green. the one playing: pale green */
     else if (c.id === (PX + 'pcopy')) L = SN.copy ? (Math.floor(now / 160) % 2 ? 1 : 0.15) : 0;

@@ -35,3 +35,4 @@ full.save(os.path.join(out, 'serpent-faces.png'), optimize=True)
 plate.convert('RGB').save(os.path.join(out, 'serpent.jpg'), quality=88, optimize=True, progressive=True)
 import json; json.dump(BT, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'serpent_buttons.json'), 'w'))
 for f in ('serpent.jpg', 'serpent-faces.png'): print(f, os.path.getsize(os.path.join(out, f)) // 1024, 'KB')
+import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'serpent_recpanel.py')])      # the lower panel for RECORD NOTES and OVERDUB
