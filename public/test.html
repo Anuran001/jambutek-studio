@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.311</span>
+    <span id="verFps">studio v0.312</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.311</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.312</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -4907,7 +4907,7 @@ function dodec(g, r, fill){ g.beginPath(); for (var k = 0; k < 12; k++){ var a =
 var TRK = { big:{ r:62.75, seg:12 }, small:{ r:36, seg:24 }, tempo:{ r:123.5, seg:12 }, serp:{ r:64.7, seg:12 }, serpS:{ r:34.3, seg:12 }, fx:{ r:70.25, seg:12 },
   mxeq:{ r:65.35, seg:12, ring:51.1, cap:47.5, pw:11.1, pt:52.85, pl:49.2 }, mxf:{ r:61.4, seg:12, ring:48, cap:44.65, pw:10.4, pt:49.7, pl:46.2 },      /* the JBMX-10 mixer */
   mxsc:{ r:36.2, seg:12, ring:28.3, cap:26.35, pw:6.1, pt:29.3, pl:27.3 }, mxsend:{ r:52, seg:12, ring:0, cap:43, pw:8.5, pt:41, pl:36 },
-  cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 } };      /* the CHORDFROG */
+  scn:{ r:64.7, seg:12, ring:49.8, cap:44.8, pw:10, pt:46, pl:42 }, cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 } };      /* the CHORDFROG */
 var TRKTEX = {};                                    /* knob tops are shared by look: a SERPENT lane change just swaps which one its knobs wear */
 function trKnobTex(style, col, ptr){
   var key = style + col + ptr; if (TRKTEX[key]) return TRKTEX[key];
@@ -8500,13 +8500,13 @@ paintSC(); scTex = smoothTex(scC);
 HOST = ECG; LX = scx; LZ = scz; DEV = 'ec';
 var KBS = KB; KB = { host:ECG, x:function(px){ return scx(px / 8); }, z:function(py){ return scz(py / 8); }, px:SC / 8, faces:TRFACES };
 var SCBTN = [];
-[76.5, 292.5, 513.5, 736.5].forEach(function(x, j){ var b = spButton('scslot' + j, [x, 171.5, 184, 209], 'Scene ' + (j + 1), { text:[String(j + 1)], size:166 }); b.scn = true; b.slot = j; SCBTN.push(b); });
-var scCopyB = spButton('sccopy', [965.7, 174.5, 173, 91], 'Copy a scene', { bg:'#FFA83D', text:['COPY'], size:72 }); scCopyB.scn = true;
-var scClearB = spButton('scclear', [965.7, 289.5, 173, 93.9], 'Clear this scene', { bg:'#FF4B3D', text:['CLEAR'], size:72, progCol:'#FFFFFF' }); scClearB.scn = true;      /* while held, white fills across it */
+[62.3, 220.3, 378.3, 536.3].forEach(function(x, j){ var b = spButton('scslot' + j, [x, 188.5, 133, 209], 'Scene ' + (j + 1), { text:[String(j + 1)], size:166 }); b.scn = true; b.slot = j; SCBTN.push(b); });
+var scCopyB = spButton('sccopy', [710.3, 188.7, 173, 91], 'Copy a scene', { bg:'#FFA83D', text:['COPY'], size:72 }); scCopyB.scn = true;
+var scClearB = spButton('scclear', [709.4, 306.5, 173, 93.9], 'Clear this scene', { bg:'#FF4B3D', text:['CLEAR'], size:72, progCol:'#FFFFFF' }); scClearB.scn = true;      /* while held, white fills across it */
 /* BARS: a little screen showing the length, and a six-position knob under it (1, 2, 4, 8, 16, 32 bars per chained scene) */
-var scBarsD = spButton('scbarsd', [1173.5, 100, 116, 96], 'Bars per chained scene', { bg:'#0C1210', ink:'#3BFF6A', text:['x' + SCN.bars], size:74 }); scBarsD.scn = true; scBarsD.barsDisp = true;
-var scBarsK = trKnob('scbarsk', 1231.5, 296, 'mxf', '#FFFFFF', '#0B0B0D', 'Bars per chained scene', SCBARS.indexOf(SCN.bars) / (SCBARS.length - 1)); scBarsK.detents = SCBARS.length - 1; scBarsK.scn = true; scBarsK.barsKnob = true; scBarsK.def = 0.4;
-function scBarsShow(){ scBarsK.v = Math.max(0, SCBARS.indexOf(SCN.bars)) / (SCBARS.length - 1); scBarsK.show(); scBarsD.repaintFace('x' + SCN.bars); }
+var scBarsD = spButton('scbarsd', [927.3, 188.5, 182, 68], 'Bars per chained scene', { bg:'#000000', ink:'#5BFF4F', text:['X' + SCN.bars], size:80 }); scBarsD.scn = true; scBarsD.barsDisp = true;
+var scBarsK = trKnob('scbarsk', 1010.5, 337.7, 'scn', '#FFFFFF', '#0B0B0D', 'Bars per chained scene', SCBARS.indexOf(SCN.bars) / (SCBARS.length - 1)); scBarsK.detents = SCBARS.length - 1; scBarsK.scn = true; scBarsK.barsKnob = true; scBarsK.def = 0.4;
+function scBarsShow(){ scBarsK.v = Math.max(0, SCBARS.indexOf(SCN.bars)) / (SCBARS.length - 1); scBarsK.show(); scBarsD.repaintFace('X' + SCN.bars); }
 function scBarsSet(n){ if (n === SCN.bars){ scBarsShow(); return; } SCN.bars = n; scBarsShow(); scMetaSave(); toast('Chained scenes play ' + n + (n === 1 ? ' bar' : ' bars') + ' each'); }
 function scCtl(c){ if (c.barsKnob) scBarsSet(SCBARS[clamp(Math.round(c.v * (SCBARS.length - 1)), 0, SCBARS.length - 1)]); }
 KB = KBS;
@@ -11098,7 +11098,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.311 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.312 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

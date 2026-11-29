@@ -139,7 +139,7 @@ function dodec(g, r, fill){ g.beginPath(); for (var k = 0; k < 12; k++){ var a =
 var TRK = { big:{ r:62.75, seg:12 }, small:{ r:36, seg:24 }, tempo:{ r:123.5, seg:12 }, serp:{ r:64.7, seg:12 }, serpS:{ r:34.3, seg:12 }, fx:{ r:70.25, seg:12 },
   mxeq:{ r:65.35, seg:12, ring:51.1, cap:47.5, pw:11.1, pt:52.85, pl:49.2 }, mxf:{ r:61.4, seg:12, ring:48, cap:44.65, pw:10.4, pt:49.7, pl:46.2 },      /* the JBMX-10 mixer */
   mxsc:{ r:36.2, seg:12, ring:28.3, cap:26.35, pw:6.1, pt:29.3, pl:27.3 }, mxsend:{ r:52, seg:12, ring:0, cap:43, pw:8.5, pt:41, pl:36 },
-  cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 } };      /* the CHORDFROG */
+  scn:{ r:64.7, seg:12, ring:49.8, cap:44.8, pw:10, pt:46, pl:42 }, cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 } };      /* the CHORDFROG */
 var TRKTEX = {};                                    /* knob tops are shared by look: a SERPENT lane change just swaps which one its knobs wear */
 function trKnobTex(style, col, ptr){
   var key = style + col + ptr; if (TRKTEX[key]) return TRKTEX[key];

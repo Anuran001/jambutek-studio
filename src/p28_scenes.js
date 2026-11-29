@@ -110,13 +110,13 @@ paintSC(); scTex = smoothTex(scC);
 HOST = ECG; LX = scx; LZ = scz; DEV = 'ec';
 var KBS = KB; KB = { host:ECG, x:function(px){ return scx(px / 8); }, z:function(py){ return scz(py / 8); }, px:SC / 8, faces:TRFACES };
 var SCBTN = [];
-[76.5, 292.5, 513.5, 736.5].forEach(function(x, j){ var b = spButton('scslot' + j, [x, 171.5, 184, 209], 'Scene ' + (j + 1), { text:[String(j + 1)], size:166 }); b.scn = true; b.slot = j; SCBTN.push(b); });
-var scCopyB = spButton('sccopy', [965.7, 174.5, 173, 91], 'Copy a scene', { bg:'#FFA83D', text:['COPY'], size:72 }); scCopyB.scn = true;
-var scClearB = spButton('scclear', [965.7, 289.5, 173, 93.9], 'Clear this scene', { bg:'#FF4B3D', text:['CLEAR'], size:72, progCol:'#FFFFFF' }); scClearB.scn = true;      /* while held, white fills across it */
+[62.3, 220.3, 378.3, 536.3].forEach(function(x, j){ var b = spButton('scslot' + j, [x, 188.5, 133, 209], 'Scene ' + (j + 1), { text:[String(j + 1)], size:166 }); b.scn = true; b.slot = j; SCBTN.push(b); });
+var scCopyB = spButton('sccopy', [710.3, 188.7, 173, 91], 'Copy a scene', { bg:'#FFA83D', text:['COPY'], size:72 }); scCopyB.scn = true;
+var scClearB = spButton('scclear', [709.4, 306.5, 173, 93.9], 'Clear this scene', { bg:'#FF4B3D', text:['CLEAR'], size:72, progCol:'#FFFFFF' }); scClearB.scn = true;      /* while held, white fills across it */
 /* BARS: a little screen showing the length, and a six-position knob under it (1, 2, 4, 8, 16, 32 bars per chained scene) */
-var scBarsD = spButton('scbarsd', [1173.5, 100, 116, 96], 'Bars per chained scene', { bg:'#0C1210', ink:'#3BFF6A', text:['x' + SCN.bars], size:74 }); scBarsD.scn = true; scBarsD.barsDisp = true;
-var scBarsK = trKnob('scbarsk', 1231.5, 296, 'mxf', '#FFFFFF', '#0B0B0D', 'Bars per chained scene', SCBARS.indexOf(SCN.bars) / (SCBARS.length - 1)); scBarsK.detents = SCBARS.length - 1; scBarsK.scn = true; scBarsK.barsKnob = true; scBarsK.def = 0.4;
-function scBarsShow(){ scBarsK.v = Math.max(0, SCBARS.indexOf(SCN.bars)) / (SCBARS.length - 1); scBarsK.show(); scBarsD.repaintFace('x' + SCN.bars); }
+var scBarsD = spButton('scbarsd', [927.3, 188.5, 182, 68], 'Bars per chained scene', { bg:'#000000', ink:'#5BFF4F', text:['X' + SCN.bars], size:80 }); scBarsD.scn = true; scBarsD.barsDisp = true;
+var scBarsK = trKnob('scbarsk', 1010.5, 337.7, 'scn', '#FFFFFF', '#0B0B0D', 'Bars per chained scene', SCBARS.indexOf(SCN.bars) / (SCBARS.length - 1)); scBarsK.detents = SCBARS.length - 1; scBarsK.scn = true; scBarsK.barsKnob = true; scBarsK.def = 0.4;
+function scBarsShow(){ scBarsK.v = Math.max(0, SCBARS.indexOf(SCN.bars)) / (SCBARS.length - 1); scBarsK.show(); scBarsD.repaintFace('X' + SCN.bars); }
 function scBarsSet(n){ if (n === SCN.bars){ scBarsShow(); return; } SCN.bars = n; scBarsShow(); scMetaSave(); toast('Chained scenes play ' + n + (n === 1 ? ' bar' : ' bars') + ' each'); }
 function scCtl(c){ if (c.barsKnob) scBarsSet(SCBARS[clamp(Math.round(c.v * (SCBARS.length - 1)), 0, SCBARS.length - 1)]); }
 KB = KBS;
