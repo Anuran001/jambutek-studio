@@ -111,7 +111,7 @@ function snHelpPlace(){
   var on = SNHELP && mode === 'tr' && LEAN && /^sn\d/.test(LEAN.key); snHelpEl.hidden = !on; if (!on) return;
   snHelpV.set(-SNW / 2 * SC, 0, -SND / 2 * SC); LEAN.g.localToWorld(snHelpV); snHelpV.project(camera);      /* the plate's top left corner, on the screen */
   var r = canvas.getBoundingClientRect(), x = r.left + (snHelpV.x + 1) / 2 * r.width, y = r.top + (1 - snHelpV.y) / 2 * r.height, w = snHelpEl.offsetWidth;
-  snHelpEl.style.left = Math.max(8, Math.round(x - w - 14)) + 'px'; snHelpEl.style.top = Math.max(8, Math.round(y)) + 'px';
+  snHelpEl.style.left = Math.max(8, Math.round(x - w - r.width * 0.034)) + 'px';      /* clear of the Serpent's frame, which is wider than its plate */ snHelpEl.style.top = Math.max(8, Math.round(y)) + 'px';
 }
 function trPose(eye, look){
   var d = LEAN.d * Math.max(1, LEAN.asp / camera.aspect);
@@ -414,7 +414,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.314 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.315 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

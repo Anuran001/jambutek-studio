@@ -77,7 +77,7 @@ body{
 /* leaning over the drum machine */
 #trhud{ position:fixed; z-index:4; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom, 0px));
   display:grid; gap:8px; justify-items:center; width:min(760px, calc(100% - 32px)); pointer-events:none }
-#snHelp{ position:fixed; z-index:6; left:8px; top:8px; width:257px; box-sizing:border-box; padding:14px 13px 20px; background:#000; border:2px solid #fff; border-radius:10px; font:23px/21px "Merchant Copy", "Courier New", monospace; color:#fff; pointer-events:none; white-space:nowrap }
+#snHelp{ position:fixed; z-index:6; left:8px; top:8px; width:257px; box-sizing:border-box; padding:14px 13px 20px; background:rgba(6,6,9,.72); -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); border:2px solid #fff; border-radius:10px; font:23px/21px "Merchant Copy", "Courier New", monospace; color:#fff; pointer-events:none; white-space:nowrap }
 #snHelp[hidden]{ display:none } #snHelp b{ font-weight:normal; color:#FFFF67 }
 #snHelp h4, #snHelp h5{ margin:0; font:32px/30px "Merchant Copy", "Courier New", monospace; text-transform:uppercase; font-weight:normal } #snHelp h4{ color:#FFFF67; margin-bottom:16px } #snHelp h5{ margin-bottom:4px } #snHelp h5.gap{ margin-top:36px }
 #trhud .keys{ font-size:11px; color:rgba(216,216,216,.78); text-align:center; text-shadow:0 1px 0 #000, 0 0 6px #000; line-height:1.7 }
@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.314</span>
+    <span id="verFps">studio v0.315</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.314</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.315</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -10529,7 +10529,7 @@ function snHelpPlace(){
   var on = SNHELP && mode === 'tr' && LEAN && /^sn\d/.test(LEAN.key); snHelpEl.hidden = !on; if (!on) return;
   snHelpV.set(-SNW / 2 * SC, 0, -SND / 2 * SC); LEAN.g.localToWorld(snHelpV); snHelpV.project(camera);      /* the plate's top left corner, on the screen */
   var r = canvas.getBoundingClientRect(), x = r.left + (snHelpV.x + 1) / 2 * r.width, y = r.top + (1 - snHelpV.y) / 2 * r.height, w = snHelpEl.offsetWidth;
-  snHelpEl.style.left = Math.max(8, Math.round(x - w - 14)) + 'px'; snHelpEl.style.top = Math.max(8, Math.round(y)) + 'px';
+  snHelpEl.style.left = Math.max(8, Math.round(x - w - r.width * 0.034)) + 'px';      /* clear of the Serpent's frame, which is wider than its plate */ snHelpEl.style.top = Math.max(8, Math.round(y)) + 'px';
 }
 function trPose(eye, look){
   var d = LEAN.d * Math.max(1, LEAN.asp / camera.aspect);
@@ -10832,7 +10832,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.314 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.315 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
