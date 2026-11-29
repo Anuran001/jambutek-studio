@@ -38,7 +38,7 @@ DEVS.ec = { key:'ec', g:ECG, name:'Echo Jelly, Beeverb and Scenester', stand:dev
 DEVS.sc = { key:'sc', g:SCG, name:'Scratch box', stand:devStand(SCPOS), yaw:SCPOS.r, pitch:-0.42, d:0.62, asp:0.95, off:0.04, lookz:0.03, hud:'hudSc', keys:{ down:skKbDown, up:skKbUp, play:function(){ toggleSeq(); } } };
 FLOWS.forEach(function(f){ DEVS[f.key] = { key:f.key, g:f.G, name:'Video synth A', stand:devStand(f.pos), yaw:f.pos.r, pitch:-0.42, d:0.72, asp:1.9, off:0.04, lookz:0.05, hud:'hudPf' }; });
 DEVS.bz = { key:'bz', g:BZG, name:'Video synth B', stand:devStand(PGPOS), yaw:PGPOS.r, pitch:-0.42, d:0.52, asp:1.9, off:0.04, lookz:0.02, hud:'hudBz' };
-SNAKES.forEach(function(s){ DEVS[s.key] = { key:s.key, g:s.G, name:'Serpent sequencer', stand:devStand(s.hp), yaw:s.hp.r, pitch:-0.04, d:0.5, asp:1.75, off:0.05, lookz:0.02, hud:'hudSn' }; });
+SNAKES.forEach(function(s){ DEVS[s.key] = { key:s.key, g:s.G, name:'Serpent sequencer', stand:devStand(s.hp), yaw:s.hp.r, pitch:-0.04, d:0.5, asp:1.75, off:0.05, lookz:0.02, hud:'' }; });
 var LEAN = DEVS.tr, trBlend = 0;
 /* ---- detail culling: every knob, button, key and lamp is its own draw, about 3,000 in all. On each instrument they sit on the
    front of a slanted panel, so from behind the panel the body hides them anyway, and from across the room they are specks.
@@ -104,6 +104,15 @@ function texLodUpdate(now){
       if (far) E.big.dispose(); else E.small.dispose(); }      /* dispose only frees the copy on the graphics card: it is sent again the next time it is drawn */
   }
 }
+/* ---- the Serpent's help panel: opened by its ? button, it sits on the screen beside the Serpent (to its left) ---- */
+var SNHELP = false, snHelpEl = document.getElementById('snHelp'), snHelpV = new THREE.Vector3();
+function snHelpToggle(){ SNHELP = !SNHELP; snHelpPlace(); }
+function snHelpPlace(){
+  var on = SNHELP && mode === 'tr' && LEAN && /^sn\d/.test(LEAN.key); snHelpEl.hidden = !on; if (!on) return;
+  snHelpV.set(-SNW / 2 * SC, 0, -SND / 2 * SC); LEAN.g.localToWorld(snHelpV); snHelpV.project(camera);      /* the plate's top left corner, on the screen */
+  var r = canvas.getBoundingClientRect(), x = r.left + (snHelpV.x + 1) / 2 * r.width, y = r.top + (1 - snHelpV.y) / 2 * r.height, w = snHelpEl.offsetWidth;
+  snHelpEl.style.left = Math.max(8, Math.round(x - w - 14)) + 'px'; snHelpEl.style.top = Math.max(8, Math.round(y)) + 'px';
+}
 function trPose(eye, look){
   var d = LEAN.d * Math.max(1, LEAN.asp / camera.aspect);
   eye.set(0, d, LEAN.off * d / 0.7); LEAN.g.localToWorld(eye); look.set(0, 0, LEAN.lookz); LEAN.g.localToWorld(look);
@@ -147,7 +156,7 @@ function swapLean(){                                           // Q: between a s
 }
 function leaveTR(){
   if (mode !== 'tr') return;
-  mode = 'walk'; trhud.hidden = true; hintEl.hidden = false; endCtl(true); setHover(null);
+  mode = 'walk'; trhud.hidden = true; hintEl.hidden = false; endCtl(true); setHover(null); SNHELP = false; snHelpEl.hidden = true;
   Object.keys(MF.kb).forEach(mfKbUp); Object.keys(BS.kb).forEach(bsKbUp); Object.keys(AM.kb).forEach(amKbUp); Object.keys(TP.kb).forEach(tpKbUp); Object.keys(MB.kb).forEach(mbKbUp); Object.keys(MC.kb).forEach(mcKbUp); Object.keys(SH.kb).forEach(shKbUp); Object.keys(ZK.kb).forEach(zkKbUp);
   cam.x = LEAN.stand.x; cam.z = LEAN.stand.z; cam.yaw = cam.ty = LEAN.yaw; cam.pitch = cam.tp = LEAN.pitch; pointer.has = false;
   resize(); refreshLockUi();
@@ -405,7 +414,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.308 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.309 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
@@ -470,7 +479,7 @@ function frame(now){
   }
   hintUpdate(now);
   var wf = MP.specFov() || baseFov; if (Math.abs(camera.fov - wf) > 0.01){ camera.fov = Math.abs(camera.fov - wf) < 0.3 ? wf : lerp(camera.fov, wf, 1 - Math.exp(-dt * 12)); camera.updateProjectionMatrix(); }      // the top camera has its own, wider lens
-  camera.position.set(ex, ey, ez); camera.lookAt(lx2, ly2, lz2); camera.updateMatrixWorld(); lodUpdate(); texLodUpdate(now); stkTick();
+  camera.position.set(ex, ey, ez); camera.lookAt(lx2, ly2, lz2); camera.updateMatrixWorld(); lodUpdate(); texLodUpdate(now); stkTick(); if (SNHELP) snHelpPlace();
 
   /* what the crosshair (or mouse) is on */
   var cen = centred(), xs = cen && mode === 'walk'; if (xh.hidden === xs) xh.hidden = !xs;

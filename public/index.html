@@ -77,6 +77,9 @@ body{
 /* leaning over the drum machine */
 #trhud{ position:fixed; z-index:4; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom, 0px));
   display:grid; gap:8px; justify-items:center; width:min(760px, calc(100% - 32px)); pointer-events:none }
+#snHelp{ position:fixed; z-index:6; left:8px; top:8px; width:257px; box-sizing:border-box; padding:14px 13px 20px; background:#000; border:2px solid #fff; border-radius:10px; font:23px/21px "Merchant Copy", "Courier New", monospace; color:#fff; pointer-events:none; white-space:nowrap }
+#snHelp[hidden]{ display:none } #snHelp b{ font-weight:normal; color:#FFFF67 }
+#snHelp h4, #snHelp h5{ margin:0; font:32px/30px "Merchant Copy", "Courier New", monospace; text-transform:uppercase; font-weight:normal } #snHelp h4{ color:#FFFF67; margin-bottom:16px } #snHelp h5{ margin-bottom:4px } #snHelp h5.gap{ margin-top:36px }
 #trhud .keys{ font-size:11px; color:rgba(216,216,216,.78); text-align:center; text-shadow:0 1px 0 #000, 0 0 6px #000; line-height:1.7 }
 #trhud .keys b{ color:#FFE15A; font-weight:500 }
 #trhud .keys.cols{ display:flex; gap:36px; justify-content:center; text-align:left }
@@ -298,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.308</span>
+    <span id="verFps">studio v0.309</span>
   </div>
 </div>
 
@@ -330,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.308</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.309</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -351,6 +354,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
 <div id="toast"></div>
 <div id="lockmsg" hidden><b>Click</b> to look around<br>Esc frees the cursor</div>
 
+<div id="snHelp" hidden><h4>Serpent sequencer</h4><h5>Controlz</h5><b>Scroll</b> or <b>drag</b> knobs<br><b>Double-click</b> knobs to reset<br><b>Click/hold</b> to toggle buttons<h5 class="gap">Keyboard shortcutz</h5><b>1-8:</b> Toggle gates<br><b>Shift + 1-8:</b> Toggle gates<br><b>Space:</b> Start/Stop Sequence<br><b>Q:</b> Swap to Instrument<br><b>Ctrl + Z:</b> Undo<br><b>Ctrl C/V:</b> Copy/Paste Pattern<br><b>E/Esc:</b> Step Away<br><b>Shift + scroll:</b> Octave<br><b>Ctrl + drag:</b> Move Note</div>
 <div id="trhud" hidden>
   <div class="keys desk" id="hudTr"><b>Click</b> buttons and pads &middot; <b>scroll</b> or <b>drag up/down</b> on knobs and faders &middot; <b>double-click</b> a knob to reset it<br><b>Enter</b> start / stop &middot; in <b>TR-REC</b> keys <b>1</b>&ndash;<b>8</b> switch steps and <b>`</b> swaps between steps 1&ndash;8 and 9&ndash;16 (green bar) &middot; in <b>INST PLAY</b> <b>1</b>&ndash;<b>9</b>, <b>0</b>, <b>-</b> play the drums &middot; <b>Shift</b>+<b>1</b>&ndash;<b>8</b> pick the variation (A&ndash;H) to edit &middot; <b>Ctrl+C</b> / <b>Ctrl+V</b> copy and paste it<br>hold <b>Q</b> to look up at the room &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudMf" hidden><b>Click</b> or drag across the keys &middot; <b>scroll</b> or <b>drag</b> knobs, strips and matrix dots &middot; <b>click</b> an encoder to push it<br><b>A W S E D F T G Y H U J K O L P</b> play notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Space</b> play / stop &middot; <b>Enter</b> drums &middot; <b>Esc</b> steps back</div>
@@ -8486,13 +8490,14 @@ function spMask(r, bgref, ink){
 function spButton(id, r, name, o){
   var W2 = (r[2] + 5) * KB.px, D2 = (r[3] + 5) * KB.px, y0 = 0.003, k = Math.min(1.6, 240 / Math.max(r[2], r[3])), cv = mk(Math.round((r[2] + 5) * k), Math.round((r[3] + 5) * k)), t = trTex(cv);
   var topM = new THREE.MeshPhongMaterial({ color:0x4D4D4D, map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.62, shininess:10, specular:0x080808 });
-  var m = new THREE.Mesh(new THREE.BoxGeometry(W2, y0 * 2, D2), [TRSIDE, TRSIDE, topM, TRSIDE, TRSIDE, TRSIDE]); m.position.set(KB.x(r[0] + r[2] / 2), y0, KB.z(r[1] + r[3] / 2)); KB.host.add(m);
+  var m = o.round ? new THREE.Mesh(new THREE.CylinderGeometry(W2 / 2, W2 / 2, y0 * 2, 32), [TRSIDE, topM, TRSIDE]) : new THREE.Mesh(new THREE.BoxGeometry(W2, y0 * 2, D2), [TRSIDE, TRSIDE, topM, TRSIDE, TRSIDE, TRSIDE]);      /* o.round: a round button (the Serpent's ?) */
+  if (o.round) m.rotation.y = Math.PI / 2; m.position.set(KB.x(r[0] + r[2] / 2), y0, KB.z(r[1] + r[3] / 2)); KB.host.add(m);
   var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.02, D2 + 0.004), HITMAT); hit.position.set(m.position.x, 0.008, m.position.z); KB.host.add(hit);
   var st = { bg:o.bg || o.bgref || '#FFFFFF', prog:0, text:o.text || null, key:'' };
   function paint(){
     var key = st.bg + '|' + st.prog + '|' + (st.text ? st.text.join('/') : '') + '|' + !!(SPFACES && SPFACES.ok); if (key === st.key) return; st.key = key;
     var g = cv.getContext('2d'), W = cv.width, H = cv.height, e = 5 * k;
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; g.fillRect(e, e, W - 2 * e, H - 2 * e);
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; if (o.round){ g.beginPath(); g.arc(W / 2, H / 2, W / 2 - e * 1.5, 0, 7); g.fill(); } else g.fillRect(e, e, W - 2 * e, H - 2 * e);
     if (st.prog > 0){ g.fillStyle = o.progCol || '#E0193C'; g.fillRect(e, e, (W - 2 * e) * Math.min(1, st.prog), H - 2 * e); }
     if (st.text){
       var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + 'px "Pixel Game", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -8584,6 +8589,7 @@ spButton((PX + 'randall'), [362.5, 960.5, 225, 95], 'Random all lanes · hold', 
 trButton((PX + 'oprev'), [75.5, 1425.9, 32.2, 27.4], 'Inst: back', GRN).ostep = -1; trButton((PX + 'onext'), [114.1, 1425.9, 32.2, 27.4], 'Inst: next', GRN).ostep = 1;
 /* the top row */
 trButton((PX + 'msolo'), [660.5, 21.2, 134, 68], 'Solo this instrument in your own ears', 0x3A8BFF);
+spButton((PX + 'help'), [466.5, 23, 68, 68], 'Controls and keyboard shortcuts', { round:true, text:['?'], size:58 });      /* opens the help panel beside the Serpent */
 trKnob((PX + 'mmix'), 850.3, 55.3, 'serpS', '#FFFFFF', '#000000', 'Solo mix', 0);
 ['a', 'b', 'c', 'd'].forEach(function(l, i){ var x = 1460.5 + i * 166;      /* four patterns: a narrow letter button (show it) and its ON / OFF beside it */
   spButton((PX + 'p' + l), [x, 21.2, 62, 68], 'Pattern ' + l.toUpperCase(), { text:[l.toUpperCase()], size:59 }).ab = i;
@@ -8636,6 +8642,7 @@ function snLabel(c){
   switch (id){ case (PX + 'root'): return 'Root ' + NOTEN[SN.root] + ' · scroll or drag'; case (PX + 'scale'): return 'Scale: ' + SCALES[SN.scale][0] + ' · scroll or drag'; case (PX + 'steps'): return 'Steps ' + L.len + ' · scroll or drag'; case (PX + 'shift'): return 'Start ' + (L.shift + 1) + ' · scroll or drag';
     case (PX + 'swing'): return 'Swing ' + Math.round(SN.swing * 100) + ' · scroll or drag'; case (PX + 'shape'): return 'Shape ' + (L.shape + 1) + ' · scroll or drag'; case (PX + 'oprev'): case (PX + 'onext'): return 'Inst: ' + SNOUT[SN.out] + ' · click to step';
     case (PX + 'pta'): case (PX + 'ptb'): case (PX + 'ptc'): case (PX + 'ptd'): return 'Pattern ' + 'ABCD'[c.tg] + ' is ' + (SN.act[c.tg] ? 'on' : 'off') + ' · click · the ones that are on play in turn, a bar each';
+    case (PX + 'help'): return 'Controls and keyboard shortcuts · click';
     case (PX + 'msolo'): return 'Solo ' + (SN.mon ? 'on' : 'off') + ' · only you hear the change · click';
     case (PX + 'mmix'): return 'Solo mix ' + Math.round(SN.monMix * 100) + '% · how much of everything else you hear while solo is on';
     case (PX + 'pa'): case (PX + 'pb'): case (PX + 'pc'): case (PX + 'pd'): return 'Pattern ' + 'ABCD'[c.ab] + (SN.act[c.ab] ? ' · on' : ' · off') + (SN.copy ? (SN.copy.src == null ? ' · click to copy from it' : ' · click to paste here') : ' · click to show');
@@ -8736,6 +8743,7 @@ function snPress(c){
   if (id === (PX + 'rec')){ SN.rec = !SN.rec; SN.recEnd = null; SN.recQ = [];
     snSay('RECORD', SN.rec ? (!SN.out ? 'pick an inst first' : !M.playing ? 'start the drums, then play' : 'play ' + SNOUT[SN.out]) : 'off', 2600); return; }
   if (id === (PX + 'dub')){ SN.dub = !SN.dub; SN.recEnd = null; snSay('OVERDUB', SN.dub ? 'on: keeps recording' : 'off: one pass, then stops', 2600); return; }
+  if (id === (PX + 'help')){ snHelpToggle(); return; }
   if (id === (PX + 'msolo')){ SN.mon = !SN.mon; snSay('SOLO', SN.mon ? 'only in your ears' : 'off', 1800); return; }
   if (c.pg != null){
     if (c.pg === 4){ if (SN.cc && !SN.learn){ SN.hold = { c:c, t0:performance.now(), done:false }; return; } snCustomClick(); return; }       // with something learned, wait: a short click acts on release, a long hold clears it   // the custom lane: first click with nothing learned, or a second click, listens for a knob
@@ -8813,10 +8821,12 @@ function update(now, dt){
     else if (c.si != null) c.setBg(SN.lanes[SN.page].speed === c.si ? lane : SPGREY);
     else if (c.oi != null) c.setBg(SN.out === c.oi ? (c.oi ? spOutCol(c.oi) : '#FFFFFF') : '#000000');
     else if (c.id === (PX + 'reset') || c.id === (PX + 'rand')) c.setBg(lane);
+    else if (c.id === (PX + 'help')) c.setBg(SNHELP ? '#FFFF67' : '#FFFFFF');
     else if (c.id === (PX + 'rec')) c.setBg(SN.rec && Math.floor(now / 260) % 2 ? '#FFFFFF' : '#FF1E1E');      /* flashes while recording */
     else if (c.id === (PX + 'dub')) c.setBg(SN.dub ? '#3BFF6A' : '#FFFFFF');
     else if (c.tg != null){ var tt = SN.act[c.tg] ? 'ON' : 'OFF'; if (c.tgT !== tt){ c.tgT = tt; c.repaintFace(tt); } c.setBg(SN.act[c.tg] ? '#3BFF6A' : '#FF2A3C');      /* green ON, red OFF */ }
-    else if (c.ab != null) c.setBg((SN.copy && SN.copy.src === c.ab) ? (Math.floor(now / 110) % 2 ? '#3BFF6A' : '#C9F7D4') : SN.view === c.ab ? '#3BFF6A' : M.playing && SN.playPg === c.ab ? '#B5F5C4' : '#FFFFFF');      /* the one shown: green. the one playing: pale green */
+    else if (c.ab != null){ var fl = Math.floor(now / 170) % 2, pl = M.playing && SN.playPg === c.ab, vw = SN.view === c.ab;      /* the one shown: green. the one playing: flashing */
+      c.setBg((SN.copy && SN.copy.src === c.ab) ? (Math.floor(now / 110) % 2 ? '#3BFF6A' : '#C9F7D4') : pl ? (vw ? (fl ? '#3BFF6A' : '#D8FBE0') : (fl ? '#8DF5A8' : '#FFFFFF')) : vw ? '#3BFF6A' : '#FFFFFF'); }
     else if (c.id === (PX + 'pcopy')) L = SN.copy ? (Math.floor(now / 160) % 2 ? 1 : 0.15) : 0;
     else if (c.id === (PX + 'msolo')) L = SN.mon ? 1 : 0;
     if (c.down) L = Math.max(L, 0.8);
@@ -10450,7 +10460,7 @@ DEVS.ec = { key:'ec', g:ECG, name:'Echo Jelly, Beeverb and Scenester', stand:dev
 DEVS.sc = { key:'sc', g:SCG, name:'Scratch box', stand:devStand(SCPOS), yaw:SCPOS.r, pitch:-0.42, d:0.62, asp:0.95, off:0.04, lookz:0.03, hud:'hudSc', keys:{ down:skKbDown, up:skKbUp, play:function(){ toggleSeq(); } } };
 FLOWS.forEach(function(f){ DEVS[f.key] = { key:f.key, g:f.G, name:'Video synth A', stand:devStand(f.pos), yaw:f.pos.r, pitch:-0.42, d:0.72, asp:1.9, off:0.04, lookz:0.05, hud:'hudPf' }; });
 DEVS.bz = { key:'bz', g:BZG, name:'Video synth B', stand:devStand(PGPOS), yaw:PGPOS.r, pitch:-0.42, d:0.52, asp:1.9, off:0.04, lookz:0.02, hud:'hudBz' };
-SNAKES.forEach(function(s){ DEVS[s.key] = { key:s.key, g:s.G, name:'Serpent sequencer', stand:devStand(s.hp), yaw:s.hp.r, pitch:-0.04, d:0.5, asp:1.75, off:0.05, lookz:0.02, hud:'hudSn' }; });
+SNAKES.forEach(function(s){ DEVS[s.key] = { key:s.key, g:s.G, name:'Serpent sequencer', stand:devStand(s.hp), yaw:s.hp.r, pitch:-0.04, d:0.5, asp:1.75, off:0.05, lookz:0.02, hud:'' }; });
 var LEAN = DEVS.tr, trBlend = 0;
 /* ---- detail culling: every knob, button, key and lamp is its own draw, about 3,000 in all. On each instrument they sit on the
    front of a slanted panel, so from behind the panel the body hides them anyway, and from across the room they are specks.
@@ -10516,6 +10526,15 @@ function texLodUpdate(now){
       if (far) E.big.dispose(); else E.small.dispose(); }      /* dispose only frees the copy on the graphics card: it is sent again the next time it is drawn */
   }
 }
+/* ---- the Serpent's help panel: opened by its ? button, it sits on the screen beside the Serpent (to its left) ---- */
+var SNHELP = false, snHelpEl = document.getElementById('snHelp'), snHelpV = new THREE.Vector3();
+function snHelpToggle(){ SNHELP = !SNHELP; snHelpPlace(); }
+function snHelpPlace(){
+  var on = SNHELP && mode === 'tr' && LEAN && /^sn\d/.test(LEAN.key); snHelpEl.hidden = !on; if (!on) return;
+  snHelpV.set(-SNW / 2 * SC, 0, -SND / 2 * SC); LEAN.g.localToWorld(snHelpV); snHelpV.project(camera);      /* the plate's top left corner, on the screen */
+  var r = canvas.getBoundingClientRect(), x = r.left + (snHelpV.x + 1) / 2 * r.width, y = r.top + (1 - snHelpV.y) / 2 * r.height, w = snHelpEl.offsetWidth;
+  snHelpEl.style.left = Math.max(8, Math.round(x - w - 14)) + 'px'; snHelpEl.style.top = Math.max(8, Math.round(y)) + 'px';
+}
 function trPose(eye, look){
   var d = LEAN.d * Math.max(1, LEAN.asp / camera.aspect);
   eye.set(0, d, LEAN.off * d / 0.7); LEAN.g.localToWorld(eye); look.set(0, 0, LEAN.lookz); LEAN.g.localToWorld(look);
@@ -10559,7 +10578,7 @@ function swapLean(){                                           // Q: between a s
 }
 function leaveTR(){
   if (mode !== 'tr') return;
-  mode = 'walk'; trhud.hidden = true; hintEl.hidden = false; endCtl(true); setHover(null);
+  mode = 'walk'; trhud.hidden = true; hintEl.hidden = false; endCtl(true); setHover(null); SNHELP = false; snHelpEl.hidden = true;
   Object.keys(MF.kb).forEach(mfKbUp); Object.keys(BS.kb).forEach(bsKbUp); Object.keys(AM.kb).forEach(amKbUp); Object.keys(TP.kb).forEach(tpKbUp); Object.keys(MB.kb).forEach(mbKbUp); Object.keys(MC.kb).forEach(mcKbUp); Object.keys(SH.kb).forEach(shKbUp); Object.keys(ZK.kb).forEach(zkKbUp);
   cam.x = LEAN.stand.x; cam.z = LEAN.stand.z; cam.yaw = cam.ty = LEAN.yaw; cam.pitch = cam.tp = LEAN.pitch; pointer.has = false;
   resize(); refreshLockUi();
@@ -10817,7 +10836,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.308 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.309 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
@@ -10882,7 +10901,7 @@ function frame(now){
   }
   hintUpdate(now);
   var wf = MP.specFov() || baseFov; if (Math.abs(camera.fov - wf) > 0.01){ camera.fov = Math.abs(camera.fov - wf) < 0.3 ? wf : lerp(camera.fov, wf, 1 - Math.exp(-dt * 12)); camera.updateProjectionMatrix(); }      // the top camera has its own, wider lens
-  camera.position.set(ex, ey, ez); camera.lookAt(lx2, ly2, lz2); camera.updateMatrixWorld(); lodUpdate(); texLodUpdate(now); stkTick();
+  camera.position.set(ex, ey, ez); camera.lookAt(lx2, ly2, lz2); camera.updateMatrixWorld(); lodUpdate(); texLodUpdate(now); stkTick(); if (SNHELP) snHelpPlace();
 
   /* what the crosshair (or mouse) is on */
   var cen = centred(), xs = cen && mode === 'walk'; if (xh.hidden === xs) xh.hidden = !xs;

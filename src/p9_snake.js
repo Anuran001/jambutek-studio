@@ -44,13 +44,14 @@ function spMask(r, bgref, ink){
 function spButton(id, r, name, o){
   var W2 = (r[2] + 5) * KB.px, D2 = (r[3] + 5) * KB.px, y0 = 0.003, k = Math.min(1.6, 240 / Math.max(r[2], r[3])), cv = mk(Math.round((r[2] + 5) * k), Math.round((r[3] + 5) * k)), t = trTex(cv);
   var topM = new THREE.MeshPhongMaterial({ color:0x4D4D4D, map:t, emissive:0xffffff, emissiveMap:t, emissiveIntensity:0.62, shininess:10, specular:0x080808 });
-  var m = new THREE.Mesh(new THREE.BoxGeometry(W2, y0 * 2, D2), [TRSIDE, TRSIDE, topM, TRSIDE, TRSIDE, TRSIDE]); m.position.set(KB.x(r[0] + r[2] / 2), y0, KB.z(r[1] + r[3] / 2)); KB.host.add(m);
+  var m = o.round ? new THREE.Mesh(new THREE.CylinderGeometry(W2 / 2, W2 / 2, y0 * 2, 32), [TRSIDE, topM, TRSIDE]) : new THREE.Mesh(new THREE.BoxGeometry(W2, y0 * 2, D2), [TRSIDE, TRSIDE, topM, TRSIDE, TRSIDE, TRSIDE]);      /* o.round: a round button (the Serpent's ?) */
+  if (o.round) m.rotation.y = Math.PI / 2; m.position.set(KB.x(r[0] + r[2] / 2), y0, KB.z(r[1] + r[3] / 2)); KB.host.add(m);
   var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.02, D2 + 0.004), HITMAT); hit.position.set(m.position.x, 0.008, m.position.z); KB.host.add(hit);
   var st = { bg:o.bg || o.bgref || '#FFFFFF', prog:0, text:o.text || null, key:'' };
   function paint(){
     var key = st.bg + '|' + st.prog + '|' + (st.text ? st.text.join('/') : '') + '|' + !!(SPFACES && SPFACES.ok); if (key === st.key) return; st.key = key;
     var g = cv.getContext('2d'), W = cv.width, H = cv.height, e = 5 * k;
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; g.fillRect(e, e, W - 2 * e, H - 2 * e);
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; if (o.round){ g.beginPath(); g.arc(W / 2, H / 2, W / 2 - e * 1.5, 0, 7); g.fill(); } else g.fillRect(e, e, W - 2 * e, H - 2 * e);
     if (st.prog > 0){ g.fillStyle = o.progCol || '#E0193C'; g.fillRect(e, e, (W - 2 * e) * Math.min(1, st.prog), H - 2 * e); }
     if (st.text){
       var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + 'px "Pixel Game", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -142,6 +143,7 @@ spButton((PX + 'randall'), [362.5, 960.5, 225, 95], 'Random all lanes · hold', 
 trButton((PX + 'oprev'), [75.5, 1425.9, 32.2, 27.4], 'Inst: back', GRN).ostep = -1; trButton((PX + 'onext'), [114.1, 1425.9, 32.2, 27.4], 'Inst: next', GRN).ostep = 1;
 /* the top row */
 trButton((PX + 'msolo'), [660.5, 21.2, 134, 68], 'Solo this instrument in your own ears', 0x3A8BFF);
+spButton((PX + 'help'), [466.5, 23, 68, 68], 'Controls and keyboard shortcuts', { round:true, text:['?'], size:58 });      /* opens the help panel beside the Serpent */
 trKnob((PX + 'mmix'), 850.3, 55.3, 'serpS', '#FFFFFF', '#000000', 'Solo mix', 0);
 ['a', 'b', 'c', 'd'].forEach(function(l, i){ var x = 1460.5 + i * 166;      /* four patterns: a narrow letter button (show it) and its ON / OFF beside it */
   spButton((PX + 'p' + l), [x, 21.2, 62, 68], 'Pattern ' + l.toUpperCase(), { text:[l.toUpperCase()], size:59 }).ab = i;
@@ -194,6 +196,7 @@ function snLabel(c){
   switch (id){ case (PX + 'root'): return 'Root ' + NOTEN[SN.root] + ' · scroll or drag'; case (PX + 'scale'): return 'Scale: ' + SCALES[SN.scale][0] + ' · scroll or drag'; case (PX + 'steps'): return 'Steps ' + L.len + ' · scroll or drag'; case (PX + 'shift'): return 'Start ' + (L.shift + 1) + ' · scroll or drag';
     case (PX + 'swing'): return 'Swing ' + Math.round(SN.swing * 100) + ' · scroll or drag'; case (PX + 'shape'): return 'Shape ' + (L.shape + 1) + ' · scroll or drag'; case (PX + 'oprev'): case (PX + 'onext'): return 'Inst: ' + SNOUT[SN.out] + ' · click to step';
     case (PX + 'pta'): case (PX + 'ptb'): case (PX + 'ptc'): case (PX + 'ptd'): return 'Pattern ' + 'ABCD'[c.tg] + ' is ' + (SN.act[c.tg] ? 'on' : 'off') + ' · click · the ones that are on play in turn, a bar each';
+    case (PX + 'help'): return 'Controls and keyboard shortcuts · click';
     case (PX + 'msolo'): return 'Solo ' + (SN.mon ? 'on' : 'off') + ' · only you hear the change · click';
     case (PX + 'mmix'): return 'Solo mix ' + Math.round(SN.monMix * 100) + '% · how much of everything else you hear while solo is on';
     case (PX + 'pa'): case (PX + 'pb'): case (PX + 'pc'): case (PX + 'pd'): return 'Pattern ' + 'ABCD'[c.ab] + (SN.act[c.ab] ? ' · on' : ' · off') + (SN.copy ? (SN.copy.src == null ? ' · click to copy from it' : ' · click to paste here') : ' · click to show');
@@ -294,6 +297,7 @@ function snPress(c){
   if (id === (PX + 'rec')){ SN.rec = !SN.rec; SN.recEnd = null; SN.recQ = [];
     snSay('RECORD', SN.rec ? (!SN.out ? 'pick an inst first' : !M.playing ? 'start the drums, then play' : 'play ' + SNOUT[SN.out]) : 'off', 2600); return; }
   if (id === (PX + 'dub')){ SN.dub = !SN.dub; SN.recEnd = null; snSay('OVERDUB', SN.dub ? 'on: keeps recording' : 'off: one pass, then stops', 2600); return; }
+  if (id === (PX + 'help')){ snHelpToggle(); return; }
   if (id === (PX + 'msolo')){ SN.mon = !SN.mon; snSay('SOLO', SN.mon ? 'only in your ears' : 'off', 1800); return; }
   if (c.pg != null){
     if (c.pg === 4){ if (SN.cc && !SN.learn){ SN.hold = { c:c, t0:performance.now(), done:false }; return; } snCustomClick(); return; }       // with something learned, wait: a short click acts on release, a long hold clears it   // the custom lane: first click with nothing learned, or a second click, listens for a knob
@@ -371,10 +375,12 @@ function update(now, dt){
     else if (c.si != null) c.setBg(SN.lanes[SN.page].speed === c.si ? lane : SPGREY);
     else if (c.oi != null) c.setBg(SN.out === c.oi ? (c.oi ? spOutCol(c.oi) : '#FFFFFF') : '#000000');
     else if (c.id === (PX + 'reset') || c.id === (PX + 'rand')) c.setBg(lane);
+    else if (c.id === (PX + 'help')) c.setBg(SNHELP ? '#FFFF67' : '#FFFFFF');
     else if (c.id === (PX + 'rec')) c.setBg(SN.rec && Math.floor(now / 260) % 2 ? '#FFFFFF' : '#FF1E1E');      /* flashes while recording */
     else if (c.id === (PX + 'dub')) c.setBg(SN.dub ? '#3BFF6A' : '#FFFFFF');
     else if (c.tg != null){ var tt = SN.act[c.tg] ? 'ON' : 'OFF'; if (c.tgT !== tt){ c.tgT = tt; c.repaintFace(tt); } c.setBg(SN.act[c.tg] ? '#3BFF6A' : '#FF2A3C');      /* green ON, red OFF */ }
-    else if (c.ab != null) c.setBg((SN.copy && SN.copy.src === c.ab) ? (Math.floor(now / 110) % 2 ? '#3BFF6A' : '#C9F7D4') : SN.view === c.ab ? '#3BFF6A' : M.playing && SN.playPg === c.ab ? '#B5F5C4' : '#FFFFFF');      /* the one shown: green. the one playing: pale green */
+    else if (c.ab != null){ var fl = Math.floor(now / 170) % 2, pl = M.playing && SN.playPg === c.ab, vw = SN.view === c.ab;      /* the one shown: green. the one playing: flashing */
+      c.setBg((SN.copy && SN.copy.src === c.ab) ? (Math.floor(now / 110) % 2 ? '#3BFF6A' : '#C9F7D4') : pl ? (vw ? (fl ? '#3BFF6A' : '#D8FBE0') : (fl ? '#8DF5A8' : '#FFFFFF')) : vw ? '#3BFF6A' : '#FFFFFF'); }
     else if (c.id === (PX + 'pcopy')) L = SN.copy ? (Math.floor(now / 160) % 2 ? 1 : 0.15) : 0;
     else if (c.id === (PX + 'msolo')) L = SN.mon ? 1 : 0;
     if (c.down) L = Math.max(L, 0.8);
