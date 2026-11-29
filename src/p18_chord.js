@@ -41,7 +41,7 @@ paintMC(); mcTex = smoothTex(mcC);
 (function(){
   var W2 = MCW * SC, D2 = MCD * SC, TH = 0.055;
   var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x404040, map:mcTex, emissive:0xffffff, emissiveMap:mcTex, emissiveIntensity:0.78, shininess:8, specular:0x000000 })); top.rotation.x = -Math.PI / 2; MCG.add(top);
-  var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.01, TH, D2 + 0.01), new THREE.MeshPhongMaterial({ color:0x1A1A1B, shininess:30, specular:0x222222, flatShading:true })); body.position.y = -TH / 2 - 0.0015; MCG.add(body);
+  var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.01, TH, D2 + 0.01), new THREE.MeshPhongMaterial({ color:0x6E6F22, emissive:0xECEE4A, emissiveIntensity:0.55, shininess:8, specular:0x000000, flatShading:true })); body.position.y = -TH / 2 - 0.0015; MCG.add(body);      /* the sides: the plate's yellow */
   standFor(MCY, MCG, W2, D2, TH, MCH, MCTILT, 0.2); devBody(MCY, 'mc'); BLOCKS.push(devBlock(MCPOS, 0.4));
   var d = new THREE.Mesh(new THREE.PlaneGeometry(571 / 8 * SC, 178 / 8 * SC), new THREE.MeshBasicMaterial({ map:mcDispT })); d.rotation.x = -Math.PI / 2; d.position.set(mcx(1061.5 / 8), 0.0012, mcz(391 / 8)); d.userData.noShadow = true; d.userData.dev = 'mc'; MCG.add(d);
   var lamp = new THREE.PointLight(0xECEE4A, 0.5, 2.6, 1.6); lamp.position.set(0, 0.6, 0.25); MCY.add(lamp); MC.lamp = lamp;
