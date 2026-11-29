@@ -23,7 +23,7 @@ var xh = document.getElementById('xh'), xhLab = document.getElementById('xhLab')
 
 /* ================= leaning over an instrument ================= */
 var DEVS = {
-  tr:{ key:'tr', g:TRG, name:'drum machine', stand:devStand(TRPOS), yaw:TRPOS.r, pitch:-0.42, d:0.78, asp:1.6, off:0.06, lookz:0.03, hud:'hudTr' },
+  tr:{ key:'tr', g:TRG, name:'drum machine', stand:devStand(TRPOS), yaw:TRPOS.r, pitch:-0.42, d:0.78, asp:1.6, off:0.06, lookz:0.03, hud:'' },
   mf:{ key:'mf', g:MFG, name:'synth', stand:devStand(MFPOS), yaw:MFPOS.r, pitch:-0.42, d:0.69, asp:1.78, off:0.04, lookz:0.02, hud:'hudMf', keys:{ down:mfKbDown, up:mfKbUp, play:function(){ press(CT.mfplay); release(CT.mfplay); } } },
   bs:{ key:'bs', g:BSG, name:'bass synth', stand:devStand(BSPOS), yaw:BSPOS.r, pitch:-0.42, d:0.66, asp:1.6, off:0.05, lookz:0.025, hud:'hudBs', keys:{ down:bsKbDown, up:bsKbUp, play:function(){ press(CT.bson); release(CT.bson); } } },
   zk:{ key:'zk', g:ZKG, name:'Kit synth', stand:devStand(ZKPOS), yaw:ZKPOS.r, pitch:-0.42, d:0.42, asp:1.35, off:0.04, lookz:0.005, hud:'hudZk', keys:{ down:zkKbDown, up:zkKbUp, play:function(){ toggleSeq(); } } },
@@ -108,8 +108,9 @@ function texLodUpdate(now){
 var SNHELP = false, snHelpEl = document.getElementById('snHelp'), snHelpV = new THREE.Vector3();
 function snHelpToggle(){ SNHELP = !SNHELP; snHelpPlace(); }
 function snHelpPlace(){
-  var on = SNHELP && mode === 'tr' && LEAN && /^sn\d/.test(LEAN.key); snHelpEl.hidden = !on; if (!on) return;
-  snHelpV.set(-SNW / 2 * SC, 0, -SND / 2 * SC); LEAN.g.localToWorld(snHelpV); snHelpV.project(camera);      /* the plate's top left corner, on the screen */
+  var sn = !!LEAN && /^sn\d/.test(LEAN.key), tr = LEAN === DEVS.tr, on = SNHELP && mode === 'tr' && (sn || tr); snHelpEl.hidden = !on; if (!on) return;      /* the Serpents and the DRUMBU-8 have one */
+  snHelpEl.firstChild.hidden = !sn; snHelpEl.lastChild.hidden = sn;
+  if (sn) snHelpV.set(-SNW / 2 * SC, 0, -SND / 2 * SC); else snHelpV.set(lx(0), 0, lz(0)); LEAN.g.localToWorld(snHelpV); snHelpV.project(camera);      /* the plate's top left corner, on the screen */
   var r = canvas.getBoundingClientRect(), x = r.left + (snHelpV.x + 1) / 2 * r.width, y = r.top + (1 - snHelpV.y) / 2 * r.height, w = snHelpEl.offsetWidth;
   snHelpEl.style.left = Math.max(8, Math.round(x - w - r.width * 0.034)) + 'px';      /* clear of the Serpent's frame, which is wider than its plate */ snHelpEl.style.top = Math.max(8, Math.round(y)) + 'px';
 }
@@ -414,7 +415,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.315 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.316 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

@@ -77,8 +77,8 @@ body{
 /* leaning over the drum machine */
 #trhud{ position:fixed; z-index:4; left:50%; transform:translateX(-50%); bottom:calc(14px + env(safe-area-inset-bottom, 0px));
   display:grid; gap:8px; justify-items:center; width:min(760px, calc(100% - 32px)); pointer-events:none }
-#snHelp{ position:fixed; z-index:6; left:8px; top:8px; width:257px; box-sizing:border-box; padding:14px 13px 20px; background:rgba(6,6,9,.72); -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); border:2px solid #fff; border-radius:10px; font:23px/21px "Merchant Copy", "Courier New", monospace; color:#fff; pointer-events:none; white-space:nowrap }
-#snHelp[hidden]{ display:none } #snHelp b{ font-weight:normal; color:#FFFF67 }
+#snHelp{ position:fixed; z-index:6; left:8px; top:8px; min-width:257px; box-sizing:border-box; padding:14px 13px 20px; background:rgba(6,6,9,.72); -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); border:2px solid #fff; border-radius:10px; font:23px/21px "Merchant Copy", "Courier New", monospace; color:#fff; pointer-events:none; white-space:nowrap }
+#snHelp[hidden], #snHelp > div[hidden]{ display:none } #snHelp b{ font-weight:normal; color:#FFFF67 }
 #snHelp h4, #snHelp h5{ margin:0; font:32px/30px "Merchant Copy", "Courier New", monospace; text-transform:uppercase; font-weight:normal } #snHelp h4{ color:#FFFF67; margin-bottom:16px } #snHelp h5{ margin-bottom:4px } #snHelp h5.gap{ margin-top:36px }
 #trhud .keys{ font-size:11px; color:rgba(216,216,216,.78); text-align:center; text-shadow:0 1px 0 #000, 0 0 6px #000; line-height:1.7 }
 #trhud .keys b{ color:#FFE15A; font-weight:500 }
@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.315</span>
+    <span id="verFps">studio v0.316</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.315</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.316</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -354,7 +354,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
 <div id="toast"></div>
 <div id="lockmsg" hidden><b>Click</b> to look around<br>Esc frees the cursor</div>
 
-<div id="snHelp" hidden><h4>Serpent sequencer</h4><h5>Controlz</h5><b>Scroll</b> or <b>drag</b> knobs<br><b>Double-click</b> knobs to reset<br><b>Click/hold</b> to toggle buttons<h5 class="gap">Keyboard shortcutz</h5><b>1-8:</b> Toggle gates<br><b>Shift + 1-8:</b> Toggle gates<br><b>Space:</b> Start/Stop Sequence<br><b>Q:</b> Swap to Instrument<br><b>Ctrl + Z:</b> Undo<br><b>Ctrl C/V:</b> Copy/Paste Pattern<br><b>E/Esc:</b> Step Away<br><b>Shift + scroll:</b> Octave<br><b>Ctrl + drag:</b> Move Note</div>
+<div id="snHelp" hidden><div><h4>Serpent sequencer</h4><h5>Controlz</h5><b>Scroll</b> or <b>drag</b> knobs<br><b>Double-click</b> knobs to reset<br><b>Click/hold</b> to toggle buttons<h5 class="gap">Keyboard shortcutz</h5><b>1-8:</b> Toggle gates<br><b>Shift + 1-8:</b> Toggle gates<br><b>Space:</b> Start/Stop Sequence<br><b>Q:</b> Swap to Instrument<br><b>Ctrl + Z:</b> Undo<br><b>Ctrl C/V:</b> Copy/Paste Pattern<br><b>E/Esc:</b> Step Away<br><b>Shift + scroll:</b> Octave<br><b>Ctrl + drag:</b> Move Note</div><div><h4>Drumbu-8</h4><h5>Controlz</h5><b>Click</b> buttons and pads<br><b>Scroll</b> or <b>drag</b> knobs and faders<br><b>Double-click</b> knobs to reset<h5 class="gap">Keyboard shortcutz</h5><b>Enter:</b> Start/Stop<br><b>1-8:</b> Toggle steps (TR-REC)<br><b>`:</b> Swap steps 1-8 / 9-16<br><b>1-9, 0, -:</b> Play drums (INST PLAY)<br><b>Shift + 1-8:</b> Edit variation A-H<br><b>Ctrl C/V:</b> Copy/Paste Pattern<br><b>Hold Q:</b> Look up at room<br><b>E/Esc:</b> Step Away</div></div>
 <div id="trhud" hidden>
   <div class="keys desk" id="hudTr"><b>Click</b> buttons and pads &middot; <b>scroll</b> or <b>drag up/down</b> on knobs and faders &middot; <b>double-click</b> a knob to reset it<br><b>Enter</b> start / stop &middot; in <b>TR-REC</b> keys <b>1</b>&ndash;<b>8</b> switch steps and <b>`</b> swaps between steps 1&ndash;8 and 9&ndash;16 (green bar) &middot; in <b>INST PLAY</b> <b>1</b>&ndash;<b>9</b>, <b>0</b>, <b>-</b> play the drums &middot; <b>Shift</b>+<b>1</b>&ndash;<b>8</b> pick the variation (A&ndash;H) to edit &middot; <b>Ctrl+C</b> / <b>Ctrl+V</b> copy and paste it<br>hold <b>Q</b> to look up at the room &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudMf" hidden><b>Click</b> or drag across the keys &middot; <b>scroll</b> or <b>drag</b> knobs, strips and matrix dots &middot; <b>click</b> an encoder to push it<br><b>A W S E D F T G Y H U J K O L P</b> play notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Space</b> play / stop &middot; <b>Enter</b> drums &middot; <b>Esc</b> steps back</div>

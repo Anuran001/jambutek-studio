@@ -303,6 +303,7 @@ function press(c){
       M.fillEdit = true; M.mode = 'trrec'; M.menu = null; say('FILL EDIT  steps = this pattern\'s fill', 2600); return;
     case 'filltrig': if (M.playing){ SEQ.fill = true; SEQ.fillVar = null; say('FILL IN'); } else say('FILL IN  press START first'); return;
     case 'kit': M.menu = M.menu === 'kit' ? null : 'kit'; return;
+    case 'trhelp': snHelpToggle(); return;
     case 'skinprev': case 'skinnext': say('SKIN  ' + trSkin(id === 'skinnext' ? 1 : -1), 1500); return;
     case 'inst': M.menu = M.menu === 'inst' ? null : 'inst'; return;
   }
@@ -397,6 +398,7 @@ function paintTempo(){                                /* the window is 204.7 x 1
 var VARL = 'ABCDEFGH';
 function updateTR(now, dt){
   trVarTick(now);
+  if (CT.trhelp){ CT.trhelp.setBg(SNHELP ? '#FFFF67' : '#FFFFFF'); CT.trhelp.paintLit(); }
   for (var hb = 0; hb < 2; hb++) HALFBAR[hb].material.color.setHex((M.kbHalf ? 1 : 0) === hb ? 0x2DFF2D : 0xFFFFFF);
   if (ac && M.playing){ var ct = ac.currentTime; while (SEQ.vis.length && SEQ.vis[0].t <= ct){ var e = SEQ.vis.shift(); SEQ.visStep = e.step; SEQ.visN = e.n; e.hits.forEach(function(i){ SEQ.flash[i] = 1; if (i === 0) SEQ.kick = 1; }); if (e.sv) SEQ.snare = e.sv; } }
   var blink = (now % 420) < 210, fast = (now % 200) < 100, v = editV(), pv = playV(), vs = M.playing ? SEQ.visStep : -1;

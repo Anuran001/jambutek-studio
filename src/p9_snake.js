@@ -76,6 +76,7 @@ function snCellAt(L, k){
   return SNSHAPE[L.shape][(i + L.shift) % 16];
 }
 function snDice(n){ var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+spButton('trhelp', [832, 67, 86, 86], 'Controls and keyboard shortcuts', { round:true, text:['?'], size:74 });      /* the DRUMBU-8's own ? button, beside its name (made here, where round buttons are) */
 /* ---- recording: notes played by hand on an instrument reach every Serpent that is pointed at it ----
    The instruments' own key functions are wrapped here, so none of their files change. A note another player plays is theirs to record. */
 var SNHAND = [], SNHOFF = [0, 12, 0, 0, 12, 24, 12, 0, 12, 0];      /* how far above the Serpent's note each instrument is played (see clock) */
