@@ -53,6 +53,7 @@ function spButton(id, r, name, o){
     var g = cv.getContext('2d'), W = cv.width, H = cv.height, e = 5 * k;
     g.fillStyle = o.edge || '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; if (o.round){ g.beginPath(); g.arc(W / 2, H / 2, W / 2 - e * 1.5, 0, 7); g.fill(); } else g.fillRect(e, e, W - 2 * e, H - 2 * e);
     if (st.prog > 0){ g.fillStyle = o.progCol || '#E0193C'; g.fillRect(e, e, (W - 2 * e) * Math.min(1, st.prog), H - 2 * e); }
+    if (o.draw) o.draw(g, W, H, st.ink || o.ink || '#000');      /* a drawn sign in place of words (the SKRATCH BOX's arrows) */
     if (st.text){
       var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + (o.font === 'merchant' ? 'px "Merchant Copy", monospace' : 'px "Pixel Game", monospace'); g.textAlign = 'center'; g.textBaseline = 'middle';
       st.text.forEach(function(s, i){ var y = H / 2 + (i - (n - 1) / 2) * fs * (o.lead || 0.95) + fs * 0.06;

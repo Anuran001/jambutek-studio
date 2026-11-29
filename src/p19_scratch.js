@@ -11,37 +11,46 @@ var SCY = new THREE.Group(); SCY.position.set(SCPOS.x, SCH, SCPOS.z); SCY.rotati
 var SCG = new THREE.Group(); SCG.rotation.x = SCTILT; SCY.add(SCG);
 var SCN = ['Ahh', 'Fresh', 'Stab', 'Zap'];
 var SK = { sample:0, xf:1, motor:0, pos:0, rate:0, rateT:1, touch:false, acc:0, push:0, cut:false, ang:0, g:0, bufs:null, rmtUntil:0, sentAt:0, quiet:0 };
-function skRestore(){ try { var s = JSON.parse(store('jambutek-studio-scratch-v1') || 'null'); if (!s || s.v !== 1) return; SK.sample = clamp(s.sample | 0, 0, 3); SK.xf = clamp(+s.xf, 0, 1); if (isNaN(SK.xf)) SK.xf = 1; SK.motor = s.motor ? 1 : 0; } catch (e) {} }
+function skRestore(){ try { var s = JSON.parse(store('jambutek-studio-scratch-v1') || 'null'); if (!s || s.v !== 1) return; SK.sample = clamp(s.sample | 0, 0, 3); SK.xf = 1;      /* (the SKRATCH BOX has no crossfader: the sound is always open, and X still cuts it) */ SK.motor = s.motor ? 1 : 0; } catch (e) {} }
 skRestore();
 var skSaveT = null; function skSaveNow(){ store('jambutek-studio-scratch-v1', JSON.stringify({ v:1, sample:SK.sample, xf:+SK.xf.toFixed(3), motor:SK.motor })); } function skSaveSoon(){ clearTimeout(skSaveT); skSaveT = setTimeout(skSaveNow, saveMs(900)); }
 var SKLED = {};
 (function(){
   var W2 = SCW * SC, D2 = SCD * SC, TH = 0.075;
-  var teal = new THREE.MeshPhongMaterial({ color:0x35D8B8, emissive:0x0A3A30, shininess:60, specular:0x447766, transparent:true, opacity:0.9 });
+  var teal = new THREE.MeshPhongMaterial({ color:0x2A8F6C, emissive:0x41E2A9, emissiveIntensity:0.45, shininess:10, specular:0x000000 });      /* the plate's turquoise */
   var body = new THREE.Mesh(new THREE.BoxGeometry(W2, TH, D2), teal); body.position.y = -TH / 2 - 0.0015; SCG.add(body);
-  var deck = new THREE.Mesh(new THREE.PlaneGeometry(W2 - 0.024, D2 - 0.024), new THREE.MeshPhongMaterial({ color:0x0C0D0F, shininess:20, specular:0x111111 })); deck.rotation.x = -Math.PI / 2; deck.position.y = 0.0002; SCG.add(deck);
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(p){ var sc = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.004, 8), new THREE.MeshLambertMaterial({ color:0x050506 })); sc.position.set(p[0] * (W2 / 2 - 0.008), 0.001, p[1] * (D2 / 2 - 0.008)); SCG.add(sc); });
+  /* the SKRATCH BOX's plate: the designer's artwork, 1360 x 1568 px (8 px per mm), with the platter, buttons and lights cut out (tools/make_skratch.py) */
+  var skC = mk(1360, 1568), skT = null, skI = new Image(); function paintSK(){ var g = skC.getContext('2d'); if (skI.ok) g.drawImage(skI, 0, 0); else { g.fillStyle = '#41E2A9'; g.fillRect(0, 0, 1360, 1568); g.fillStyle = '#262627'; g.fillRect(74, 104, 1215, 1397); } if (skT) skT.needsUpdate = true; }
+  skI.onload = function(){ skI.ok = true; paintSK(); }; skI.src = 'tr/skratch.jpg'; paintSK(); skT = smoothTex(skC);
+  var deck = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x404040, map:skT, emissive:0xffffff, emissiveMap:skT, emissiveIntensity:0.78, shininess:8, specular:0x000000 })); deck.rotation.x = -Math.PI / 2; deck.position.y = 0.0002; SCG.add(deck);
   [[-0.03, 0.02, 0.012], [0.01, 0.014, 0.014], [0.04, 0.014, 0.014], [0.07, 0.014, 0.014]].forEach(function(j){ var m = new THREE.Mesh(new THREE.BoxGeometry(j[1], j[2], 0.012), new THREE.MeshLambertMaterial({ color:0x0A0A0B })); m.position.set(j[0], -0.03, D2 / 2 + 0.004); SCG.add(m); });   // the sockets along the front edge
   standFor(SCY, SCG, W2, D2, TH, SCH, SCTILT, 0.13); devBody(SCY, 'sc'); BLOCKS.push(devBlock(SCPOS, 0.36));
 })();
 HOST = SCG; LX = skx; LZ = skz; DEV = 'sc';
-var skPlat = knob('skplat', 88, 114, 70, 'Platter', 0, { h:3.2, endless:true, sides:48, color:0x08090A });
+var skPlat = knob('skplat', 677.5 / 8, 878.3 / 8, 67, 'Platter', 0, { h:3.2, endless:true, sides:48, color:0x2A8F6C });
 (function(c){
-  c.g.children[0].visible = false; var kids = c.rot.children; kids[1].scale.x = 0.1; kids[1].scale.z = 1.18; kids[1].position.z = -70 * SC * 0.5; kids[2].visible = false;
+  c.g.children[0].visible = false; var kids = c.rot.children; kids[1].visible = false; kids[2].visible = false;      /* its line and its picture are the design's, on a disc that turns with it */
+  var art = new THREE.TextureLoader().load('tr/skratch-platter.jpg'); art.anisotropy = 8;
+  var top = new THREE.Mesh(new THREE.CircleGeometry(67 * SC, 64), new THREE.MeshBasicMaterial({ map:art })); top.rotation.x = -Math.PI / 2; top.position.y = 3.2 * SC + 0.0042; c.rot.add(top);
   var hitM = c.g.children[c.g.children.length - 1]; hitM.scale.set(0.69, 1, 0.69);
-  var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 16), new THREE.MeshLambertMaterial({ color:0x8A8C92 })); hub.position.y = 3.2 * SC + 0.0045; c.rot.add(hub);
   c.show = function(){ c.rot.rotation.y = -SK.ang; };
-  c.hover = function(on){ c.mat.emissive.setHex(on ? 0x0C2420 : 0x000000); };
+  c.hover = function(on){ top.material.color.setHex(on ? 0xFFFFFF : 0xF0F0F0); };
   c.grab = function(on){ unlock(); skAudio(); SK.touch = on; SK.acc = 0; if (on) SK.rmtUntil = 0; };
   c.scrub = function(d){ SK.acc += d; };
   c.wheel = function(c2, dy){ unlock(); skAudio(); SK.push = clamp(SK.push - dy / 45, -5, 5); return true; };
 })(skPlat);
-(function(){ var slot = new THREE.Mesh(new THREE.PlaneGeometry(84 * SC, 11 * SC), new THREE.MeshLambertMaterial({ color:0x2C2E33 })); slot.rotation.x = -Math.PI / 2; slot.position.set(skx(62), 0.0006, skz(17)); SCG.add(slot);
-  var xg = new THREE.Group(); xg.position.set(skx(62), 0, skz(17)); xg.rotation.y = -Math.PI / 2; SCG.add(xg); HOST = xg; LX = function(u){ return u * SC; }; LZ = function(u){ return u * SC; };
-  var f = vfader('skxf', 0, -34, 34, 'Crossfader', SK.xf, { stripe:0xE8E4D8 }); f.xf = true; HOST = SCG; LX = skx; LZ = skz; })();
+(function(){      /* the crossfader is gone from the design. It is still made, out of sight and out of reach, because saved rooms and the room's shared state name it */
+  var xg = new THREE.Group(); xg.position.set(skx(62), -5, skz(17)); xg.visible = false; SCG.add(xg); HOST = xg; LX = function(u){ return u * SC; }; LZ = function(u){ return u * SC; };
+  var f = vfader('skxf', 0, -34, 34, 'Crossfader', 1, { stripe:0xE8E4D8 }); f.xf = true; HOST = SCG; LX = skx; LZ = skz; })();
 FACE = { bg:'#2FCDAE', fg:'#06302A' };
-[['skprev', 17, 46, '◀', 'Previous sample'], ['sknext', 153, 30, '▶', 'Next sample'], ['skplay', 17, 182, '▶ ■', 'Play / stop the platter'], ['skcue', 153, 182, 'CUE', 'Back to the start of the sample']].forEach(function(a){ button(a[0], a[1], a[2], 16, 16, a[3], a[4], 0xB8FFF0).mat.color.setHex(0x9A9A9A); });
-for (var ski = 0; ski < 4; ski++) ledAt(SKLED, 's' + ski, 124 + ski * 7, 14, 0.0022, 0x7CFFE0);
+var KBK = KB; KB = { host:SCG, x:function(px){ return skx(px / 8); }, z:function(py){ return skz(py / 8); }, px:SC / 8, faces:TRFACES };
+function skTri(g, cx, cy, r, dir){ g.beginPath(); g.moveTo(cx + dir * r, cy); g.lineTo(cx - dir * r * 0.8, cy - r * 0.95); g.lineTo(cx - dir * r * 0.8, cy + r * 0.95); g.closePath(); g.lineJoin = 'round'; g.lineWidth = r * 0.35; g.stroke(); g.fill(); }
+spButton('skprev', [410.5, 147.6, 103.3, 102.3], 'Previous sample', { draw:function(g, W, H, ink){ g.fillStyle = g.strokeStyle = ink; skTri(g, W / 2 + W * 0.03, H / 2, W * 0.17, -1); } });
+spButton('sknext', [848.5, 147.6, 103.3, 102.3], 'Next sample', { draw:function(g, W, H, ink){ g.fillStyle = g.strokeStyle = ink; skTri(g, W / 2 - W * 0.03, H / 2, W * 0.17, 1); } });
+spButton('skplay', [130.5, 1305.5, 135.9, 134.7], 'Play / stop the platter', { bg:'#FF4B3D', draw:function(g, W, H, ink){ g.fillStyle = g.strokeStyle = ink; skTri(g, W * 0.4, H / 2, W * 0.14, 1); g.fillRect(W * 0.64, H * 0.3, W * 0.045, H * 0.4); g.fillRect(W * 0.74, H * 0.3, W * 0.045, H * 0.4); } });
+spButton('skcue', [1083.5, 1305.5, 135.9, 134.7], 'Back to the start of the sample', { text:['CUE'], size:62 });
+KB = KBK;
+[562, 641.3, 720.7, 800].forEach(function(x, i){ ledAt(SKLED, 's' + i, x / 8, 164.1 / 8, 0.0047, 0x41E2A9); });      /* the four sample lights, between the two arrows */
 HOST = TRG; LX = lx; LZ = lz; DEV = null; FACE = { bg:'#C9C7C0', fg:'#0B0B0D' };
 
 var SKA = null;
@@ -133,11 +142,11 @@ function skPress(c){
   else { SK.sample = (SK.sample + (c.id === 'sknext' ? 1 : 3)) % 4; skSeek(0); toast('Sample ' + (SK.sample + 1) + ' · ' + SCN[SK.sample]); }
   skSaveSoon();
 }
-function skCtl(c){ if (!c.xf) return; SK.xf = c.v; skSaveSoon(); }
+function skCtl(c){ }      /* (the crossfader is out of use) */
 DEVH.sc = { label:skLabel, press:skPress, release:NOP, ctl:skCtl, turn:NOP };
 function skKbDown(k){ if (k === 'x'){ SK.cut = true; return true; } if (k === 'c'){ skSeek(0); return true; } return false; }
 function skKbUp(k){ if (k === 'x') SK.cut = false; }
-RESTORE['jambutek-studio-scratch-v1'] = function(){ var was = SK.sample; skRestore(); if (was !== SK.sample) skSeek(0); CT.skxf.v = SK.xf; CT.skxf.show(); }; SAVENOW.push(skSaveNow);
+RESTORE['jambutek-studio-scratch-v1'] = function(){ var was = SK.sample; skRestore(); if (was !== SK.sample) skSeek(0); }; SAVENOW.push(skSaveNow);
 function skRemote(a){ if (SK.touch || !Array.isArray(a)) return; unlock(); if (!skAudio()) return; SK.rmtUntil = performance.now() + 260; SK.rateT = clamp(+a[0] || 0, -8, 8); var n = SK.bufs[SK.sample].length, p = clamp(+a[1] || 0, 0, 1) * n, dd = Math.abs(p - SK.pos); if (Math.min(dd, n - dd) > n * 0.06) skSeek(p); SK.cut = !!a[2]; }
 function skUpdate(now, dt){
   if (now > SK.rmtUntil){
@@ -147,7 +156,8 @@ function skUpdate(now, dt){
     if (MPON && MPNET.scratch && (SK.touch || SK.push || now - SK.sentAt < 320) && now - (SK.lastSend || 0) > 60){ SK.lastSend = now; if (SK.touch || SK.push) SK.sentAt = now; MPNET.scratch([+SK.rateT.toFixed(3), SK.bufs ? +(SK.pos / SK.bufs[SK.sample].length).toFixed(4) : 0, SK.cut ? 1 : 0]); }
   }
   SK.ang += (SKA ? SK.rate : SK.rateT * 0) * dt * 3.49; skPlat.show();                       // 33 1/3 turns a minute at normal speed
-  for (var i = 0; i < 4; i++) ledOn(SKLED['s' + i], i === SK.sample ? 1 : 0.07);
-  ['skprev', 'sknext', 'skplay', 'skcue'].forEach(function(id){ var c = CT[id], L = id === 'skplay' ? (SK.motor ? 0.85 : 0.05) : (c.down ? 1 : 0.12); if (L !== c.lit){ c.lit = L; c.paintLit(); } var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
+  for (var i = 0; i < 4; i++) ledOn(SKLED['s' + i], i === SK.sample ? 1 : 0.28);
+  ['skprev', 'sknext', 'skplay', 'skcue'].forEach(function(id){ var c = CT[id]; c.setBg(id === 'skplay' ? (SK.motor ? '#3BFF6A' : '#FF4B3D') : (c.down ? '#41E2A9' : '#FFFFFF')); c.paintLit();      /* play: red while stopped, green while it turns */
+    var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
   if (SKA && SKA.wk) SKA.wk.port.postMessage({ st:[SK.sample, SK.rateT, SK.cut ? 0 : Math.min(1, SK.xf * 5), SK.touch || SK.push ? 0.012 : 0.0025, SK.touch ? 1 : 0, SK.motor ? 1 : 0, Math.min(1, SK.xf * 5)] });
 }

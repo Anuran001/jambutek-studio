@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.316</span>
+    <span id="verFps">studio v0.317</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.316</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.317</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -366,7 +366,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
   <div class="keys desk" id="hudZk" hidden>Four voices through one filter &middot; play it with <b>A W S E D F T G Y H U J K</b>, <b>Z</b> / <b>X</b> octave, or the four pads &middot; <b>scroll</b> or <b>drag</b> the knobs &middot; <b>click</b> the switches: LP / BP, POLY / ACID, THIN / FAT<br><b>WAVE</b>, <b>OCTAVE</b> and <b>HOLD</b> are the three buttons on the left &middot; <b>Q</b> hops to its sequencer &middot; <b>Enter</b> start / stop &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudMb" hidden><b>Scroll</b> or <b>drag</b> the knobs &middot; <b>click</b> a switch to flip it &middot; its Serpent on the shelf behind plays it<br><b>A W S E D F T G Y H U J K</b> play notes &middot; <b>Z X</b> octave &middot; <b>Space</b> starts the drums &middot; <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudMc" hidden>One key plays a whole chord &middot; keys <b>A W S E D F T G Y H U J</b> pick the root &middot; <b>Z X C V</b> dim / min / maj / sus &middot; <b>B N M ,</b> add 6 / m7 / M7 / 9 &middot; the big <b>CHORD VOICE</b> dial turns it through its inversions<br><b>Click</b> or hold and <b>slide</b> along the <b>STRUM ZONE</b> to strum the chord, or keys <b>1</b>&ndash;<b>=</b> &middot; <b>SOUND</b> next preset &middot; <b>HOLD</b> lets the chord ring &middot; <b>Q</b> hops to its sequencer &middot; <b>Esc</b> steps back</div>
-  <div class="keys desk" id="hudSc" hidden><b>Hold</b> the platter and <b>drag</b> up and down to scratch, or <b>scroll</b> on it &middot; the fader at the back cuts the sound &middot; corner buttons: sample &minus; / +, play, cue<br><b>X</b> cuts while held &middot; <b>C</b> cue &middot; <b>Space</b> starts the drums &middot; <b>E</b> or <b>Esc</b> steps back</div>
+  <div class="keys desk" id="hudSc" hidden><b>Hold</b> the platter and <b>drag</b> up and down to scratch, or <b>scroll</b> on it &middot; the arrows at the top pick the sample &middot; <b>play</b> and <b>CUE</b> at the bottom<br><b>X</b> cuts while held &middot; <b>C</b> cue &middot; <b>Space</b> starts the drums &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudPf" hidden><b>Scroll</b> or <b>drag</b> the four knobs to play the light &middot; <b>click</b> a knob to reset it &middot; the arrows step through the patterns &middot; LIGHT blanks it<br>The box on the right picks what the roof shows: <b>A</b> (this), <b>B</b> or <b>OFF</b> &middot; Flashing patterns: look away or turn it off if it bothers you &middot; hold <b>Q</b> to look up at the room &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudSh" hidden>The six buttons pick a page, the four pots edit what the display shows &middot; <b>scroll</b> EDIT to step pages, or patches after <b>MEMORY</b><br><b>A W S E D F T G Y H U J K</b> play notes &middot; <b>Z X</b> octave &middot; <b>Space</b> starts the drums &middot; <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudAm" hidden><b>S1</b>&ndash;<b>S8</b> pick a page (press again for its second half) &middot; the eight pots edit what the display shows &middot; <b>scroll</b> the encoder to fine-tune, <b>click</b> it for a C4<br><b>A W S E D F T G Y H U J K O L P</b> play notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Enter</b> drums &middot; <b>Esc</b> steps back</div>
@@ -7866,37 +7866,46 @@ var SCY = new THREE.Group(); SCY.position.set(SCPOS.x, SCH, SCPOS.z); SCY.rotati
 var SCG = new THREE.Group(); SCG.rotation.x = SCTILT; SCY.add(SCG);
 var SCN = ['Ahh', 'Fresh', 'Stab', 'Zap'];
 var SK = { sample:0, xf:1, motor:0, pos:0, rate:0, rateT:1, touch:false, acc:0, push:0, cut:false, ang:0, g:0, bufs:null, rmtUntil:0, sentAt:0, quiet:0 };
-function skRestore(){ try { var s = JSON.parse(store('jambutek-studio-scratch-v1') || 'null'); if (!s || s.v !== 1) return; SK.sample = clamp(s.sample | 0, 0, 3); SK.xf = clamp(+s.xf, 0, 1); if (isNaN(SK.xf)) SK.xf = 1; SK.motor = s.motor ? 1 : 0; } catch (e) {} }
+function skRestore(){ try { var s = JSON.parse(store('jambutek-studio-scratch-v1') || 'null'); if (!s || s.v !== 1) return; SK.sample = clamp(s.sample | 0, 0, 3); SK.xf = 1;      /* (the SKRATCH BOX has no crossfader: the sound is always open, and X still cuts it) */ SK.motor = s.motor ? 1 : 0; } catch (e) {} }
 skRestore();
 var skSaveT = null; function skSaveNow(){ store('jambutek-studio-scratch-v1', JSON.stringify({ v:1, sample:SK.sample, xf:+SK.xf.toFixed(3), motor:SK.motor })); } function skSaveSoon(){ clearTimeout(skSaveT); skSaveT = setTimeout(skSaveNow, saveMs(900)); }
 var SKLED = {};
 (function(){
   var W2 = SCW * SC, D2 = SCD * SC, TH = 0.075;
-  var teal = new THREE.MeshPhongMaterial({ color:0x35D8B8, emissive:0x0A3A30, shininess:60, specular:0x447766, transparent:true, opacity:0.9 });
+  var teal = new THREE.MeshPhongMaterial({ color:0x2A8F6C, emissive:0x41E2A9, emissiveIntensity:0.45, shininess:10, specular:0x000000 });      /* the plate's turquoise */
   var body = new THREE.Mesh(new THREE.BoxGeometry(W2, TH, D2), teal); body.position.y = -TH / 2 - 0.0015; SCG.add(body);
-  var deck = new THREE.Mesh(new THREE.PlaneGeometry(W2 - 0.024, D2 - 0.024), new THREE.MeshPhongMaterial({ color:0x0C0D0F, shininess:20, specular:0x111111 })); deck.rotation.x = -Math.PI / 2; deck.position.y = 0.0002; SCG.add(deck);
-  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(p){ var sc = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.004, 8), new THREE.MeshLambertMaterial({ color:0x050506 })); sc.position.set(p[0] * (W2 / 2 - 0.008), 0.001, p[1] * (D2 / 2 - 0.008)); SCG.add(sc); });
+  /* the SKRATCH BOX's plate: the designer's artwork, 1360 x 1568 px (8 px per mm), with the platter, buttons and lights cut out (tools/make_skratch.py) */
+  var skC = mk(1360, 1568), skT = null, skI = new Image(); function paintSK(){ var g = skC.getContext('2d'); if (skI.ok) g.drawImage(skI, 0, 0); else { g.fillStyle = '#41E2A9'; g.fillRect(0, 0, 1360, 1568); g.fillStyle = '#262627'; g.fillRect(74, 104, 1215, 1397); } if (skT) skT.needsUpdate = true; }
+  skI.onload = function(){ skI.ok = true; paintSK(); }; skI.src = 'tr/skratch.jpg'; paintSK(); skT = smoothTex(skC);
+  var deck = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x404040, map:skT, emissive:0xffffff, emissiveMap:skT, emissiveIntensity:0.78, shininess:8, specular:0x000000 })); deck.rotation.x = -Math.PI / 2; deck.position.y = 0.0002; SCG.add(deck);
   [[-0.03, 0.02, 0.012], [0.01, 0.014, 0.014], [0.04, 0.014, 0.014], [0.07, 0.014, 0.014]].forEach(function(j){ var m = new THREE.Mesh(new THREE.BoxGeometry(j[1], j[2], 0.012), new THREE.MeshLambertMaterial({ color:0x0A0A0B })); m.position.set(j[0], -0.03, D2 / 2 + 0.004); SCG.add(m); });   // the sockets along the front edge
   standFor(SCY, SCG, W2, D2, TH, SCH, SCTILT, 0.13); devBody(SCY, 'sc'); BLOCKS.push(devBlock(SCPOS, 0.36));
 })();
 HOST = SCG; LX = skx; LZ = skz; DEV = 'sc';
-var skPlat = knob('skplat', 88, 114, 70, 'Platter', 0, { h:3.2, endless:true, sides:48, color:0x08090A });
+var skPlat = knob('skplat', 677.5 / 8, 878.3 / 8, 67, 'Platter', 0, { h:3.2, endless:true, sides:48, color:0x2A8F6C });
 (function(c){
-  c.g.children[0].visible = false; var kids = c.rot.children; kids[1].scale.x = 0.1; kids[1].scale.z = 1.18; kids[1].position.z = -70 * SC * 0.5; kids[2].visible = false;
+  c.g.children[0].visible = false; var kids = c.rot.children; kids[1].visible = false; kids[2].visible = false;      /* its line and its picture are the design's, on a disc that turns with it */
+  var art = new THREE.TextureLoader().load('tr/skratch-platter.jpg'); art.anisotropy = 8;
+  var top = new THREE.Mesh(new THREE.CircleGeometry(67 * SC, 64), new THREE.MeshBasicMaterial({ map:art })); top.rotation.x = -Math.PI / 2; top.position.y = 3.2 * SC + 0.0042; c.rot.add(top);
   var hitM = c.g.children[c.g.children.length - 1]; hitM.scale.set(0.69, 1, 0.69);
-  var hub = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.002, 16), new THREE.MeshLambertMaterial({ color:0x8A8C92 })); hub.position.y = 3.2 * SC + 0.0045; c.rot.add(hub);
   c.show = function(){ c.rot.rotation.y = -SK.ang; };
-  c.hover = function(on){ c.mat.emissive.setHex(on ? 0x0C2420 : 0x000000); };
+  c.hover = function(on){ top.material.color.setHex(on ? 0xFFFFFF : 0xF0F0F0); };
   c.grab = function(on){ unlock(); skAudio(); SK.touch = on; SK.acc = 0; if (on) SK.rmtUntil = 0; };
   c.scrub = function(d){ SK.acc += d; };
   c.wheel = function(c2, dy){ unlock(); skAudio(); SK.push = clamp(SK.push - dy / 45, -5, 5); return true; };
 })(skPlat);
-(function(){ var slot = new THREE.Mesh(new THREE.PlaneGeometry(84 * SC, 11 * SC), new THREE.MeshLambertMaterial({ color:0x2C2E33 })); slot.rotation.x = -Math.PI / 2; slot.position.set(skx(62), 0.0006, skz(17)); SCG.add(slot);
-  var xg = new THREE.Group(); xg.position.set(skx(62), 0, skz(17)); xg.rotation.y = -Math.PI / 2; SCG.add(xg); HOST = xg; LX = function(u){ return u * SC; }; LZ = function(u){ return u * SC; };
-  var f = vfader('skxf', 0, -34, 34, 'Crossfader', SK.xf, { stripe:0xE8E4D8 }); f.xf = true; HOST = SCG; LX = skx; LZ = skz; })();
+(function(){      /* the crossfader is gone from the design. It is still made, out of sight and out of reach, because saved rooms and the room's shared state name it */
+  var xg = new THREE.Group(); xg.position.set(skx(62), -5, skz(17)); xg.visible = false; SCG.add(xg); HOST = xg; LX = function(u){ return u * SC; }; LZ = function(u){ return u * SC; };
+  var f = vfader('skxf', 0, -34, 34, 'Crossfader', 1, { stripe:0xE8E4D8 }); f.xf = true; HOST = SCG; LX = skx; LZ = skz; })();
 FACE = { bg:'#2FCDAE', fg:'#06302A' };
-[['skprev', 17, 46, '◀', 'Previous sample'], ['sknext', 153, 30, '▶', 'Next sample'], ['skplay', 17, 182, '▶ ■', 'Play / stop the platter'], ['skcue', 153, 182, 'CUE', 'Back to the start of the sample']].forEach(function(a){ button(a[0], a[1], a[2], 16, 16, a[3], a[4], 0xB8FFF0).mat.color.setHex(0x9A9A9A); });
-for (var ski = 0; ski < 4; ski++) ledAt(SKLED, 's' + ski, 124 + ski * 7, 14, 0.0022, 0x7CFFE0);
+var KBK = KB; KB = { host:SCG, x:function(px){ return skx(px / 8); }, z:function(py){ return skz(py / 8); }, px:SC / 8, faces:TRFACES };
+function skTri(g, cx, cy, r, dir){ g.beginPath(); g.moveTo(cx + dir * r, cy); g.lineTo(cx - dir * r * 0.8, cy - r * 0.95); g.lineTo(cx - dir * r * 0.8, cy + r * 0.95); g.closePath(); g.lineJoin = 'round'; g.lineWidth = r * 0.35; g.stroke(); g.fill(); }
+spButton('skprev', [410.5, 147.6, 103.3, 102.3], 'Previous sample', { draw:function(g, W, H, ink){ g.fillStyle = g.strokeStyle = ink; skTri(g, W / 2 + W * 0.03, H / 2, W * 0.17, -1); } });
+spButton('sknext', [848.5, 147.6, 103.3, 102.3], 'Next sample', { draw:function(g, W, H, ink){ g.fillStyle = g.strokeStyle = ink; skTri(g, W / 2 - W * 0.03, H / 2, W * 0.17, 1); } });
+spButton('skplay', [130.5, 1305.5, 135.9, 134.7], 'Play / stop the platter', { bg:'#FF4B3D', draw:function(g, W, H, ink){ g.fillStyle = g.strokeStyle = ink; skTri(g, W * 0.4, H / 2, W * 0.14, 1); g.fillRect(W * 0.64, H * 0.3, W * 0.045, H * 0.4); g.fillRect(W * 0.74, H * 0.3, W * 0.045, H * 0.4); } });
+spButton('skcue', [1083.5, 1305.5, 135.9, 134.7], 'Back to the start of the sample', { text:['CUE'], size:62 });
+KB = KBK;
+[562, 641.3, 720.7, 800].forEach(function(x, i){ ledAt(SKLED, 's' + i, x / 8, 164.1 / 8, 0.0047, 0x41E2A9); });      /* the four sample lights, between the two arrows */
 HOST = TRG; LX = lx; LZ = lz; DEV = null; FACE = { bg:'#C9C7C0', fg:'#0B0B0D' };
 
 var SKA = null;
@@ -7988,11 +7997,11 @@ function skPress(c){
   else { SK.sample = (SK.sample + (c.id === 'sknext' ? 1 : 3)) % 4; skSeek(0); toast('Sample ' + (SK.sample + 1) + ' · ' + SCN[SK.sample]); }
   skSaveSoon();
 }
-function skCtl(c){ if (!c.xf) return; SK.xf = c.v; skSaveSoon(); }
+function skCtl(c){ }      /* (the crossfader is out of use) */
 DEVH.sc = { label:skLabel, press:skPress, release:NOP, ctl:skCtl, turn:NOP };
 function skKbDown(k){ if (k === 'x'){ SK.cut = true; return true; } if (k === 'c'){ skSeek(0); return true; } return false; }
 function skKbUp(k){ if (k === 'x') SK.cut = false; }
-RESTORE['jambutek-studio-scratch-v1'] = function(){ var was = SK.sample; skRestore(); if (was !== SK.sample) skSeek(0); CT.skxf.v = SK.xf; CT.skxf.show(); }; SAVENOW.push(skSaveNow);
+RESTORE['jambutek-studio-scratch-v1'] = function(){ var was = SK.sample; skRestore(); if (was !== SK.sample) skSeek(0); }; SAVENOW.push(skSaveNow);
 function skRemote(a){ if (SK.touch || !Array.isArray(a)) return; unlock(); if (!skAudio()) return; SK.rmtUntil = performance.now() + 260; SK.rateT = clamp(+a[0] || 0, -8, 8); var n = SK.bufs[SK.sample].length, p = clamp(+a[1] || 0, 0, 1) * n, dd = Math.abs(p - SK.pos); if (Math.min(dd, n - dd) > n * 0.06) skSeek(p); SK.cut = !!a[2]; }
 function skUpdate(now, dt){
   if (now > SK.rmtUntil){
@@ -8002,8 +8011,9 @@ function skUpdate(now, dt){
     if (MPON && MPNET.scratch && (SK.touch || SK.push || now - SK.sentAt < 320) && now - (SK.lastSend || 0) > 60){ SK.lastSend = now; if (SK.touch || SK.push) SK.sentAt = now; MPNET.scratch([+SK.rateT.toFixed(3), SK.bufs ? +(SK.pos / SK.bufs[SK.sample].length).toFixed(4) : 0, SK.cut ? 1 : 0]); }
   }
   SK.ang += (SKA ? SK.rate : SK.rateT * 0) * dt * 3.49; skPlat.show();                       // 33 1/3 turns a minute at normal speed
-  for (var i = 0; i < 4; i++) ledOn(SKLED['s' + i], i === SK.sample ? 1 : 0.07);
-  ['skprev', 'sknext', 'skplay', 'skcue'].forEach(function(id){ var c = CT[id], L = id === 'skplay' ? (SK.motor ? 0.85 : 0.05) : (c.down ? 1 : 0.12); if (L !== c.lit){ c.lit = L; c.paintLit(); } var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
+  for (var i = 0; i < 4; i++) ledOn(SKLED['s' + i], i === SK.sample ? 1 : 0.28);
+  ['skprev', 'sknext', 'skplay', 'skcue'].forEach(function(id){ var c = CT[id]; c.setBg(id === 'skplay' ? (SK.motor ? '#3BFF6A' : '#FF4B3D') : (c.down ? '#41E2A9' : '#FFFFFF')); c.paintLit();      /* play: red while stopped, green while it turns */
+    var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
   if (SKA && SKA.wk) SKA.wk.port.postMessage({ st:[SK.sample, SK.rateT, SK.cut ? 0 : Math.min(1, SK.xf * 5), SK.touch || SK.push ? 0.012 : 0.0025, SK.touch ? 1 : 0, SK.motor ? 1 : 0, Math.min(1, SK.xf * 5)] });
 }
 
@@ -8497,6 +8507,7 @@ function spButton(id, r, name, o){
     var g = cv.getContext('2d'), W = cv.width, H = cv.height, e = 5 * k;
     g.fillStyle = o.edge || '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; if (o.round){ g.beginPath(); g.arc(W / 2, H / 2, W / 2 - e * 1.5, 0, 7); g.fill(); } else g.fillRect(e, e, W - 2 * e, H - 2 * e);
     if (st.prog > 0){ g.fillStyle = o.progCol || '#E0193C'; g.fillRect(e, e, (W - 2 * e) * Math.min(1, st.prog), H - 2 * e); }
+    if (o.draw) o.draw(g, W, H, st.ink || o.ink || '#000');      /* a drawn sign in place of words (the SKRATCH BOX's arrows) */
     if (st.text){
       var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + (o.font === 'merchant' ? 'px "Merchant Copy", monospace' : 'px "Pixel Game", monospace'); g.textAlign = 'center'; g.textBaseline = 'middle';
       st.text.forEach(function(s, i){ var y = H / 2 + (i - (n - 1) / 2) * fs * (o.lead || 0.95) + fs * 0.06;
@@ -10456,7 +10467,7 @@ var DEVS = {
 };
 DEVS.mc = { key:'mc', g:MCG, name:'Chordfrog', stand:devStand(MCPOS), yaw:MCPOS.r, pitch:-0.42, d:0.56, asp:2.0, off:0.04, lookz:0.03, hud:'hudMc', keys:{ down:mcKbDown, up:mcKbUp, play:function(){ toggleSeq(); } } };
 DEVS.ec = { key:'ec', g:ECG, name:'Echo Jelly, Beeverb and Scenester', stand:devStand(ECPOS), yaw:ECPOS.r, pitch:-0.42, d:0.84, asp:0.6, off:0.04, lookz:0.2 + 0.05, hud:'hudEc' };
-DEVS.sc = { key:'sc', g:SCG, name:'Scratch box', stand:devStand(SCPOS), yaw:SCPOS.r, pitch:-0.42, d:0.62, asp:0.95, off:0.04, lookz:0.03, hud:'hudSc', keys:{ down:skKbDown, up:skKbUp, play:function(){ toggleSeq(); } } };
+DEVS.sc = { key:'sc', g:SCG, name:'Skratch Box', stand:devStand(SCPOS), yaw:SCPOS.r, pitch:-0.42, d:0.62, asp:0.95, off:0.04, lookz:0.03, hud:'hudSc', keys:{ down:skKbDown, up:skKbUp, play:function(){ toggleSeq(); } } };
 FLOWS.forEach(function(f){ DEVS[f.key] = { key:f.key, g:f.G, name:'Video synth A', stand:devStand(f.pos), yaw:f.pos.r, pitch:-0.42, d:0.72, asp:1.9, off:0.04, lookz:0.05, hud:'hudPf' }; });
 DEVS.bz = { key:'bz', g:BZG, name:'Video synth B', stand:devStand(PGPOS), yaw:PGPOS.r, pitch:-0.42, d:0.52, asp:1.9, off:0.04, lookz:0.02, hud:'hudBz' };
 SNAKES.forEach(function(s){ DEVS[s.key] = { key:s.key, g:s.G, name:'Serpent sequencer', stand:devStand(s.hp), yaw:s.hp.r, pitch:-0.04, d:0.5, asp:1.75, off:0.05, lookz:0.02, hud:'' }; });
@@ -10836,7 +10847,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.316 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.317 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
