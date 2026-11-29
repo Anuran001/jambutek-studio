@@ -54,7 +54,7 @@ function spButton(id, r, name, o){
     if (st.prog > 0){ g.fillStyle = o.progCol || '#E0193C'; g.fillRect(e, e, (W - 2 * e) * Math.min(1, st.prog), H - 2 * e); }
     if (st.text){
       var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + 'px "Pixel Game", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      st.text.forEach(function(s, i){ var y = H / 2 + (i - (n - 1) / 2) * fs * 0.95 + fs * 0.06;
+      st.text.forEach(function(s, i){ var y = H / 2 + (i - (n - 1) / 2) * fs * (o.lead || 0.95) + fs * 0.06;
         if (o.stroke){ g.lineWidth = fs * 0.14; g.strokeStyle = o.stroke; g.lineJoin = 'round'; g.strokeText(s, W / 2, y, W - 4 * e); }
         g.fillStyle = o.ink || '#000'; g.fillText(s, W / 2, y, W - 4 * e); });
     } else if (o.bgref){ var mk2 = spMask(r, o.bgref, o.ink || '#000000'); if (mk2) g.drawImage(mk2, e, e, W - 2 * e, H - 2 * e); }
@@ -156,7 +156,7 @@ trKnob((PX + 'shift'), 950.7, 793.3, 'serp', SPPINK, '#FFFFFF', 'Start', 0).dete
 trKnob((PX + 'shape'), 1133.3, 793.3, 'serp', SPPINK, '#FFFFFF', 'Shape', 0, { endless:true });
 spButton((PX + 'reset'), [686.5, 962.5, 233, 93], 'Clear this lane on this pattern · hold', { bgref:SPPINK, ink:'#000000', bg:SPPINK });
 spButton((PX + 'rand'), [962.5, 962.5, 233, 93], 'Random this lane · hold', { bgref:SPPINK, ink:'#000000', bg:SPPINK });
-spButton((PX + 'rec'), [686.5, 1144, 233, 93], 'Record notes played on the instrument', { bg:'#FF1E1E', text:['RECORD', 'NOTES'], size:70, tight:1.35 });      /* in the panel under the lane buttons */
+spButton((PX + 'rec'), [686.5, 1144, 233, 93], 'Record notes played on the instrument', { bg:'#FF1E1E', text:['RECORD', 'NOTES'], size:70, tight:1.35, lead:0.7 });      /* in the panel under the lane buttons */
 spButton((PX + 'dub'), [962.5, 1144, 233, 93], 'Overdub', { text:['OVERDUB'], size:58 });
 /* the 16 cells: a knob for the lane's value, and under it the step's on/off button, which also shows the value */
 var SPCX = [1441.9, 1698.3, 1954.7, 2210.3], SPCY = [269.3, 604.9, 940.1, 1277.4], SPBX = [1360.4, 1616.4, 1872.4, 2128.4], SPBY = [369.2, 707.8, 1044.6, 1377.8];
