@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.309</span>
+    <span id="verFps">studio v0.310</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.309</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.310</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -365,7 +365,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
   <div class="keys desk" id="hudBz" hidden>Video synth B, after Fosfora: it moves to the music and the drum machine&rsquo;s kick and snare &middot; the ten buttons pick the effect &middot; pots <b>A B C</b> shape it, <b>HUE</b> picks its one colour, <b>SPEED</b> sets its pace &middot; the big button freezes it<br>Its own screen shows the picture even when it is not on the roof &middot; the box on the right picks what the roof shows: <b>A</b>, <b>B</b> or <b>OFF</b> &middot; hold <b>Q</b> to look up at the room &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudZk" hidden>Four voices through one filter &middot; play it with <b>A W S E D F T G Y H U J K</b>, <b>Z</b> / <b>X</b> octave, or the four pads &middot; <b>scroll</b> or <b>drag</b> the knobs &middot; <b>click</b> the switches: LP / BP, POLY / ACID, THIN / FAT<br><b>WAVE</b>, <b>OCTAVE</b> and <b>HOLD</b> are the three buttons on the left &middot; <b>Q</b> hops to its sequencer &middot; <b>Enter</b> start / stop &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudMb" hidden><b>Scroll</b> or <b>drag</b> the knobs &middot; <b>click</b> a switch to flip it &middot; its Serpent on the shelf behind plays it<br><b>A W S E D F T G Y H U J K</b> play notes &middot; <b>Z X</b> octave &middot; <b>Space</b> starts the drums &middot; <b>Esc</b> steps back</div>
-  <div class="keys desk" id="hudMc" hidden>One key plays a whole chord &middot; keys <b>A W S E D F T G Y H U J</b> pick the root &middot; <b>Z X C V</b> dim / min / maj / sus &middot; <b>B N M ,</b> add 6 / m7 / M7 / 9 &middot; the big <b>CHORD VOICE</b> dial turns it through its inversions<br><b>Click</b> or hold and <b>slide</b> along the strip between the speaker grilles to strum the chord, or keys <b>1</b>&ndash;<b>=</b> &middot; <b>SOUND</b> next preset &middot; <b>PERFORM</b> hold &middot; <b>Q</b> hops to its sequencer &middot; <b>Esc</b> steps back</div>
+  <div class="keys desk" id="hudMc" hidden>One key plays a whole chord &middot; keys <b>A W S E D F T G Y H U J</b> pick the root &middot; <b>Z X C V</b> dim / min / maj / sus &middot; <b>B N M ,</b> add 6 / m7 / M7 / 9 &middot; the big <b>CHORD VOICE</b> dial turns it through its inversions<br><b>Click</b> or hold and <b>slide</b> along the <b>STRUM ZONE</b> to strum the chord, or keys <b>1</b>&ndash;<b>=</b> &middot; <b>SOUND</b> next preset &middot; <b>HOLD</b> lets the chord ring &middot; <b>Q</b> hops to its sequencer &middot; <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudSc" hidden><b>Hold</b> the platter and <b>drag</b> up and down to scratch, or <b>scroll</b> on it &middot; the fader at the back cuts the sound &middot; corner buttons: sample &minus; / +, play, cue<br><b>X</b> cuts while held &middot; <b>C</b> cue &middot; <b>Space</b> starts the drums &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudPf" hidden><b>Scroll</b> or <b>drag</b> the four knobs to play the light &middot; <b>click</b> a knob to reset it &middot; the arrows step through the patterns &middot; LIGHT blanks it<br>The box on the right picks what the roof shows: <b>A</b> (this), <b>B</b> or <b>OFF</b> &middot; Flashing patterns: look away or turn it off if it bothers you &middot; hold <b>Q</b> to look up at the room &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudSh" hidden>The six buttons pick a page, the four pots edit what the display shows &middot; <b>scroll</b> EDIT to step pages, or patches after <b>MEMORY</b><br><b>A W S E D F T G Y H U J K</b> play notes &middot; <b>Z X</b> octave &middot; <b>Space</b> starts the drums &middot; <b>Esc</b> steps back</div>
@@ -4906,7 +4906,8 @@ function dodec(g, r, fill){ g.beginPath(); for (var k = 0; k < 12; k++){ var a =
 /* style: 'big' (125 px across), 'small' (the send knobs), 'tempo'. The cylinder's cap maps the canvas turned a quarter, hence the rotate */
 var TRK = { big:{ r:62.75, seg:12 }, small:{ r:36, seg:24 }, tempo:{ r:123.5, seg:12 }, serp:{ r:64.7, seg:12 }, serpS:{ r:34.3, seg:12 }, fx:{ r:70.25, seg:12 },
   mxeq:{ r:65.35, seg:12, ring:51.1, cap:47.5, pw:11.1, pt:52.85, pl:49.2 }, mxf:{ r:61.4, seg:12, ring:48, cap:44.65, pw:10.4, pt:49.7, pl:46.2 },      /* the JBMX-10 mixer */
-  mxsc:{ r:36.2, seg:12, ring:28.3, cap:26.35, pw:6.1, pt:29.3, pl:27.3 }, mxsend:{ r:52, seg:12, ring:0, cap:43, pw:8.5, pt:41, pl:36 } };
+  mxsc:{ r:36.2, seg:12, ring:28.3, cap:26.35, pw:6.1, pt:29.3, pl:27.3 }, mxsend:{ r:52, seg:12, ring:0, cap:43, pw:8.5, pt:41, pl:36 },
+  cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 } };      /* the CHORDFROG */
 var TRKTEX = {};                                    /* knob tops are shared by look: a SERPENT lane change just swaps which one its knobs wear */
 function trKnobTex(style, col, ptr){
   var key = style + col + ptr; if (TRKTEX[key]) return TRKTEX[key];
@@ -7943,49 +7944,44 @@ function mcRestore(){ try { var s = JSON.parse(store('jambutek-studio-chord-v1')
   if (s.fx != null) MC.fx = s.fx ? 1 : 0; if (s.oct != null) MC.oct = clamp(s.oct | 0, 0, 2); MC.dirty = true; } catch (e) {} }
 mcRestore();
 var mcSaveT = null; function mcSaveNow(){ var o = { v:1, preset:MC.preset, type:MC.type, ext:MC.ext, cont:MC.cont, fx:MC.fx, oct:MC.oct }; MCKN.forEach(function(k){ o[k] = MC[k]; }); store('jambutek-studio-chord-v1', JSON.stringify(o)); } function mcSaveSoon(){ clearTimeout(mcSaveT); mcSaveT = setTimeout(mcSaveNow, saveMs(900)); }
-var mcC = mk(MCW * 5, MCD * 5), mcTex = null, mcDispC = mk(320, 96), mcDispT = canvasTex(mcDispC); mcDispT.minFilter = THREE.LinearFilter; mcDispT.magFilter = THREE.LinearFilter;
-function paintMC(){
-  var g = mcC.getContext('2d'); g.setTransform(5, 0, 0, 5, 0, 0);
-  var gr = g.createLinearGradient(0, 0, 0, 32); gr.addColorStop(0, '#D2B47C'); gr.addColorStop(1, '#BFA06A'); g.fillStyle = gr; g.fillRect(0, 0, MCW, 32);            // the tan top with its two slatted grilles
-  g.fillStyle = '#1B1B1C'; g.fillRect(0, 32, MCW, 34); g.fillStyle = '#0C0C0D'; g.fillRect(0, 65, MCW, 2.2); g.fillStyle = '#262627'; g.fillRect(0, 67.2, MCW, MCD - 67.2);
-  for (var i = 0; i < 1500; i++){ g.fillStyle = 'rgba(' + (Math.random() < .5 ? '0,0,0' : '255,255,255') + ',' + rnd(.015, .045) + ')'; g.fillRect(Math.random() * MCW, Math.random() * MCD, .6, .3); }
-  [12, 228].forEach(function(x0){ for (var k = 0; k < 20; k++){ g.fillStyle = '#6E5632'; g.fillRect(x0 + k * 3.05, 7, 1.05, 19); } });
-  g.fillStyle = '#8E7444'; g.fillRect(89, 5, 122, 23); g.fillStyle = '#17120A'; g.fillRect(90, 6, 120, 21);                                                     // the strum strip, set into the top between the grilles
-  function T(s, x, y, size, col, al){ g.font = 'bold ' + size + 'px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillStyle = col || '#77777A'; g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
-  T('STRUM', 150, 30, 2.4, '#6E5632');
-  ['SOUND', 'PERFORM', 'FX', 'KEY'].forEach(function(s, k){ T(s, 22 + k * 20.5, 57.5, 2.5); });
-  ['BASS', 'MOD', 'TONE', 'ATTACK', 'CHORD', 'STRUM'].forEach(function(s, k){ T(s, 186 + k * 17, 58.5, 2.5); });
-  T('CHORD', 152, 86, 2.5, '#77777A', 'right'); T('VOICE', 152, 90, 2.5, '#77777A', 'right'); T('BASS', 156, 125, 2.5, '#77777A', 'right'); T('VOICE', 156, 129, 2.5, '#77777A', 'right');
-  T('after Violet', 291, 49, 2.6, '#5A5A5E', 'center');
-  g.fillStyle = '#1C1C1D'; g.fillRect(193, 67.2, 107, MCD - 67.2);                                                                                         // the key bed
-  g.setTransform(1, 0, 0, 1, 0, 0); if (mcTex) mcTex.needsUpdate = true;
-}
+/* the CHORDFROG's plate: the designer's artwork, 2400 x 1200 px (8 px per mm), with its controls cut out (tools/make_chordfrog.py) */
+var mcC = mk(2400, 1200), mcTex = null, mcImg = new Image(), mcDispC = mk(1142, 356), mcDispT = canvasTex(mcDispC); mcDispT.minFilter = THREE.LinearFilter; mcDispT.magFilter = THREE.LinearFilter;
+function paintMC(){ var g = mcC.getContext('2d'); if (mcImg.ok) g.drawImage(mcImg, 0, 0); else { g.fillStyle = '#262627'; g.fillRect(0, 0, 2400, 1200); g.fillStyle = '#ECEE4A'; g.fillRect(0, 0, 2400, 258); } if (mcTex) mcTex.needsUpdate = true; }
+mcImg.onload = function(){ mcImg.ok = true; paintMC(); }; mcImg.src = 'tr/chordfrog.jpg';
 paintMC(); mcTex = smoothTex(mcC);
 (function(){
   var W2 = MCW * SC, D2 = MCD * SC, TH = 0.055;
-  var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x8C8C8C, map:mcTex, emissive:0xffffff, emissiveMap:mcTex, emissiveIntensity:0.3, shininess:14, specular:0x0A0A0A })); top.rotation.x = -Math.PI / 2; MCG.add(top);
+  var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x404040, map:mcTex, emissive:0xffffff, emissiveMap:mcTex, emissiveIntensity:0.78, shininess:8, specular:0x000000 })); top.rotation.x = -Math.PI / 2; MCG.add(top);
   var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.01, TH, D2 + 0.01), new THREE.MeshPhongMaterial({ color:0x1A1A1B, shininess:30, specular:0x222222, flatShading:true })); body.position.y = -TH / 2 - 0.0015; MCG.add(body);
   standFor(MCY, MCG, W2, D2, TH, MCH, MCTILT, 0.2); devBody(MCY, 'mc'); BLOCKS.push(devBlock(MCPOS, 0.4));
-  var d = new THREE.Mesh(new THREE.PlaneGeometry(40 * SC, 12 * SC), new THREE.MeshBasicMaterial({ map:mcDispT })); d.rotation.x = -Math.PI / 2; d.position.set(mcx(135), 0.0012, mcz(47)); d.userData.noShadow = true; d.userData.dev = 'mc'; MCG.add(d);
-  var lamp = new THREE.PointLight(0xE0A020, 0.5, 2.6, 1.6); lamp.position.set(0, 0.6, 0.25); MCY.add(lamp); MC.lamp = lamp;
+  var d = new THREE.Mesh(new THREE.PlaneGeometry(571 / 8 * SC, 178 / 8 * SC), new THREE.MeshBasicMaterial({ map:mcDispT })); d.rotation.x = -Math.PI / 2; d.position.set(mcx(1061.5 / 8), 0.0012, mcz(391 / 8)); d.userData.noShadow = true; d.userData.dev = 'mc'; MCG.add(d);
+  var lamp = new THREE.PointLight(0xECEE4A, 0.5, 2.6, 1.6); lamp.position.set(0, 0.6, 0.25); MCY.add(lamp); MC.lamp = lamp;
 })();
 HOST = MCG; LX = mcx; LZ = mcz; DEV = 'mc';
-for (var mch = 0; mch < 12; mch++)(function(i){ var c = pad('mch' + i, 95.5 + i * 9.9, 16.5, 8.8, 19, 0xE0A020, 'Strum ' + (i + 1)); c.harp = i; c.touch = true; })(mch);
-FACE = { bg:'#E0A020', fg:'#3A2600' };
-[['snd', 'Sound: next preset'], ['perf', 'Perform: hold the chord, or play it only while pressed'], ['fx', 'FX: echo on the strum'], ['key', 'Key: octave']].forEach(function(a, k){ button('mcp' + a[0], 22 + k * 20.5, 46, 17.5, 9.5, '', a[1], 0xFFC040).fn = a[0]; });
-[['bass', 'Bass level'], ['mod', 'Mod'], ['tone', 'Tone'], ['atk', 'Attack'], ['chord', 'Chord volume'], ['harp', 'Strum volume']].forEach(function(a, k){ knob('mck' + a[0], 186 + k * 17, 45.5, 6.6, a[1], MC[a[0]], { h:7, sides:20, color:k === 1 ? 0xC8343A : 0x333335, tick:k === 1 ? 0xFFFFFF : 0x8A8A8E }).mk = a[0]; });
-knob('mckvoice', 172, 88, 13, 'Chord voice', MC.voice, { h:12, sides:28, color:0x1A1A1B, tick:0xE0A020 }).mk = 'voice';
-knob('mckbvoice', 172, 127, 7.4, 'Bass voice', MC.bvoice, { h:10, sides:20, color:0x1A1A1B, tick:0xE0A020 }).mk = 'bvoice';
-for (var mct = 0; mct < 8; mct++)(function(i){ var r = i >> 2, c = i & 3; FACE = { bg:'#2C2C2E', fg:'#F2F2F2' }; var b = button('mct' + i, 22 + c * 24, 86 + r * 26, 21, 21, r ? ['6', 'm7', 'M7', '9'][c] : ['Dim', 'Min', 'Maj', 'Sus'][c], r ? 'Add ' + MCEN[c] : ['Diminished', 'Minor', 'Major', 'Suspended'][c], 0xFFFFFF); b.mat.color.setHex(0x8A8A8A); if (r) b.ex = c; else b.ty = [3, 1, 0, 2][c]; })(mct);
-[0, 2, 4, 5, 7, 9, 11].forEach(function(n, i){ FACE = { bg:'#2E2E30', fg:'#77777A' }; var b = button('mckey' + n, 203.5 + i * 14.6, 132, 13.6, 34, MCNOTE[n], MCNOTE[n] + ' chord', 0xE0A020); b.root = n; b.mat.color.setHex(0x8A8A8A); });
-[[1, 0.5], [3, 1.5], [6, 3.5], [8, 4.5], [10, 5.5]].forEach(function(a){ FACE = { bg:'#48484B', fg:'#C8C8CC' }; var b = button('mckey' + a[0], 203.5 + a[1] * 14.6, 91, 12.4, 44, MCNOTE[a[0]], MCNOTE[a[0]] + ' chord', 0xE0A020); b.root = a[0]; b.mat.color.setHex(0x8A8A8A); });
+for (var mch = 0; mch < 12; mch++)(function(i){ var c = pad('mch' + i, (763.3 + i * 80.364) / 8, 132.6 / 8, 9, 19, 0xECEE4A, 'Strum ' + (i + 1)); c.harp = i; c.touch = true; })(mch);
+/* the CHORDFROG's controls, where the design puts them (design px, 8 to the mm) */
+var KBC = KB; KB = { host:MCG, x:function(px){ return mcx(px / 8); }, z:function(py){ return mcz(py / 8); }, px:SC / 8, faces:TRFACES };
+var MCYEL = '#ECEE4A', MCTEAL = '#41E2A9';
+[['snd', 'SOUND', 'Sound: next preset'], ['perf', 'HOLD', 'Hold: the chord rings on, or plays only while pressed'], ['fx', 'FX', 'FX: echo on the strum'], ['key', 'KEY', 'Key: octave']].forEach(function(a, k){
+  spButton('mcp' + a[0], [[64.5, 228.5, 394.5, 562.5][k], 366, 133, 73], a[2], { bg:MCYEL, text:[a[1]], size:58, font:'merchant' }).fn = a[0]; });
+[['bass', 'Bass level'], ['mod', 'Mod'], ['tone', 'Tone'], ['atk', 'Attack'], ['chord', 'Chord volume'], ['harp', 'Strum volume']].forEach(function(a, k){ trKnob('mck' + a[0], 1484.4 + k * 158.06, 360.4, 'cfS', k === 1 ? MCTEAL : '#E4EB3F', '#000000', a[1], MC[a[0]]).mk = a[0]; });
+trKnob('mckvoice', 742.5, 704.8, 'cfL', '#EB5717', '#000000', 'Chord voice', MC.voice).mk = 'voice';
+trKnob('mckbvoice', 737.8, 1011.4, 'cfM', '#8DBC4C', '#000000', 'Bass voice', MC.bvoice).mk = 'bvoice';
+[['DIMINISHED', 'Diminished', 3], ['MINOR', 'Minor', 1], ['MAJOR', 'Major', 0], ['SUSPENDED', 'Suspended', 2]].forEach(function(a, r){ spButton('mct' + r, [61.5, 595 + r * 94.5, 226.5, 66.3], a[1], { text:[a[0]], size:54 }).ty = a[2]; });
+[['SIXTH', 0], ['MINOR 7', 1], ['MAJOR 7', 2], ['NINTH', 3]].forEach(function(a, r){ spButton('mct' + (4 + r), [330.6, 595.3 + r * 94.6, 226.5, 66.3], 'Add ' + MCEN[a[1]], { text:[a[0]], size:54 }).ex = a[1]; });
+[0, 2, 4, 5, 7, 9, 11].forEach(function(n, i){ spButton('mckey' + n, [966.3 + i * 140.87, 873.6, 118.8, 272.5], MCNOTE[n] + ' chord', { text:[MCNOTE[n]], size:79 }).root = n; });
+[[1, 1040.8], [3, 1177.6], [6, 1463.3], [8, 1603.8], [10, 1744.3]].forEach(function(a){ spButton('mckey' + a[0], [a[1], 573.4, 118.8, 272.5], MCNOTE[a[0]] + ' chord', { bg:'#000000', ink:'#FFFFFF', edge:'#FFFFFF', text:[MCNOTE[a[0]]], size:79 }).root = a[0]; });
+KB = KBC;
 HOST = TRG; LX = lx; LZ = lz; DEV = null; FACE = { bg:'#C9C7C0', fg:'#0B0B0D' };
 function mcName(){ var e = ''; for (var k = 0; k < 4; k++) if (MC.ext & (1 << k)) e += (e || MCTN[MC.type] ? ' ' : '') + MCEN[k]; return MCNOTE[MC.root % 12] + MCTN[MC.type] + e; }
-function mcPaintDisp(){
-  var g = mcDispC.getContext('2d'); g.fillStyle = '#1B1B1C'; g.fillRect(0, 0, 320, 96); g.textBaseline = 'middle'; g.textAlign = 'center';
-  g.font = 'bold 50px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillStyle = '#FFFFFF'; g.fillText(mcName(), 160, 36);
-  g.font = 'bold 22px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillStyle = '#E0A020'; g.fillText((MC.preset + 1) + ' ' + MCPRE[MC.preset].n + '  ·  voice ' + Math.min(3, Math.floor(MC.voice * 4)), 160, 78); mcDispT.needsUpdate = true;
+function mcPaintDisp(){                              // the screen: sound and the two voices in yellow, the chord's name large beside them
+  var g = mcDispC.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, 571, 178); g.textBaseline = 'middle'; g.textAlign = 'left';
+  g.font = '44px "Merchant Copy", monospace'; g.fillStyle = '#ECEE4A';
+  ['Sound: ' + MCPRE[MC.preset].n, 'Chord Voice: ' + Math.min(3, Math.floor(MC.voice * 4)), 'Bass Voice: ' + Math.min(2, Math.floor(MC.bvoice * 3))].forEach(function(s, k){ g.fillText(s, 26, 55 + k * 36, 250); });
+  g.font = '106px "Pixel Game", monospace'; g.fillStyle = '#FFFFFF'; var nm = MCNOTE[MC.root % 12], rest = mcName().slice(nm.length).replace(/\s+/g, ''); g.fillText((nm + (rest ? ' ' + rest : '')).toUpperCase(), 296, 96, 258);      /* as the design writes it: C SUS9 */
+  g.setTransform(1, 0, 0, 1, 0, 0); mcDispT.needsUpdate = true;
 }
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px "Pixel Game"'), document.fonts.load('20px "Merchant Copy"')]).then(function(){ MC.dirty = true; }).catch(function(){});
 var MCA = null;
 function mcAudio(){
   if (MCA) return true; if (!ac || !AU.ready) return false;
@@ -8040,7 +8036,7 @@ function mcLabel(c){
   if (c.mk === 'voice') return 'Chord voice: inversion ' + Math.min(3, Math.floor(c.v * 4)) + ' · scroll or drag'; if (c.mk === 'bvoice') return 'Bass voice: ' + ['two octaves down', 'one octave down', 'at the root'][Math.min(2, Math.floor(c.v * 3))] + ' · scroll or drag';
   if (c.mk) return c.name + (c.mk === 'mod' ? ' (' + ({ cut:'filter', vib:'vibrato', trem:'tremolo', det:'detune', dec:'strum decay' })[MCPRE[MC.preset].mod] + ')' : '') + ' ' + Math.round(c.v * 100) + ' · scroll or drag';
   if (c.harp != null) return 'Strum strip · click, or hold and slide along it';
-  if (c.fn === 'perf') return 'Perform: ' + (MC.cont ? 'chord rings until the next one' : 'chord plays only while pressed') + ' · click';
+  if (c.fn === 'perf') return 'Hold: ' + (MC.cont ? 'chord rings until the next one' : 'chord plays only while pressed') + ' · click';
   if (c.fn === 'snd') return 'Sound ' + (MC.preset + 1) + ' · ' + MCPRE[MC.preset].n + ' · click for the next';
   if (c.fn === 'fx') return 'FX: strum echo ' + (MC.fx ? 'on' : 'off') + ' · click'; if (c.fn === 'key') return 'Key: octave ' + ['-1', '0', '+1'][MC.oct] + ' · click';
   if (c.ex != null) return c.name + ': ' + ((MC.ext & (1 << c.ex)) ? 'on' : 'off') + ' · click';
@@ -8064,12 +8060,12 @@ function mcUpdate(now, dt){
   if (MC.seqHeld && (!M.playing || !MC.cont)){ MC.seqHeld = false; if (!Object.keys(MC.hold).length) mcSilence(); }      /* a chord the sequencer was holding ends when the sequence stops, or PERFORM goes off */
   var P = MCPRE[MC.preset]; MC.pulse = Math.max(0, MC.pulse - dt * 2.2); if (MC.dirty){ MC.dirty = false; mcPaintDisp(); }
   MC.lamp.color.setHex(P.col); MC.lamp.intensity = 0.3 * (0.4 + (MC.sounding ? 0.2 : 0) + MC.pulse * 0.45);
-  CTLIST.forEach(function(c){ if (c.dev !== 'mc' || c.kind === 'knob') return; var L;
-    if (c.root != null) L = (MC.root === c.root && MC.sounding) ? 1 : c.down ? 0.8 : 0;
-    else if (c.ty != null) L = MC.type === c.ty ? 1 : 0.12; else if (c.ex != null) L = (MC.ext & (1 << c.ex)) ? 1 : 0.12;
-    else if (c.harp != null) L = c.down ? 1 : 0.08;
-    else L = c.fn === 'perf' ? (MC.cont ? 1 : 0.25) : c.fn === 'fx' ? (MC.fx ? 1 : 0.25) : c.down ? 1 : 0.6;
-    if (L !== c.lit){ c.lit = L; c.paintLit(); } var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
+  CTLIST.forEach(function(c){ if (c.dev !== 'mc' || c.kind === 'knob') return;
+    if (c.harp != null){ var L = c.down ? 1 : 0.08; if (L !== c.lit){ c.lit = L; c.paintLit(); } }
+    else if (c.root != null){ var on = (MC.root === c.root && MC.sounding) || c.down, blk = [1, 3, 6, 8, 10].indexOf(c.root) >= 0; c.setBg(on ? '#41E2A9' : blk ? '#000000' : '#FFFFFF', on ? '#000000' : blk ? '#FFFFFF' : '#000000'); }      /* the key that is sounding: turquoise */
+    else if (c.ty != null) c.setBg(MC.type === c.ty ? '#ECEE4A' : '#FFFFFF'); else if (c.ex != null) c.setBg((MC.ext & (1 << c.ex)) ? '#ECEE4A' : '#FFFFFF');      /* the chord that is chosen: yellow */
+    else c.setBg((c.fn === 'perf' ? MC.cont : c.fn === 'fx' ? MC.fx : c.down) ? '#41E2A9' : '#ECEE4A');      /* HOLD and FX: turquoise while on */
+    if (c.sp) c.paintLit(); var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
 }
 
 ;TESTMARK("p18_chord.js");
@@ -8723,22 +8719,22 @@ function spButton(id, r, name, o){
   var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.02, D2 + 0.004), HITMAT); hit.position.set(m.position.x, 0.008, m.position.z); KB.host.add(hit);
   var st = { bg:o.bg || o.bgref || '#FFFFFF', prog:0, text:o.text || null, key:'' };
   function paint(){
-    var key = st.bg + '|' + st.prog + '|' + (st.text ? st.text.join('/') : '') + '|' + !!(SPFACES && SPFACES.ok); if (key === st.key) return; st.key = key;
+    var key = st.bg + '|' + (st.ink || '') + '|' + st.prog + '|' + (st.text ? st.text.join('/') : '') + '|' + !!(SPFACES && SPFACES.ok); if (key === st.key) return; st.key = key;
     var g = cv.getContext('2d'), W = cv.width, H = cv.height, e = 5 * k;
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; if (o.round){ g.beginPath(); g.arc(W / 2, H / 2, W / 2 - e * 1.5, 0, 7); g.fill(); } else g.fillRect(e, e, W - 2 * e, H - 2 * e);
+    g.fillStyle = o.edge || '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; if (o.round){ g.beginPath(); g.arc(W / 2, H / 2, W / 2 - e * 1.5, 0, 7); g.fill(); } else g.fillRect(e, e, W - 2 * e, H - 2 * e);
     if (st.prog > 0){ g.fillStyle = o.progCol || '#E0193C'; g.fillRect(e, e, (W - 2 * e) * Math.min(1, st.prog), H - 2 * e); }
     if (st.text){
-      var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + 'px "Pixel Game", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + (o.font === 'merchant' ? 'px "Merchant Copy", monospace' : 'px "Pixel Game", monospace'); g.textAlign = 'center'; g.textBaseline = 'middle';
       st.text.forEach(function(s, i){ var y = H / 2 + (i - (n - 1) / 2) * fs * (o.lead || 0.95) + fs * 0.06;
         if (o.stroke){ g.lineWidth = fs * 0.14; g.strokeStyle = o.stroke; g.lineJoin = 'round'; g.strokeText(s, W / 2, y, W - 4 * e); }
-        g.fillStyle = o.ink || '#000'; g.fillText(s, W / 2, y, W - 4 * e); });
+        g.fillStyle = st.ink || o.ink || '#000'; g.fillText(s, W / 2, y, W - 4 * e); });
     } else if (o.bgref){ var mk2 = spMask(r, o.bgref, o.ink || '#000000'); if (mk2) g.drawImage(mk2, e, e, W - 2 * e, H - 2 * e); }
     t.needsUpdate = true;
   }
   paint(); if (SPFACES) SPFACES.fn.push(function(){ st.key = ''; paint(); });      /* (the ECHO JELLY and BEEVERB build theirs before the SERPENT's faces exist: they use words only) */
-  if (document.fonts && document.fonts.load && st.text) document.fonts.load('40px "Pixel Game"').then(function(){ st.key = ''; paint(); }).catch(function(){});
+  if (document.fonts && document.fonts.load && st.text) document.fonts.load(o.font === 'merchant' ? '40px "Merchant Copy"' : '40px "Pixel Game"').then(function(){ st.key = ''; paint(); }).catch(function(){});
   var c = { id:id, kind:'btn', name:name, m:m, mat:topM, lit:0, hov:false, down:0, y0:y0, sp:true,
-    setBg:function(hex){ if (hex !== st.bg){ st.bg = hex; paint(); } },
+    setBg:function(hex, ink){ if (hex !== st.bg || (ink || '') !== (st.ink || '')){ st.bg = hex; st.ink = ink || ''; paint(); } },      /* ink: the lettering's colour for this state, when it differs */
     repaintFace:function(text, prog){ if (typeof text === 'string') st.text = text.split('\n'); if (prog != null) st.prog = prog; paint(); },
     paintLit:function(){ topM.emissiveIntensity = 0.62 + (c.hov ? 0.15 : 0) + (c.down ? 0.1 : 0); } };
   c.hover = function(on){ c.hov = on; c.paintLit(); };
@@ -10721,7 +10717,7 @@ var DEVS = {
   tp:{ key:'tp', g:TPG, name:'Tape sampler', stand:devStand(TPPOS), yaw:TPPOS.r, pitch:-0.42, d:0.27, asp:2.75, off:0.04, lookz:-0.012, hud:'hudTp', keys:{ down:tpKbDown, up:tpKbUp, play:function(){ press(CT.tpplay); release(CT.tpplay); } } },
   mx:{ key:'mx', g:MXG, name:'JBMX-10 mixer', stand:devStand(MXPOS), yaw:MXPOS.r, pitch:-0.42, d:0.78, asp:1.63, off:0.05, lookz:0.03, hud:'hudMx' }
 };
-DEVS.mc = { key:'mc', g:MCG, name:'Chord synth', stand:devStand(MCPOS), yaw:MCPOS.r, pitch:-0.42, d:0.56, asp:2.0, off:0.04, lookz:0.03, hud:'hudMc', keys:{ down:mcKbDown, up:mcKbUp, play:function(){ toggleSeq(); } } };
+DEVS.mc = { key:'mc', g:MCG, name:'Chordfrog', stand:devStand(MCPOS), yaw:MCPOS.r, pitch:-0.42, d:0.56, asp:2.0, off:0.04, lookz:0.03, hud:'hudMc', keys:{ down:mcKbDown, up:mcKbUp, play:function(){ toggleSeq(); } } };
 DEVS.ec = { key:'ec', g:ECG, name:'Echo Jelly, Beeverb and Scenester', stand:devStand(ECPOS), yaw:ECPOS.r, pitch:-0.42, d:0.84, asp:0.6, off:0.04, lookz:0.2 + 0.05, hud:'hudEc' };
 DEVS.sc = { key:'sc', g:SCG, name:'Scratch box', stand:devStand(SCPOS), yaw:SCPOS.r, pitch:-0.42, d:0.62, asp:0.95, off:0.04, lookz:0.03, hud:'hudSc', keys:{ down:skKbDown, up:skKbUp, play:function(){ toggleSeq(); } } };
 FLOWS.forEach(function(f){ DEVS[f.key] = { key:f.key, g:f.G, name:'Video synth A', stand:devStand(f.pos), yaw:f.pos.r, pitch:-0.42, d:0.72, asp:1.9, off:0.04, lookz:0.05, hud:'hudPf' }; });
@@ -11102,7 +11098,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.309 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.310 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

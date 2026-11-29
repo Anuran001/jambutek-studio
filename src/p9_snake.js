@@ -49,22 +49,22 @@ function spButton(id, r, name, o){
   var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.02, D2 + 0.004), HITMAT); hit.position.set(m.position.x, 0.008, m.position.z); KB.host.add(hit);
   var st = { bg:o.bg || o.bgref || '#FFFFFF', prog:0, text:o.text || null, key:'' };
   function paint(){
-    var key = st.bg + '|' + st.prog + '|' + (st.text ? st.text.join('/') : '') + '|' + !!(SPFACES && SPFACES.ok); if (key === st.key) return; st.key = key;
+    var key = st.bg + '|' + (st.ink || '') + '|' + st.prog + '|' + (st.text ? st.text.join('/') : '') + '|' + !!(SPFACES && SPFACES.ok); if (key === st.key) return; st.key = key;
     var g = cv.getContext('2d'), W = cv.width, H = cv.height, e = 5 * k;
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; if (o.round){ g.beginPath(); g.arc(W / 2, H / 2, W / 2 - e * 1.5, 0, 7); g.fill(); } else g.fillRect(e, e, W - 2 * e, H - 2 * e);
+    g.fillStyle = o.edge || '#000'; g.fillRect(0, 0, W, H); g.fillStyle = st.bg; if (o.round){ g.beginPath(); g.arc(W / 2, H / 2, W / 2 - e * 1.5, 0, 7); g.fill(); } else g.fillRect(e, e, W - 2 * e, H - 2 * e);
     if (st.prog > 0){ g.fillStyle = o.progCol || '#E0193C'; g.fillRect(e, e, (W - 2 * e) * Math.min(1, st.prog), H - 2 * e); }
     if (st.text){
-      var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + 'px "Pixel Game", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      var n = st.text.length, fs = (o.size || 54) * k * (n > 1 ? Math.min(0.78, (o.tight || 0.92) * (r[3] - 10) / n / (o.size || 54)) : 1); g.font = Math.round(fs) + (o.font === 'merchant' ? 'px "Merchant Copy", monospace' : 'px "Pixel Game", monospace'); g.textAlign = 'center'; g.textBaseline = 'middle';
       st.text.forEach(function(s, i){ var y = H / 2 + (i - (n - 1) / 2) * fs * (o.lead || 0.95) + fs * 0.06;
         if (o.stroke){ g.lineWidth = fs * 0.14; g.strokeStyle = o.stroke; g.lineJoin = 'round'; g.strokeText(s, W / 2, y, W - 4 * e); }
-        g.fillStyle = o.ink || '#000'; g.fillText(s, W / 2, y, W - 4 * e); });
+        g.fillStyle = st.ink || o.ink || '#000'; g.fillText(s, W / 2, y, W - 4 * e); });
     } else if (o.bgref){ var mk2 = spMask(r, o.bgref, o.ink || '#000000'); if (mk2) g.drawImage(mk2, e, e, W - 2 * e, H - 2 * e); }
     t.needsUpdate = true;
   }
   paint(); if (SPFACES) SPFACES.fn.push(function(){ st.key = ''; paint(); });      /* (the ECHO JELLY and BEEVERB build theirs before the SERPENT's faces exist: they use words only) */
-  if (document.fonts && document.fonts.load && st.text) document.fonts.load('40px "Pixel Game"').then(function(){ st.key = ''; paint(); }).catch(function(){});
+  if (document.fonts && document.fonts.load && st.text) document.fonts.load(o.font === 'merchant' ? '40px "Merchant Copy"' : '40px "Pixel Game"').then(function(){ st.key = ''; paint(); }).catch(function(){});
   var c = { id:id, kind:'btn', name:name, m:m, mat:topM, lit:0, hov:false, down:0, y0:y0, sp:true,
-    setBg:function(hex){ if (hex !== st.bg){ st.bg = hex; paint(); } },
+    setBg:function(hex, ink){ if (hex !== st.bg || (ink || '') !== (st.ink || '')){ st.bg = hex; st.ink = ink || ''; paint(); } },      /* ink: the lettering's colour for this state, when it differs */
     repaintFace:function(text, prog){ if (typeof text === 'string') st.text = text.split('\n'); if (prog != null) st.prog = prog; paint(); },
     paintLit:function(){ topM.emissiveIntensity = 0.62 + (c.hov ? 0.15 : 0) + (c.down ? 0.1 : 0); } };
   c.hover = function(on){ c.hov = on; c.paintLit(); };
