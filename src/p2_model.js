@@ -139,7 +139,8 @@ function dodec(g, r, fill){ g.beginPath(); for (var k = 0; k < 12; k++){ var a =
 var TRK = { big:{ r:62.75, seg:12 }, small:{ r:36, seg:24 }, tempo:{ r:123.5, seg:12 }, serp:{ r:64.7, seg:12 }, serpS:{ r:34.3, seg:12 }, fx:{ r:70.25, seg:12 },
   mxeq:{ r:65.35, seg:12, ring:51.1, cap:47.5, pw:11.1, pt:52.85, pl:49.2 }, mxf:{ r:61.4, seg:12, ring:48, cap:44.65, pw:10.4, pt:49.7, pl:46.2 },      /* the JBMX-10 mixer */
   mxsc:{ r:36.2, seg:12, ring:28.3, cap:26.35, pw:6.1, pt:29.3, pl:27.3 }, mxsend:{ r:52, seg:12, ring:0, cap:43, pw:8.5, pt:41, pl:36 },
-  scn:{ r:64.7, seg:12, ring:49.8, cap:44.8, pw:10, pt:46, pl:42 }, cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 } };      /* the CHORDFROG */
+  scn:{ r:64.7, seg:12, ring:49.8, cap:44.8, pw:10, pt:46, pl:42 }, cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 },
+  bgA:{ r:68, seg:12, ring:60, rc:'#14141C', cap:52.5, pw:12, pt:51, pl:51 }, bgB:{ r:65, seg:12, ring:57, rc:'#14141C', cap:50, pw:11.5, pt:48.5, pl:48.5 }, bgC:{ r:55, seg:12, ring:48, rc:'#14141C', cap:42.5, pw:10, pt:41, pl:41 }, bgL:{ r:137, seg:12, ring:120, rc:'#14141C', cap:108.5, pw:22, pt:107, pl:107 } };      /* the BASS GHOST */      /* the CHORDFROG */
 var TRKTEX = {};                                    /* knob tops are shared by look: a SERPENT lane change just swaps which one its knobs wear */
 function trKnobTex(style, col, ptr){
   var key = style + col + ptr; if (TRKTEX[key]) return TRKTEX[key];
@@ -156,7 +157,7 @@ function trKnobTex(style, col, ptr){
     g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 54.95, '#2B2E36'); dodec(g, 51.1, col);
     g.fillStyle = ptr; g.fillRect(-5.95, -56.85, 11.9, 52.9);
   } else if (S.cap){                                         /* the JBMX-10's knobs: a dark rim, a darker ring, the coloured cap and a black pointer */
-    g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); if (S.ring) dodec(g, S.ring, '#2B2E36'); dodec(g, S.cap, col);
+    g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); if (S.ring) dodec(g, S.ring, S.rc || '#2B2E36'); dodec(g, S.cap, col);
     g.fillStyle = ptr; g.fillRect(-S.pw / 2, -S.pt, S.pw, S.pl);
   } else if (style === 'serp' || style === 'serpS'){
     var q = S.r / 64.7; g.fillStyle = '#0D0D0F'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 49.8 * q, '#2B2E36'); dodec(g, 44.8 * q, col);

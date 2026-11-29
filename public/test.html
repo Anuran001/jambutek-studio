@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.318</span>
+    <span id="verFps">studio v0.319</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.318</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.319</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -4907,7 +4907,8 @@ function dodec(g, r, fill){ g.beginPath(); for (var k = 0; k < 12; k++){ var a =
 var TRK = { big:{ r:62.75, seg:12 }, small:{ r:36, seg:24 }, tempo:{ r:123.5, seg:12 }, serp:{ r:64.7, seg:12 }, serpS:{ r:34.3, seg:12 }, fx:{ r:70.25, seg:12 },
   mxeq:{ r:65.35, seg:12, ring:51.1, cap:47.5, pw:11.1, pt:52.85, pl:49.2 }, mxf:{ r:61.4, seg:12, ring:48, cap:44.65, pw:10.4, pt:49.7, pl:46.2 },      /* the JBMX-10 mixer */
   mxsc:{ r:36.2, seg:12, ring:28.3, cap:26.35, pw:6.1, pt:29.3, pl:27.3 }, mxsend:{ r:52, seg:12, ring:0, cap:43, pw:8.5, pt:41, pl:36 },
-  scn:{ r:64.7, seg:12, ring:49.8, cap:44.8, pw:10, pt:46, pl:42 }, cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 } };      /* the CHORDFROG */
+  scn:{ r:64.7, seg:12, ring:49.8, cap:44.8, pw:10, pt:46, pl:42 }, cfS:{ r:70.7, seg:12, ring:55.3, cap:51.4, pw:12, pt:57.2, pl:53.2 }, cfM:{ r:85.2, seg:12, ring:66.6, cap:61.95, pw:14.4, pt:69, pl:64.1 }, cfL:{ r:132.8, seg:12, ring:103.85, cap:96.6, pw:22.5, pt:107.5, pl:100 },
+  bgA:{ r:68, seg:12, ring:60, rc:'#14141C', cap:52.5, pw:12, pt:51, pl:51 }, bgB:{ r:65, seg:12, ring:57, rc:'#14141C', cap:50, pw:11.5, pt:48.5, pl:48.5 }, bgC:{ r:55, seg:12, ring:48, rc:'#14141C', cap:42.5, pw:10, pt:41, pl:41 }, bgL:{ r:137, seg:12, ring:120, rc:'#14141C', cap:108.5, pw:22, pt:107, pl:107 } };      /* the BASS GHOST */      /* the CHORDFROG */
 var TRKTEX = {};                                    /* knob tops are shared by look: a SERPENT lane change just swaps which one its knobs wear */
 function trKnobTex(style, col, ptr){
   var key = style + col + ptr; if (TRKTEX[key]) return TRKTEX[key];
@@ -4924,7 +4925,7 @@ function trKnobTex(style, col, ptr){
     g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 54.95, '#2B2E36'); dodec(g, 51.1, col);
     g.fillStyle = ptr; g.fillRect(-5.95, -56.85, 11.9, 52.9);
   } else if (S.cap){                                         /* the JBMX-10's knobs: a dark rim, a darker ring, the coloured cap and a black pointer */
-    g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); if (S.ring) dodec(g, S.ring, '#2B2E36'); dodec(g, S.cap, col);
+    g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); if (S.ring) dodec(g, S.ring, S.rc || '#2B2E36'); dodec(g, S.cap, col);
     g.fillStyle = ptr; g.fillRect(-S.pw / 2, -S.pt, S.pw, S.pl);
   } else if (style === 'serp' || style === 'serpS'){
     var q = S.r / 64.7; g.fillStyle = '#0D0D0F'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 49.8 * q, '#2B2E36'); dodec(g, 44.8 * q, col);
@@ -6591,10 +6592,10 @@ function vfader(id, px, pyT, pyB, name, def, opt){
     hover:function(on){ capM.emissive.setHex(on ? 0x2E6A44 : capE); } };
   c.show(); return reg(c, [cap, hit]);
 }
-function slide(id, px, py, n, vert, name, len){
+function slide(id, px, py, n, vert, name, len, col){
   len = len || 0.02; var x = LX(px), z = LZ(py);
   var slot = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.013 : len + 0.013, 0.003, vert ? len + 0.013 : 0.013), new THREE.MeshBasicMaterial({ color:0x050608 })); slot.position.set(x, 0.0015, z); slot.userData.noShadow = true; HOST.add(slot);
-  var mat = new THREE.MeshPhongMaterial({ color:0x8A8C90, shininess:30, specular:0x222222, emissive:0x000000 }), nub = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0058, 0.009, 10), mat); HOST.add(nub);
+  var mat = new THREE.MeshPhongMaterial({ color:col || 0x8A8C90, shininess:30, specular:0x222222, emissive:0x000000 }), nub = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0058, 0.009, 10), mat); HOST.add(nub);
   var hit = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.022 : len + 0.024, 0.02, vert ? len + 0.024 : 0.022), HITMAT); hit.position.set(x, 0.008, z); HOST.add(hit);
   var c = { id:id, kind:'btn', name:name, pos:0, n:n, sw:true, down:0,
     set:function(i){ c.pos = i; var u = (n > 1 ? i / (n - 1) - 0.5 : 0) * len; nub.position.set(vert ? x : x + u, 0.0045, vert ? z + u : z); },
@@ -6644,7 +6645,7 @@ function standFor(Y, G, W2, D2, TH, H, tilt, legX, own){            // tray + li
 
 ;TESTMARK("p7_shared.js");
 
-/* ================= the bass synth: a two-oscillator mono synth with a sub, laid out from the Bass Station II guide's top-panel drawing ================= */
+/* ================= the BASS GHOST: a two-oscillator mono bass synth with a sub (the face is the designer's picture, tr/bassghost.jpg) ================= */
 var BSS = 0.000634;                                   // metres per drawing pixel (457 mm panel, 2x life size)
 function bx(px){ return (px - 991) * BSS; }
 function bz(py){ return (py - 676.5) * BSS; }
@@ -6654,92 +6655,67 @@ var BSY = new THREE.Group(); BSY.position.set(BSPOS.x, BSH, BSPOS.z); BSY.rotati
 var BSG = new THREE.Group(); BSG.rotation.x = BSTILT; BSY.add(BSG);
 var BSRANGE = ["16'", "8'", "4'", "2'"], BSWAVE = ['Sine', 'Triangle', 'Saw', 'Pulse'], BSNM = ['Up', 'Down', 'UpDn 1', 'UpDn 2', 'Played', 'Random', 'Record', 'Play'], BSLW = ['Tri', 'Saw', 'Square', 'S+H'];
 
-var bsC = mk(2884, 1714), bsTex = null;
-function paintBS(){
-  var g = bsC.getContext('2d'), k = 2; g.setTransform(k, 0, 0, k, -270 * k, -248 * k);
-  g.fillStyle = '#1F2125'; g.fillRect(270, 248, 1442, 857);
-  for (var i = 0; i < 7000; i++){ g.fillStyle = 'rgba(' + (Math.random() < .5 ? '0,0,0' : '150,155,165') + ',' + rnd(.02, .06) + ')'; g.fillRect(270 + Math.random() * 1442, 248 + Math.random() * 857, 2, 1); }
-  g.fillStyle = '#0C0D0F'; g.fillRect(270, 248, 22, 857); g.fillRect(1690, 248, 22, 857);
-  var W = '#E8E8E4', D = '#9A9CA0';
-  function T(s, x, y, size, col, anton, align){ g.font = anton ? size + 'px ' + FONT : 'bold ' + size + 'px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillStyle = col || W; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
-  function bar(s, x0, x1, y){ g.fillStyle = '#A9ABAE'; g.fillRect(x0, y - 8, x1 - x0, 16); T(s, (x0 + x1) / 2, y + 1, 14, '#08090B', true); }
-  function L(x0, y0, x1, y1){ g.strokeStyle = '#B9BBBE'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
-  function dots(x, y, r){ g.fillStyle = W; for (var a = 0; a <= 10; a++){ var an = Math.PI * 0.75 + a / 10 * Math.PI * 1.5; g.beginPath(); g.arc(x + Math.cos(an) * r, y + Math.sin(an) * r, 1.1, 0, 7); g.fill(); } }
-  bar('MASTER', 326, 612, 285); bar('OSCILLATORS', 618, 1068, 285); bar('MIXER', 1073, 1250, 285); bar('FILTERS', 1256, 1648, 285);
-  bar('ARPEGGIATOR', 330, 614, 599); bar('PORTA', 620, 690, 599); bar('LFOS', 695, 1004, 599); bar('ENVELOPES', 1008, 1482, 599); bar('EFFECTS', 1487, 1648, 599);
-  L(328, 448, 1648, 448); L(614, 293, 614, 440); L(1070, 293, 1070, 440); L(1253, 293, 1253, 440); L(616, 455, 616, 590); L(690, 455, 690, 590); L(1484, 455, 1484, 590); L(1004, 455, 1004, 590);
-   T('BASS-2', 330, 428, 13, D, true, 'left'); T('Analogue-style Mono Synth', 330, 441, 8.5, W, false, 'left');
-  [['Volume', 372, 383], ['Fine', 663, 382], ['Coarse', 738, 382], ['Mod Env depth', 813, 381], ['LFO 1 depth', 888, 381], ['Pulse Width', 964, 380]].forEach(function(a){ T(a[0], a[1], a[2], 9.5); dots(a[1], 342, 29); });
-  T('Patch', 543, 366, 9.5); T('Value', 543, 424, 9); T('Range', 663, 418, 9.5); T('Waveform', 739, 418, 9.5);
-  BSRANGE.forEach(function(s, i){ T(s, 642 + i * 14.7, 396, 9); }); ['∿', '∧', '∕|', '⊓'].forEach(function(s, i){ T(s, 717 + i * 14.7, 395, 10); });
-  T('Pitch', 851, 396, 9.5); T('Oscillator', 845, 417, 9.5); T('1', 819, 433, 9.5); T('2', 871, 433, 9.5); T('Sync 1-2', 912, 417, 9.5); T('on', 917, 433, 8.5);
-  T('Mod Env', 941, 393, 8.5); T('LFO 2', 988, 393, 8.5); T('Manual', 965, 428, 9);
-  T('Sub Oscillator', 1033, 300, 9); T('Octave', 1046, 310, 9); T('-1', 1025, 328, 9); T('-2', 1025, 346, 9); T('Wave', 1050, 377, 9.5); ['∿', '⊓·', '⊓'].forEach(function(s, i){ T(s, 1027, 394 + i * 16, 9); });
-  [['Osc 1', 1108, 361], ['Osc 2', 1218, 359], ['Sub', 1108, 436]].forEach(function(a){ T(a[0], a[1], a[2], 9.5, a[0] === 'Sub' ? W : D); });
-  [[1108, 327], [1218, 325], [1108, 400], [1218, 400]].forEach(function(p){ dots(p[0], p[1], 28); });
-  T('Ext', 1163, 333, 9.5); T('Ring', 1186, 364, 9.5); T('Noise', 1164, 396, 9.5);
-  T('Type', 1303, 300, 9.5); T('Classic', 1277, 309, 8); T('Acid', 1331, 309, 8); T('Slope', 1303, 346, 9.5); T('12dB', 1277, 355, 8); T('24dB', 1332, 355, 8); T('Shape', 1304, 384, 9.5, D); T('LP', 1288, 437, 9); T('BP', 1304, 437, 9); T('HP', 1320, 437, 9);
-  [['Resonance', 1383, 362, 325], ['Mod Env depth', 1467, 362, 325], ['Overdrive', 1383, 437, 400], ['LFO 2 depth', 1467, 437, 400]].forEach(function(a){ T(a[0], a[1], a[2], 9.5, a[2] < 400 && a[1] < 1400 ? D : W); dots(a[1], a[3], 28); });
-  T('Frequency', 1586, 405, 9.5); dots(1597, 347, 60);
-  [['Tempo', 381, 539], ['Rhythm', 470, 539], ['Glide Time', 652, 538]].forEach(function(a){ T(a[0], a[1], a[2], 9.5); });
-  T('40', 362, 527, 9); T('240', 404, 527, 9); T('1', 454, 527, 9); T('32', 489, 527, 9); [[372, 494], [462, 494], [648, 494]].forEach(function(p){ dots(p[0], p[1], 29); });
-  T('Note Mode', 554, 458, 9); [['UpDn 2', 516, 463], ['UpDn 1', 516, 476], ['Dn', 519, 489], ['Up', 519, 503]].forEach(function(a){ T(a[0], a[1], a[2], 8.5, D, false, 'right'); });
-  [['Played', 579, 463], ['Random', 579, 476], ['Record', 584, 489], ['Play', 584, 503]].forEach(function(a){ T(a[0], a[1], a[2], 8.5, D, false, 'left'); });
-  T('Arp', 581, 532, 8.5, W, false, 'left'); T('Octaves', 581, 541, 8.5, W, false, 'left'); [['4', 530, 533], ['3', 522, 550], ['2', 523, 566], ['1', 532, 580]].forEach(function(a){ T(a[0], a[1], a[2], 9); }); T('SEQ', 592, 578, 8, D);
-  T('Legato', 389, 583, 8, D); T('Rest', 443, 583, 8, D);
-  T('LFO 1', 753, 535, 9.5); T('LFO 2', 936, 535, 9.5); T('Delay', 845, 522, 9, D); T('Speed', 845, 577, 9.5);
-  ['∧', '∕|', '⊓', 'S+H'].forEach(function(s, i){ T(s, 757, 477 + i * 14.4, 8.5, W, false, 'left'); T(s, 943, 477 + i * 14.4, 8.5, W, false, 'right'); }); dots(795, 495, 28); dots(893, 495, 28);
-  T('Env Select', 1088, 478, 9.5); [['Amp Env', 494], ['Mod Env', 511], ['Amp+Mod Env', 528]].forEach(function(a){ T(a[0], 1076, a[1], 9, W, false, 'right'); });
-  [['Attack', 1156], ['Decay', 1213.5], ['Sustain', 1272.5], ['Release', 1330]].forEach(function(a){ T(a[0], a[1], 581, 9.5); g.strokeStyle = 'rgba(232,232,228,.6)'; g.lineWidth = 1; for (var q = 0; q <= 10; q++){ var yy = 462 + q * 9.6; g.beginPath(); g.moveTo(a[1] - 23, yy); g.lineTo(a[1] - 9, yy); g.moveTo(a[1] + 9, yy); g.lineTo(a[1] + 23, yy); g.stroke(); } });
-  T('Triggering', 1398, 477, 9.5); [['Autoglide', 495], ['Single', 510], ['Multi', 525]].forEach(function(a){ T(a[0], 1435, a[1], 9, W, false, 'left'); });
-  T('Distortion', 1531, 532, 9.5); T('Osc Filter Mod', 1606, 532, 9.5); dots(1532, 492, 28); dots(1607, 492, 28);
-  T('Exit', 445, 651, 8.5); T('Octave', 405, 668, 9); T('Pitch', 346, 980, 10); T('Mod', 460, 980, 10);
-  g.fillStyle = '#0A0B0D'; g.fillRect(508, 660, 1144, 446);
-  [346, 460].forEach(function(x){ g.fillStyle = '#060708'; g.fillRect(x - 26, 762, 52, 196); });
-  g.setTransform(1, 0, 0, 1, 0, 0); if (bsTex) bsTex.needsUpdate = true;
-}
+var bsC = mk(2884, 1714), bsTex = null, bsImg = new Image();
+function paintBS(){ var g = bsC.getContext('2d'); if (bsImg.ok) g.drawImage(bsImg, 0, 0, 2884, 1714); else { g.fillStyle = '#28262F'; g.fillRect(0, 0, 2884, 1714); } if (bsTex) bsTex.needsUpdate = true; }      /* the BASS GHOST plate (tools/make_bassghost.py) */
+bsImg.onload = function(){ bsImg.ok = true; paintBS(); }; bsImg.src = 'tr/bassghost.jpg';
 paintBS(); bsTex = smoothTex(bsC);
-if (document.fonts && document.fonts.load) document.fonts.load('20px Anton').then(paintBS).catch(function(){});
 (function(){
   var W2 = 1442 * BSS, D2 = 857 * BSS, TH = 0.09;
-  var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x8C8C8C, map:bsTex, emissive:0xffffff, emissiveMap:bsTex, emissiveIntensity:0.5, shininess:8, specular:0x0A0A0A })); top.rotation.x = -Math.PI / 2; BSG.add(top);
-  var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.012, TH, D2 + 0.012), new THREE.MeshPhongMaterial({ color:0x121316, shininess:30, specular:0x222222, flatShading:true })); body.position.y = -TH / 2 - 0.0015; BSG.add(body);
+  var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x404040, map:bsTex, emissive:0xffffff, emissiveMap:bsTex, emissiveIntensity:0.78, shininess:8, specular:0x000000 })); top.rotation.x = -Math.PI / 2; BSG.add(top);
+  var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.012, TH, D2 + 0.012), new THREE.MeshPhongMaterial({ color:0x17151F, shininess:30, specular:0x222222, flatShading:true })); body.position.y = -TH / 2 - 0.0015; BSG.add(body);
   standFor(BSY, BSG, W2, D2, TH, BSH, BSTILT, 0.4); devBody(BSY, 'bs');
   BLOCKS.push(devBlock(BSPOS, 0.57));
 })();
 
 HOST = BSG; LX = bx; LZ = bz; DEV = 'bs'; FACE = { bg:'#3A3D43', fg:'#F0F0EC' };
 var BSLED = {}, BK = { h:9 }, BKC = { h:9 };
-knob('bsvol', 372, 342, bmm(22), 'Volume', 0.75, BK);
-knob('bsfine', 663, 340, bmm(22), 'Fine', 0.5, BK); knob('bscoarse', 738, 340, bmm(22), 'Coarse', 0.5, BK); knob('bspenv', 813, 342, bmm(22), 'Pitch Mod Env depth', 0.5, BK); knob('bsplfo', 888, 340, bmm(22), 'Pitch LFO 1 depth', 0.5, BK); knob('bspw', 964, 340, bmm(22), 'Pulse Width', 0.5, BK);
-knob('bsmix1', 1108, 327, bmm(21), 'Osc 1 level', 0.8, BK); knob('bsmix2', 1218, 325, bmm(21), 'Osc 2 level', 0, BK); knob('bssub', 1108, 400, bmm(21), 'Sub level', 0.3, BK); knob('bsnoise', 1218, 400, bmm(21), 'Noise / Ring level', 0, BK);
-knob('bsres', 1383, 325, bmm(21), 'Resonance', 0.2, BK); knob('bsfenv', 1467, 325, bmm(21), 'Filter Mod Env depth', 0.7, BK); knob('bsod', 1383, 400, bmm(21), 'Overdrive', 0, BK); knob('bsflfo', 1467, 400, bmm(21), 'Filter LFO 2 depth', 0.5, BK);
-knob('bsfreq', 1597, 347, bmm(44), 'Filter Frequency', 0.5, { h:12, color:0xDADAD6, sides:16 });
-knob('bstempo', 372, 494, bmm(22), 'Tempo', 0, { h:9, endless:true }); knob('bsrhythm', 462, 494, bmm(22), 'Rhythm', 0, BK).detents = 31;
-knob('bsnotemode', 546, 494, bmm(19), 'Note Mode', 0, BK).detents = 7; knob('bsarpoct', 548, 556, bmm(19), 'Arp Octaves', 0, BK).detents = 3;
-knob('bsglide', 648, 494, bmm(22), 'Glide Time', 0, BK); knob('bslfo1', 795, 495, bmm(21), 'LFO 1', 0.5, BK); knob('bslfo2', 893, 495, bmm(21), 'LFO 2', 0.4, BK);
-knob('bsdist', 1532, 492, bmm(21), 'Distortion', 0, BK); knob('bsofm', 1607, 492, bmm(21), 'Osc Filter Mod', 0, BK);
-button('bssave', 468, 385, bmm(40), bmm(18), 'SAVE', 'Save patch', 0xFFFFFF); button('bsprev', 518, 395, bmm(40), bmm(36), '◀', 'Patch down', 0xFFFFFF); button('bsnext', 568, 395, bmm(40), bmm(36), '▶', 'Patch up', 0xFFFFFF);
-button('bsrange', 663, 436, bmm(54), bmm(16), ' ', 'Range', 0xFFFFFF); button('bswave', 739, 436, bmm(54), bmm(16), ' ', 'Waveform', 0xFFFFFF);
-button('bson', 387, 563, bmm(42), bmm(18), 'ON', 'Arp on (tie when recording)', 0xFFFFFF); button('bslatch', 442, 563, bmm(42), bmm(18), 'LATCH', 'Latch (rest when recording)', 0xFFFFFF);
-button('bslfo1w', 713, 498, bmm(16), bmm(52), ' ', 'LFO 1 waveform', 0xFFFFFF); button('bslfo2w', 979, 498, bmm(16), bmm(52), ' ', 'LFO 2 waveform', 0xFFFFFF);
-button('bstranspose', 362, 632, bmm(44), bmm(18), 'TRANSPOSE', 'Transpose · then press a key', 0xFFFFFF); button('bsfn', 443, 632, bmm(44), bmm(18), 'FUNCTION', 'Function (Shift)', 0xFFFFFF);
-button('bsoctdn', 372, 694, bmm(58), bmm(38), '◀', 'Octave down', 0xFFFFFF); button('bsoctup', 440, 694, bmm(58), bmm(38), '▶', 'Octave up', 0xFFFFFF);
-slide('bsoscsel', 852, 433, 2, false, 'Oscillator select'); slide('bspwsrc', 964, 410, 3, false, 'Pulse width source');
-slide('bssuboct', 1050, 341, 2, true, 'Sub octave'); slide('bssubwave', 1050, 410, 3, true, 'Sub wave'); slide('bsmixsw', 1163, 363, 3, true, 'Noise / Ring / Ext');
-slide('bsftype', 1305, 320, 2, false, 'Filter type'); slide('bsslope', 1305, 364, 2, false, 'Filter slope'); slide('bsshape', 1305, 400, 3, false, 'Filter shape');
-slide('bslfomode', 845, 545, 2, true, 'LFO knobs: delay / speed'); slide('bsenvsel', 1090, 510, 3, true, 'Envelope select'); slide('bstrig', 1398, 510, 3, true, 'Triggering');
-vfader('bsA', 1156, 462, 558, 'Attack', 0.02); vfader('bsD', 1213.5, 462, 558, 'Decay', 0.4); vfader('bsS', 1272.5, 462, 558, 'Sustain', 0.7); vfader('bsR', 1330, 462, 558, 'Release', 0.2);
-vfader('bspitch', 346, 775, 945, 'Pitch wheel', 0.5, { w:0.026, h:0.014, d:0.02, color:0x2A2C30, stripe:0xE8E8E4 }); vfader('bsmod', 460, 775, 945, 'Mod wheel', 0, { w:0.026, h:0.014, d:0.02, color:0x2A2C30, stripe:0xE8E8E4 });
+/* the BASS GHOST's own parts, placed in the picture's pixels (8 to the mm) */
+var BSKB = { host:BSG, x:function(px){ return (px - 1828.5) * 0.00025; }, z:function(py){ return (py - 1086.5) * 0.00025; }, px:0.00025, faces:null };
+var BSCOL = { l:'#B39AFF', m:'#66ECC3', y:'#FFDA55', p:'#FF698C', ink:'#14141C', cream:'#F5F0DC', bar:'#413D49' };
+(function(){
+  var KB0 = KB; KB = BSKB;
+  function K(id, x, y, st, col, name, def, opt){ return trKnob(id, x, y, st, BSCOL[col], BSCOL.ink, name, def, opt); }
+  K('bsvol', 258.5, 235.5, 'bgA', 'l', 'Volume', 0.75);
+  K('bsfine', 996, 233.5, 'bgA', 'm', 'Fine', 0.5); K('bscoarse', 1187, 233.5, 'bgA', 'm', 'Coarse', 0.5); K('bspenv', 1376, 233.5, 'bgA', 'm', 'Pitch Mod Env depth', 0.5); K('bsplfo', 1567.5, 233.5, 'bgA', 'm', 'Pitch LFO 1 depth', 0.5); K('bspw', 1760, 233.5, 'bgA', 'm', 'Pulse Width', 0.5);
+  K('bsmix1', 2124.5, 196.5, 'bgB', 'y', 'Osc 1 level', 0.8); K('bsmix2', 2403, 196.5, 'bgB', 'y', 'Osc 2 level', 0); K('bssub', 2124.5, 383.5, 'bgB', 'y', 'Sub level', 0.3); K('bsnoise', 2403, 383.5, 'bgB', 'y', 'Noise / Ring level', 0);
+  K('bsres', 2822.5, 194.5, 'bgB', 'p', 'Resonance', 0.2); K('bsfenv', 3035.5, 194.5, 'bgB', 'p', 'Filter Mod Env depth', 0.7); K('bsod', 2822.5, 383.5, 'bgB', 'p', 'Overdrive', 0); K('bsflfo', 3035.5, 383.5, 'bgB', 'p', 'Filter LFO 2 depth', 0.5);
+  K('bsfreq', 3364, 249.5, 'bgL', 'p', 'Filter Frequency', 0.5);
+  K('bstempo', 258.5, 620, 'bgB', 'l', 'Tempo', 0, { endless:true }); K('bsrhythm', 485, 620, 'bgB', 'l', 'Rhythm', 0).detents = 31;
+  K('bsnotemode', 701.5, 621.5, 'bgC', 'l', 'Note Mode', 0).detents = 7; K('bsarpoct', 704.5, 782.5, 'bgC', 'l', 'Arp Octaves', 0).detents = 3;
+  K('bsglide', 958.5, 620, 'bgB', 'l', 'Glide Time', 0); K('bslfo1', 1331.5, 623.5, 'bgB', 'm', 'LFO 1', 0.5); K('bslfo2', 1579.5, 623.5, 'bgB', 'm', 'LFO 2', 0.4);
+  K('bsdist', 3201.5, 619.5, 'bgB', 'p', 'Distortion', 0); K('bsofm', 3390.5, 619.5, 'bgB', 'p', 'Osc Filter Mod', 0);
+  function Bn(id, r, name, o){ o.bg = o.bg || BSCOL.cream; var c = spButton(id, r, name, o); c.bg0 = o.bg; c.bgL = o.lit || BSCOL.m; return c; }
+  function tri(d){ return function(g, W, H, ink){ g.fillStyle = g.strokeStyle = ink; skTri(g, W / 2 + d * W * 0.02, H / 2, Math.min(W, H) * 0.19, d); }; }
+  Bn('bssave', [453.5, 328.5, 95, 44], 'Save patch', { text:['SAVE'], size:27 }); Bn('bsprev', [581.5, 328.5, 97, 88], 'Patch down', { draw:tri(-1) }); Bn('bsnext', [708.5, 328.5, 97, 88], 'Patch up', { draw:tri(1) });
+  Bn('bsrange', [931, 458, 131, 37], 'Range', { bg:BSCOL.bar, edge:BSCOL.bar, lit:'#8A8498' }); Bn('bswave', [1122, 458, 131, 37], 'Waveform', { bg:BSCOL.bar, edge:BSCOL.bar, lit:'#8A8498' });
+  Bn('bson', [244.5, 777.5, 104, 45], 'Arp on (tie when recording)', { text:['ON'], size:27, lit:BSCOL.l }); Bn('bslatch', [385.5, 777.5, 104, 45], 'Latch (rest when recording)', { text:['LATCH'], size:27, lit:BSCOL.l });
+  Bn('bslfo1w', [1104, 569, 39, 131], 'LFO 1 waveform', { bg:BSCOL.bar, edge:BSCOL.bar, lit:'#8A8498' }); Bn('bslfo2w', [1779, 569, 38, 131], 'LFO 2 waveform', { bg:BSCOL.bar, edge:BSCOL.bar, lit:'#8A8498' });
+  Bn('bstranspose', [178.5, 952.5, 109, 45], 'Transpose · then press a key', { text:['TRANSPOSE'], size:22, lit:BSCOL.l }); Bn('bsfn', [385.5, 952.5, 108, 45], 'Function (Shift)', { text:['FUNCTION'], size:22, lit:BSCOL.l });
+  Bn('bsoctdn', [185.5, 1084.5, 145, 97], 'Octave down', { bg:BSCOL.l, lit:BSCOL.cream, draw:tri(-1) }); Bn('bsoctup', [360.5, 1084.5, 143, 97], 'Octave up', { bg:BSCOL.l, lit:BSCOL.cream, draw:tri(1) });
+  KB = KB0;
+})();
+slide('bsoscsel', 852, 433, 2, false, 'Oscillator select', 0, 0xF5F0DC); slide('bspwsrc', 964, 410, 3, false, 'Pulse width source', 0, 0xF5F0DC);
+slide('bssuboct', 1050, 341, 2, true, 'Sub octave', 0, 0xF5F0DC); slide('bssubwave', 1050, 410, 3, true, 'Sub wave', 0, 0xF5F0DC); slide('bsmixsw', 1163, 363, 3, true, 'Noise / Ring / Ext', 0, 0xF5F0DC);
+slide('bsftype', 1305, 320, 2, false, 'Filter type', 0, 0xF5F0DC); slide('bsslope', 1305, 364, 2, false, 'Filter slope', 0, 0xF5F0DC); slide('bsshape', 1305, 400, 3, false, 'Filter shape', 0, 0xF5F0DC);
+slide('bslfomode', 845, 545, 2, true, 'LFO knobs: delay / speed', 0, 0xF5F0DC); slide('bsenvsel', 1090, 510, 3, true, 'Envelope select', 0, 0xF5F0DC); slide('bstrig', 1398, 510, 3, true, 'Triggering', 0, 0xF5F0DC);
+var BSFC = { color:0xFFDA55, stripe:0x14141C, edge:true }; vfader('bsA', 1156, 462, 558, 'Attack', 0.02, BSFC); vfader('bsD', 1213.5, 462, 558, 'Decay', 0.4, BSFC); vfader('bsS', 1272.5, 462, 558, 'Sustain', 0.7, BSFC); vfader('bsR', 1330, 462, 558, 'Release', 0.2, BSFC);
+vfader('bspitch', 346, 775, 945, 'Pitch wheel', 0.5, { w:0.0275, h:0.012, d:0.0185, color:0xF5F0DC, stripe:0x14141C, edge:true }); vfader('bsmod', 460, 775, 945, 'Mod wheel', 0, { w:0.0275, h:0.012, d:0.0185, color:0xF5F0DC, stripe:0x14141C, edge:true });
 (function(){
   var r = 0.0028, i;
-  for (i = 0; i < 4; i++){ ledAt(BSLED, 'rg' + i, 642 + i * 14.7, 407, r); ledAt(BSLED, 'wv' + i, 717 + i * 14.7, 407, r); ledAt(BSLED, 'la' + i, 742, 477 + i * 14.4, r, 0xFFD24A); ledAt(BSLED, 'lb' + i, 950, 477 + i * 14.4, r, 0xFFD24A); }
+  for (i = 0; i < 4; i++){ ledAt(BSLED, 'rg' + i, 642 + i * 14.7, 407, r); ledAt(BSLED, 'wv' + i, 717 + i * 14.7, 407, r); ledAt(BSLED, 'la' + i, 742, 477 + i * 14.4, r); ledAt(BSLED, 'lb' + i, 950, 477 + i * 14.4, r); }
   ledAt(BSLED, 'sync', 905, 433, r); ledAt(BSLED, 'so0', 1014, 328, r); ledAt(BSLED, 'so1', 1014, 346, r);
   for (i = 0; i < 3; i++){ ledAt(BSLED, 'sw' + i, 1014, 394 + i * 16, r); ledAt(BSLED, 'sh' + i, 1288 + i * 16, 424, r); ledAt(BSLED, 'tg' + i, 1427, 495 + i * 15, r); }
   ledAt(BSLED, 'ft0', 1277, 300, r); ledAt(BSLED, 'ft1', 1331, 300, r); ledAt(BSLED, 'sl0', 1277, 346, r); ledAt(BSLED, 'sl1', 1332, 346, r);
   ledAt(BSLED, 'on', 349, 563, r); ledAt(BSLED, 'latch', 486, 563, r); ledAt(BSLED, 'tempo', 414, 471, r, 0xFF3A2A);
+  Object.keys(BSLED).forEach(function(k){ var L = BSLED[k], h = /^(sh|ft|sl)/.test(k) ? 0xFF698C : /^tg/.test(k) ? 0xFFDA55 : /^(on|latch|tempo)/.test(k) ? 0xB39AFF : 0x66ECC3; L.col.setHex(h); L.off.setHex(0x575160); L.mat.color.copy(L.off); if (/^(ft|sl)/.test(k)) L.mat.visible = false; });      /* each section's lights in its own colour. The design has no lights by TYPE and SLOPE (their names are printed there): the switches show it */
 })();
 var BSKEYS = keybed('bsk', 25, 516, 1644, 666, 1100, BSS);
+BSKEYS.forEach(function(c){
+  var W2 = 1442 * BSS, D2 = 857 * BSS, g = c.m.geometry.clone(), P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, i;
+  var su = (c.m.position.x + W2 / 2) / W2, sv = 0.5 - (c.zf + c.len * (c.black ? 0.3 : 0.06)) / D2;      /* the sides take the key's plain colour */
+  for (i = 0; i < P.count; i++){ if (N.getY(i) > 0.5) U.setXY(i, (c.m.position.x + P.getX(i) + W2 / 2) / W2, 0.5 - (c.m.position.z + P.getZ(i)) / D2); else U.setXY(i, su, sv); }
+  U.needsUpdate = true; c.m.geometry = g; c.mat.map = bsTex; c.mat.color.setHex(c.black ? 0x8E8E8E : 0x484848); if (!c.black){ c.mat.emissiveMap = bsTex; c.base = 0xA8A8A8; c.mat.emissive.setHex(c.base); c.mat.shininess = 6; c.mat.specular.setHex(0x000000); } c.mat.needsUpdate = true;      /* the white keys glow in their own picture, like the plate, so the lamps do not wash the ghost out */
+});
 var bsDispC = mk(288, 100), bsDispT = canvasTex(bsDispC); bsDispT.minFilter = THREE.LinearFilter; bsDispT.magFilter = THREE.LinearFilter;
 (function(){ var d = new THREE.Mesh(new THREE.PlaneGeometry(143 * BSS, 50 * BSS), new THREE.MeshBasicMaterial({ map:bsDispT })); d.rotation.x = -Math.PI / 2; d.position.set(bx(519.5), 0.002, bz(329)); d.userData.noShadow = true; d.userData.ia = 'trbody'; d.userData.dev = 'bs'; BSG.add(d); solids.push(d); })();
 HOST = TRG; LX = lx; LZ = lz; DEV = null; FACE = { bg:'#C9C7C0', fg:'#0B0B0D' };
@@ -6813,9 +6789,9 @@ function bsLabel(c){
   return c.name;
 }
 function bsPaintDisp(){
-  var g = bsDispC.getContext('2d'), now = performance.now(); g.fillStyle = '#060607'; g.fillRect(0, 0, 288, 100);
+  var g = bsDispC.getContext('2d'), now = performance.now(); g.fillStyle = '#111118'; g.fillRect(0, 0, 288, 100);
   var s = now < BS.msgUntil ? BS.msg : 'P' + ('0' + (BS.cur + 1)).slice(-2);
-  g.font = 'italic bold 78px "Courier New", monospace'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = '#F4F4F0'; g.shadowColor = '#FFFFFF'; g.shadowBlur = 8; g.fillText(s.slice(0, 4), 236, 54, 220); g.shadowBlur = 0;
+  g.font = '74px "Pixel Game", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#66ECC3'; g.fillText(s.slice(0, 4), 144, 52, 250);
   bsDispT.needsUpdate = true;
 }
 function bsSync(){
@@ -6996,7 +6972,7 @@ function bsUpdate(now, dt){
   ledOn(BSLED.so0, P.suboct === 0); ledOn(BSLED.so1, P.suboct === 1); ledOn(BSLED.ft0, !P.ftype); ledOn(BSLED.ft1, P.ftype); ledOn(BSLED.sl0, !P.ftype && !P.slope); ledOn(BSLED.sl1, P.ftype || P.slope); ledOn(BSLED.sync, 0);
   ledOn(BSLED.on, BS.arpOn); ledOn(BSLED.latch, BS.latch); ledOn(BSLED.tempo, M.playing && SEQ.visStep % 4 === 0);
   var B = { bson:BS.arpOn && (BS.noteMode !== 6 || blink), bslatch:BS.latch, bstranspose:BS.trArm ? blink : BS.transp !== 0, bsfn:BS.fn, bsoctdn:BS.oct < 0, bsoctup:BS.oct > 0 };
-  CTLIST.forEach(function(c){ if (c.dev !== 'bs' || c.kind !== 'btn' || c.sw) return; var L = B[c.id] ? 1 : 0; if (c.down) L = Math.max(L, 0.8); if (L !== c.lit){ c.lit = L; c.paintLit(); } var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
+  CTLIST.forEach(function(c){ if (c.dev !== 'bs' || c.kind !== 'btn' || c.sw) return; var L = B[c.id] ? 1 : 0; if (c.down) L = Math.max(L, 0.8); if (L !== c.lit){ c.lit = L; if (c.sp) c.setBg(L ? c.bgL : c.bg0); c.paintLit(); } var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
   if (now > BS.msgUntil && BS.msg){ BS.msg = ''; BS.dirty = true; }
   if (BS.dirty){ BS.dirty = false; bsPaintDisp(); }
 }
@@ -10722,7 +10698,7 @@ var xh = document.getElementById('xh'), xhLab = document.getElementById('xhLab')
 var DEVS = {
   tr:{ key:'tr', g:TRG, name:'drum machine', stand:devStand(TRPOS), yaw:TRPOS.r, pitch:-0.42, d:0.78, asp:1.6, off:0.06, lookz:0.03, hud:'' },
   mf:{ key:'mf', g:MFG, name:'synth', stand:devStand(MFPOS), yaw:MFPOS.r, pitch:-0.42, d:0.69, asp:1.78, off:0.04, lookz:0.02, hud:'hudMf', keys:{ down:mfKbDown, up:mfKbUp, play:function(){ press(CT.mfplay); release(CT.mfplay); } } },
-  bs:{ key:'bs', g:BSG, name:'bass synth', stand:devStand(BSPOS), yaw:BSPOS.r, pitch:-0.42, d:0.66, asp:1.6, off:0.05, lookz:0.025, hud:'hudBs', keys:{ down:bsKbDown, up:bsKbUp, play:function(){ press(CT.bson); release(CT.bson); } } },
+  bs:{ key:'bs', g:BSG, name:'Bass Ghost', stand:devStand(BSPOS), yaw:BSPOS.r, pitch:-0.42, d:0.66, asp:1.6, off:0.05, lookz:0.025, hud:'hudBs', keys:{ down:bsKbDown, up:bsKbUp, play:function(){ press(CT.bson); release(CT.bson); } } },
   zk:{ key:'zk', g:ZKG, name:'Kit synth', stand:devStand(ZKPOS), yaw:ZKPOS.r, pitch:-0.42, d:0.42, asp:1.35, off:0.04, lookz:0.005, hud:'hudZk', keys:{ down:zkKbDown, up:zkKbUp, play:function(){ toggleSeq(); } } },
   mb:{ key:'mb', g:MBG, name:'Blip synth', stand:devStand(MBPOS), yaw:MBPOS.r, pitch:-0.42, d:0.36, asp:1.1, off:0.04, lookz:0.005, hud:'hudMb', keys:{ down:mbKbDown, up:mbKbUp, play:function(){ toggleSeq(); } } },
   sh:{ key:'sh', g:SHG, name:'Shru synth', stand:devStand(SHPOS), yaw:SHPOS.r, pitch:-0.42, d:0.37, asp:1.25, off:0.04, lookz:0.005, hud:'hudSh', keys:{ down:shKbDown, up:shKbUp, play:function(){ toggleSeq(); } } },
@@ -11112,7 +11088,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.318 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.319 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

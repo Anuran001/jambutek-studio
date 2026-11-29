@@ -15,10 +15,10 @@ function vfader(id, px, pyT, pyB, name, def, opt){
     hover:function(on){ capM.emissive.setHex(on ? 0x2E6A44 : capE); } };
   c.show(); return reg(c, [cap, hit]);
 }
-function slide(id, px, py, n, vert, name, len){
+function slide(id, px, py, n, vert, name, len, col){
   len = len || 0.02; var x = LX(px), z = LZ(py);
   var slot = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.013 : len + 0.013, 0.003, vert ? len + 0.013 : 0.013), new THREE.MeshBasicMaterial({ color:0x050608 })); slot.position.set(x, 0.0015, z); slot.userData.noShadow = true; HOST.add(slot);
-  var mat = new THREE.MeshPhongMaterial({ color:0x8A8C90, shininess:30, specular:0x222222, emissive:0x000000 }), nub = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0058, 0.009, 10), mat); HOST.add(nub);
+  var mat = new THREE.MeshPhongMaterial({ color:col || 0x8A8C90, shininess:30, specular:0x222222, emissive:0x000000 }), nub = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0058, 0.009, 10), mat); HOST.add(nub);
   var hit = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.022 : len + 0.024, 0.02, vert ? len + 0.024 : 0.022), HITMAT); hit.position.set(x, 0.008, z); HOST.add(hit);
   var c = { id:id, kind:'btn', name:name, pos:0, n:n, sw:true, down:0,
     set:function(i){ c.pos = i; var u = (n > 1 ? i / (n - 1) - 0.5 : 0) * len; nub.position.set(vert ? x : x + u, 0.0045, vert ? z + u : z); },
