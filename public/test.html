@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.320</span>
+    <span id="verFps">studio v0.321</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.320</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.321</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -5437,14 +5437,14 @@ function schedStep(t){
   SEQ.vis.push({ t:tt, step:s, hits:hits, sv:sv, n:SEQ.n16 });
   mfClock(t, SEQ.n16, sd, sw); bsClock(t, SEQ.n16, sd, sw); snClock(t, SEQ.n16, sd, sw); amClock(t, SEQ.n16, sd, sw); SEQ.n16++;
   SEQ.step++;
-  if (SEQ.step >= cur.last){ SEQ.step = 0; SEQ.bar++; if (SEQ.fill){ SEQ.fill = false; SEQ.fillVar = null; SEQ.crashNext = true; } M.varIx = (M.varIx + 1) % M.varSel.length; SEQ.skip = {}; }
+  if (SEQ.step >= cur.last){ SEQ.step = 0; SEQ.bar++; if (SEQ.fill){ SEQ.fill = false; SEQ.fillVar = null; SEQ.crashNext = true; } if (SEQ.top){ SEQ.top = false; M.varIx = 0; } else M.varIx = (M.varIx + 1) % M.varSel.length; SEQ.skip = {}; }      /* (SEQ.top: a scene landed on this bar, so its chain starts at the first variation) */
   SEQ.nextT += sd;
 }
 function pump(){ if (!M.playing || !ac) return; var guard = 0; if (SEQ.nextT < ac.currentTime - 0.3){ if (!(MPON && MPNET.regrid && MPNET.regrid())) SEQ.nextT = ac.currentTime + 0.02; } while (SEQ.nextT < ac.currentTime + 0.2 && guard++ < 64) schedStep(SEQ.nextT); }
 function startSeq(at, remote, n0){
   unlock(); if (!AU.ready){ toast('No sound in this browser'); return; }
   if (!remote && MPON && MPNET.start){ MPNET.start(); return; }
-  M.playing = true; SEQ.step = 0; SEQ.bar = 0; M.varIx = 0; SEQ.fill = false; SEQ.fillVar = null; SEQ.crashNext = false; SEQ.vis = []; SEQ.skip = {};
+  M.playing = true; SEQ.step = 0; SEQ.bar = 0; M.varIx = 0; SEQ.top = false; if (!n0 && typeof SCN !== 'undefined') SCN.base = 0; SEQ.fill = false; SEQ.fillVar = null; SEQ.crashNext = false; SEQ.vis = []; SEQ.skip = {};
   SEQ.nextT = at != null ? at : ac.currentTime + 0.06; SEQ.n16 = n0 | 0; if (n0) SEQ.step = SEQ.n16 % Math.max(1, playV().last); mfOnStart(); bsOnStart(); amOnStart(); tpOnStart(); pump(); clearInterval(SEQ.timer); SEQ.timer = setInterval(pump, 25); dispDirty = true;
 }
 function stopSeq(remote){ if (!remote && MPON && MPNET.stop) MPNET.stop(); mfOnStop(); bsOnStop(); snOnStop(); amOnStop(); M.playing = false; clearInterval(SEQ.timer); SEQ.timer = null; SEQ.vis = []; SEQ.visStep = -1; dispDirty = true; }
@@ -8364,14 +8364,15 @@ var SCD = 58, SCOFF = 0.45;
 function scx(u){ return (u - ECW / 2) * SC; }
 function scz(u){ return (u - SCD / 2) * SC + SCOFF; }
 var SCKEY = 'jambutek-studio-scenes-v1', SCSLOT = 'jambutek-studio-scene-v1-', SCBARS = [1, 2, 4, 8, 16, 32], SCHOLD = 900;
-var SCN = { cur:-1, next:-1, at:-1, mine:false, chain:[], anchor:0, bars:4, slots:[null, null, null, null], raw:['', '', '', ''], copy:0, src:-1, hold:null };
+var SCN = { cur:-1, next:-1, at:-1, mine:false, chain:[], anchor:0, bars:4, base:0,      /* base: the bar the scene that is on began at. Things that take turns bar by bar (the Serpents' patterns) count from it, so a scene always starts at its own beginning */
+  slots:[null, null, null, null], raw:['', '', '', ''], copy:0, src:-1, hold:null };
 
-function scMetaSave(){ store(SCKEY, JSON.stringify({ v:1, cur:SCN.cur, chain:SCN.chain, anchor:SCN.anchor, bars:SCN.bars })); }
+function scMetaSave(){ store(SCKEY, JSON.stringify({ v:1, cur:SCN.cur, chain:SCN.chain, anchor:SCN.anchor, bars:SCN.bars, base:SCN.base })); }
 function scSlotSave(i){ SCN.raw[i] = SCN.slots[i] ? JSON.stringify(SCN.slots[i]) : ''; store(SCSLOT + i, SCN.raw[i]); }
 function scSlotRead(i){ var r = store(SCSLOT + i) || ''; SCN.raw[i] = r; SCN.slots[i] = null; if (r){ try { var o = JSON.parse(r); if (o && typeof o === 'object') SCN.slots[i] = o; } catch (e) {} } if (!SCN.slots[i]) SCN.raw[i] = ''; }
 function scMetaRead(){
   try { var s = JSON.parse(store(SCKEY) || 'null'); if (!s || s.v !== 1) return;
-    SCN.cur = s.cur >= 0 && s.cur < 4 ? s.cur | 0 : -1; SCN.bars = SCBARS.indexOf(s.bars) >= 0 ? s.bars : 4; SCN.anchor = s.anchor | 0;
+    SCN.cur = s.cur >= 0 && s.cur < 4 ? s.cur | 0 : -1; SCN.bars = SCBARS.indexOf(s.bars) >= 0 ? s.bars : 4; SCN.anchor = s.anchor | 0; SCN.base = Math.max(0, s.base | 0);
     SCN.chain = Array.isArray(s.chain) ? s.chain.filter(function(x, i, l){ return x === (x | 0) && x >= 0 && x < 4 && l.indexOf(x) === i; }) : [];
   } catch (e) {}
 }
@@ -8412,6 +8413,8 @@ function scApply(sc, mine){
 }
 function scBar(){ if (!M.playing || !ac) return -1; var sd = stepDur(); return Math.floor((SEQ.n16 - (SEQ.nextT - ac.currentTime) / sd + 0.3 / sd) / 16); }      // the bar about to be scheduled
 function scDo(j, mine){ var a = typeof MP !== 'undefined' && MP ? MP.applying : false; if (typeof MP !== 'undefined' && MP && !mine) MP.applying = true; try { scApply(SCN.slots[j], mine); } finally { if (typeof MP !== 'undefined' && MP && !mine) MP.applying = a; }
+  /* the scene starts from its own top: the Serpents' patterns from the first one that is on, the drum machine's variation chain from its first variation */
+  if (M.playing){ SCN.base = Math.round(SEQ.n16 / 16); var half = Math.max(1, playV().last) / 2; if (SEQ.step >= half) SEQ.top = true; else { SEQ.top = false; M.varIx = 0; } } else SCN.base = 0;
   SCN.cur = j; SCN.next = -1; SCN.at = -1; if (mine) scMetaSave(); }
 function scNet(j, at){ if (typeof MP !== 'undefined' && MP && MP.scene) MP.scene(j, at); }
 function scRemote(j, at){ if (!(j >= 0 && j < 4) || !SCN.slots[j]) return; SCN.chain = []; if (at >= 0 && M.playing){ SCN.next = j; SCN.at = at; SCN.mine = false; } else scDo(j, false); }
@@ -8956,7 +8959,7 @@ SNHAND.push(function(o, n, vel){
   if (best) snRecWrite(best.r.pp, best.r.cell, v, vel); else SN.recQ.push({ v:v, vel:vel, at:now });      /* nearer the step still to come: it is written when that step is reached */
 });
 function clock(t, N, sd, sw){                       // one call per 16th from the drum machine
-  var ev = [], swg = sw + SN.swing * 0.33, onP = [0, 1, 2, 3].filter(function(i){ return SN.act[i]; }), mute = !onP.length, pp = mute ? 0 : onP[Math.floor(N / 16) % onP.length], LS = SN.pgs[pp]; SN.playPg = mute ? -1 : pp;      // the patterns that are on play in turn, a bar each (A and B on: a bar of A, a bar of B, as before)
+  var ev = [], swg = sw + SN.swing * 0.33, onP = [0, 1, 2, 3].filter(function(i){ return SN.act[i]; }), mute = !onP.length, sb = Math.floor(N / 16), pp = mute ? 0 : onP[(sb >= SCN.base ? sb - SCN.base : sb) % onP.length], LS = SN.pgs[pp]; SN.playPg = mute ? -1 : pp;      // the patterns that are on play in turn, a bar each (A and B on: a bar of A, a bar of B, as before) · counted from the bar the scene began (SCN.base), so a scene starts on its first pattern
   [1, 2, 3, 4, 0].forEach(function(li, ord){ var L = LS[li], S = SNSPD[L.speed][0];
     for (var k = Math.ceil(N / S - 1e-6); k * S < N + 1 - 1e-6; k++){ var pos = k * S, r = Math.round(pos), on = Math.abs(pos - r) < 1e-6; ev.push([t + (pos - N) * sd + (on && r % 2 ? swg * sd : 0), ord, li, k, S]); } });
   ev.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
@@ -11062,7 +11065,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.320 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.321 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

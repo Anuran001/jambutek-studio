@@ -13,14 +13,15 @@ var SCD = 58, SCOFF = 0.45;
 function scx(u){ return (u - ECW / 2) * SC; }
 function scz(u){ return (u - SCD / 2) * SC + SCOFF; }
 var SCKEY = 'jambutek-studio-scenes-v1', SCSLOT = 'jambutek-studio-scene-v1-', SCBARS = [1, 2, 4, 8, 16, 32], SCHOLD = 900;
-var SCN = { cur:-1, next:-1, at:-1, mine:false, chain:[], anchor:0, bars:4, slots:[null, null, null, null], raw:['', '', '', ''], copy:0, src:-1, hold:null };
+var SCN = { cur:-1, next:-1, at:-1, mine:false, chain:[], anchor:0, bars:4, base:0,      /* base: the bar the scene that is on began at. Things that take turns bar by bar (the Serpents' patterns) count from it, so a scene always starts at its own beginning */
+  slots:[null, null, null, null], raw:['', '', '', ''], copy:0, src:-1, hold:null };
 
-function scMetaSave(){ store(SCKEY, JSON.stringify({ v:1, cur:SCN.cur, chain:SCN.chain, anchor:SCN.anchor, bars:SCN.bars })); }
+function scMetaSave(){ store(SCKEY, JSON.stringify({ v:1, cur:SCN.cur, chain:SCN.chain, anchor:SCN.anchor, bars:SCN.bars, base:SCN.base })); }
 function scSlotSave(i){ SCN.raw[i] = SCN.slots[i] ? JSON.stringify(SCN.slots[i]) : ''; store(SCSLOT + i, SCN.raw[i]); }
 function scSlotRead(i){ var r = store(SCSLOT + i) || ''; SCN.raw[i] = r; SCN.slots[i] = null; if (r){ try { var o = JSON.parse(r); if (o && typeof o === 'object') SCN.slots[i] = o; } catch (e) {} } if (!SCN.slots[i]) SCN.raw[i] = ''; }
 function scMetaRead(){
   try { var s = JSON.parse(store(SCKEY) || 'null'); if (!s || s.v !== 1) return;
-    SCN.cur = s.cur >= 0 && s.cur < 4 ? s.cur | 0 : -1; SCN.bars = SCBARS.indexOf(s.bars) >= 0 ? s.bars : 4; SCN.anchor = s.anchor | 0;
+    SCN.cur = s.cur >= 0 && s.cur < 4 ? s.cur | 0 : -1; SCN.bars = SCBARS.indexOf(s.bars) >= 0 ? s.bars : 4; SCN.anchor = s.anchor | 0; SCN.base = Math.max(0, s.base | 0);
     SCN.chain = Array.isArray(s.chain) ? s.chain.filter(function(x, i, l){ return x === (x | 0) && x >= 0 && x < 4 && l.indexOf(x) === i; }) : [];
   } catch (e) {}
 }
@@ -61,6 +62,8 @@ function scApply(sc, mine){
 }
 function scBar(){ if (!M.playing || !ac) return -1; var sd = stepDur(); return Math.floor((SEQ.n16 - (SEQ.nextT - ac.currentTime) / sd + 0.3 / sd) / 16); }      // the bar about to be scheduled
 function scDo(j, mine){ var a = typeof MP !== 'undefined' && MP ? MP.applying : false; if (typeof MP !== 'undefined' && MP && !mine) MP.applying = true; try { scApply(SCN.slots[j], mine); } finally { if (typeof MP !== 'undefined' && MP && !mine) MP.applying = a; }
+  /* the scene starts from its own top: the Serpents' patterns from the first one that is on, the drum machine's variation chain from its first variation */
+  if (M.playing){ SCN.base = Math.round(SEQ.n16 / 16); var half = Math.max(1, playV().last) / 2; if (SEQ.step >= half) SEQ.top = true; else { SEQ.top = false; M.varIx = 0; } } else SCN.base = 0;
   SCN.cur = j; SCN.next = -1; SCN.at = -1; if (mine) scMetaSave(); }
 function scNet(j, at){ if (typeof MP !== 'undefined' && MP && MP.scene) MP.scene(j, at); }
 function scRemote(j, at){ if (!(j >= 0 && j < 4) || !SCN.slots[j]) return; SCN.chain = []; if (at >= 0 && M.playing){ SCN.next = j; SCN.at = at; SCN.mine = false; } else scDo(j, false); }

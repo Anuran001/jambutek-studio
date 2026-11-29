@@ -203,14 +203,14 @@ function schedStep(t){
   SEQ.vis.push({ t:tt, step:s, hits:hits, sv:sv, n:SEQ.n16 });
   mfClock(t, SEQ.n16, sd, sw); bsClock(t, SEQ.n16, sd, sw); snClock(t, SEQ.n16, sd, sw); amClock(t, SEQ.n16, sd, sw); SEQ.n16++;
   SEQ.step++;
-  if (SEQ.step >= cur.last){ SEQ.step = 0; SEQ.bar++; if (SEQ.fill){ SEQ.fill = false; SEQ.fillVar = null; SEQ.crashNext = true; } M.varIx = (M.varIx + 1) % M.varSel.length; SEQ.skip = {}; }
+  if (SEQ.step >= cur.last){ SEQ.step = 0; SEQ.bar++; if (SEQ.fill){ SEQ.fill = false; SEQ.fillVar = null; SEQ.crashNext = true; } if (SEQ.top){ SEQ.top = false; M.varIx = 0; } else M.varIx = (M.varIx + 1) % M.varSel.length; SEQ.skip = {}; }      /* (SEQ.top: a scene landed on this bar, so its chain starts at the first variation) */
   SEQ.nextT += sd;
 }
 function pump(){ if (!M.playing || !ac) return; var guard = 0; if (SEQ.nextT < ac.currentTime - 0.3){ if (!(MPON && MPNET.regrid && MPNET.regrid())) SEQ.nextT = ac.currentTime + 0.02; } while (SEQ.nextT < ac.currentTime + 0.2 && guard++ < 64) schedStep(SEQ.nextT); }
 function startSeq(at, remote, n0){
   unlock(); if (!AU.ready){ toast('No sound in this browser'); return; }
   if (!remote && MPON && MPNET.start){ MPNET.start(); return; }
-  M.playing = true; SEQ.step = 0; SEQ.bar = 0; M.varIx = 0; SEQ.fill = false; SEQ.fillVar = null; SEQ.crashNext = false; SEQ.vis = []; SEQ.skip = {};
+  M.playing = true; SEQ.step = 0; SEQ.bar = 0; M.varIx = 0; SEQ.top = false; if (!n0 && typeof SCN !== 'undefined') SCN.base = 0; SEQ.fill = false; SEQ.fillVar = null; SEQ.crashNext = false; SEQ.vis = []; SEQ.skip = {};
   SEQ.nextT = at != null ? at : ac.currentTime + 0.06; SEQ.n16 = n0 | 0; if (n0) SEQ.step = SEQ.n16 % Math.max(1, playV().last); mfOnStart(); bsOnStart(); amOnStart(); tpOnStart(); pump(); clearInterval(SEQ.timer); SEQ.timer = setInterval(pump, 25); dispDirty = true;
 }
 function stopSeq(remote){ if (!remote && MPON && MPNET.stop) MPNET.stop(); mfOnStop(); bsOnStop(); snOnStop(); amOnStop(); M.playing = false; clearInterval(SEQ.timer); SEQ.timer = null; SEQ.vis = []; SEQ.visStep = -1; dispDirty = true; }

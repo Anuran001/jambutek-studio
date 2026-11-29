@@ -325,7 +325,7 @@ SNHAND.push(function(o, n, vel){
   if (best) snRecWrite(best.r.pp, best.r.cell, v, vel); else SN.recQ.push({ v:v, vel:vel, at:now });      /* nearer the step still to come: it is written when that step is reached */
 });
 function clock(t, N, sd, sw){                       // one call per 16th from the drum machine
-  var ev = [], swg = sw + SN.swing * 0.33, onP = [0, 1, 2, 3].filter(function(i){ return SN.act[i]; }), mute = !onP.length, pp = mute ? 0 : onP[Math.floor(N / 16) % onP.length], LS = SN.pgs[pp]; SN.playPg = mute ? -1 : pp;      // the patterns that are on play in turn, a bar each (A and B on: a bar of A, a bar of B, as before)
+  var ev = [], swg = sw + SN.swing * 0.33, onP = [0, 1, 2, 3].filter(function(i){ return SN.act[i]; }), mute = !onP.length, sb = Math.floor(N / 16), pp = mute ? 0 : onP[(sb >= SCN.base ? sb - SCN.base : sb) % onP.length], LS = SN.pgs[pp]; SN.playPg = mute ? -1 : pp;      // the patterns that are on play in turn, a bar each (A and B on: a bar of A, a bar of B, as before) · counted from the bar the scene began (SCN.base), so a scene starts on its first pattern
   [1, 2, 3, 4, 0].forEach(function(li, ord){ var L = LS[li], S = SNSPD[L.speed][0];
     for (var k = Math.ceil(N / S - 1e-6); k * S < N + 1 - 1e-6; k++){ var pos = k * S, r = Math.round(pos), on = Math.abs(pos - r) < 1e-6; ev.push([t + (pos - N) * sd + (on && r % 2 ? swg * sd : 0), ord, li, k, S]); } });
   ev.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
