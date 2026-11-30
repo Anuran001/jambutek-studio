@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.323</span>
+    <span id="verFps">studio v0.324</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.323</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.324</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -7016,13 +7016,14 @@ function amLabel(c){
 function amCap(t){ t = String(t); return t.charAt(0).toUpperCase() + t.slice(1); }
 function amPaintDisp(){
   var g = amDispC.getContext('2d'), ks = amKeys(), now = performance.now(), F = '"Merchant Copy", monospace', HI = '#7DFF4A', LO = '#55C936', q, i;
-  g.fillStyle = '#050A05'; g.fillRect(0, 0, 1352, 410); g.textBaseline = 'middle';
-  g.font = '92px ' + F; g.textAlign = 'left'; g.fillStyle = HI; g.fillText(now < AM.msgUntil ? AM.msg : AMPAGES[AM.page][0][0], 34, 58, 820);
-  if (now >= AM.msgUntil){ g.font = '62px ' + F; g.textAlign = 'right'; g.fillStyle = LO; g.fillText(AM.p.name + '   ' + (AM.cur + 1) + '/' + AM.presets.length, 1318, 58, 460); }
+  g.fillStyle = '#050A05'; g.fillRect(0, 0, 1352, 410); g.textBaseline = 'alphabetic';
+  function TX(t, x, cy, mw){ var m = g.measureText('H0'), up = m.actualBoundingBoxAscent || 0; g.fillText(t, x, cy + up / 2, mw); }      /* cy: the middle of the capital letters. The font's own 'middle' sits low, which pushed the words down in the screens */
+  g.font = '92px ' + F; g.textAlign = 'left'; g.fillStyle = HI; TX(now < AM.msgUntil ? AM.msg : AMPAGES[AM.page][0][0], 34, 54, 820);
+  if (now >= AM.msgUntil){ g.font = '62px ' + F; g.textAlign = 'right'; g.fillStyle = LO; TX(AM.p.name + '   ' + (AM.cur + 1) + '/' + AM.presets.length, 1318, 54, 460); }
   for (i = 0; i < 8; i++){ q = amCell(i + 1); g.textAlign = 'center';
-    if (AM.page === AMLIB){ var pr = AM.presets[i]; if (!pr) continue; var on = i === AM.cur; if (on){ g.fillStyle = HI; g.fillRect(q[0], q[1], q[2], q[3]); } g.fillStyle = on ? '#050A05' : LO; g.font = '50px ' + F; g.fillText(String(i + 1), q[0] + q[2] / 2, q[1] + 40); g.font = '58px ' + F; g.fillText(on ? AM.p.name : pr.name, q[0] + q[2] / 2, q[1] + 94, q[2] - 30); continue; }
+    if (AM.page === AMLIB){ var pr = AM.presets[i]; if (!pr) continue; var on = i === AM.cur; if (on){ g.fillStyle = HI; g.fillRect(q[0], q[1], q[2], q[3]); } g.fillStyle = on ? '#050A05' : LO; g.font = '50px ' + F; TX(String(i + 1), q[0] + q[2] / 2, q[1] + 40); g.font = '58px ' + F; TX(on ? AM.p.name : pr.name, q[0] + q[2] / 2, q[1] + 92, q[2] - 30); continue; }
     var k = ks[i]; if (!k) continue;
-    g.fillStyle = LO; g.font = '58px ' + F; g.fillText(amLbl(k), q[0] + q[2] / 2, q[1] + 40, q[2] - 26); g.fillStyle = HI; g.font = '92px ' + F; g.fillText(amCap(amTxt(k)), q[0] + q[2] / 2, q[1] + 96, q[2] - 26); }
+    g.fillStyle = LO; g.font = '58px ' + F; TX(amLbl(k), q[0] + q[2] / 2, q[1] + 37, q[2] - 26); g.fillStyle = HI; g.font = '92px ' + F; TX(amCap(amTxt(k)), q[0] + q[2] / 2, q[1] + 91, q[2] - 26); }
   amDispT.needsUpdate = true;
 }
 
@@ -10810,7 +10811,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.323 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.324 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

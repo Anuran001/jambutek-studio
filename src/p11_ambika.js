@@ -106,13 +106,14 @@ function amLabel(c){
 function amCap(t){ t = String(t); return t.charAt(0).toUpperCase() + t.slice(1); }
 function amPaintDisp(){
   var g = amDispC.getContext('2d'), ks = amKeys(), now = performance.now(), F = '"Merchant Copy", monospace', HI = '#7DFF4A', LO = '#55C936', q, i;
-  g.fillStyle = '#050A05'; g.fillRect(0, 0, 1352, 410); g.textBaseline = 'middle';
-  g.font = '92px ' + F; g.textAlign = 'left'; g.fillStyle = HI; g.fillText(now < AM.msgUntil ? AM.msg : AMPAGES[AM.page][0][0], 34, 58, 820);
-  if (now >= AM.msgUntil){ g.font = '62px ' + F; g.textAlign = 'right'; g.fillStyle = LO; g.fillText(AM.p.name + '   ' + (AM.cur + 1) + '/' + AM.presets.length, 1318, 58, 460); }
+  g.fillStyle = '#050A05'; g.fillRect(0, 0, 1352, 410); g.textBaseline = 'alphabetic';
+  function TX(t, x, cy, mw){ var m = g.measureText('H0'), up = m.actualBoundingBoxAscent || 0; g.fillText(t, x, cy + up / 2, mw); }      /* cy: the middle of the capital letters. The font's own 'middle' sits low, which pushed the words down in the screens */
+  g.font = '92px ' + F; g.textAlign = 'left'; g.fillStyle = HI; TX(now < AM.msgUntil ? AM.msg : AMPAGES[AM.page][0][0], 34, 54, 820);
+  if (now >= AM.msgUntil){ g.font = '62px ' + F; g.textAlign = 'right'; g.fillStyle = LO; TX(AM.p.name + '   ' + (AM.cur + 1) + '/' + AM.presets.length, 1318, 54, 460); }
   for (i = 0; i < 8; i++){ q = amCell(i + 1); g.textAlign = 'center';
-    if (AM.page === AMLIB){ var pr = AM.presets[i]; if (!pr) continue; var on = i === AM.cur; if (on){ g.fillStyle = HI; g.fillRect(q[0], q[1], q[2], q[3]); } g.fillStyle = on ? '#050A05' : LO; g.font = '50px ' + F; g.fillText(String(i + 1), q[0] + q[2] / 2, q[1] + 40); g.font = '58px ' + F; g.fillText(on ? AM.p.name : pr.name, q[0] + q[2] / 2, q[1] + 94, q[2] - 30); continue; }
+    if (AM.page === AMLIB){ var pr = AM.presets[i]; if (!pr) continue; var on = i === AM.cur; if (on){ g.fillStyle = HI; g.fillRect(q[0], q[1], q[2], q[3]); } g.fillStyle = on ? '#050A05' : LO; g.font = '50px ' + F; TX(String(i + 1), q[0] + q[2] / 2, q[1] + 40); g.font = '58px ' + F; TX(on ? AM.p.name : pr.name, q[0] + q[2] / 2, q[1] + 92, q[2] - 30); continue; }
     var k = ks[i]; if (!k) continue;
-    g.fillStyle = LO; g.font = '58px ' + F; g.fillText(amLbl(k), q[0] + q[2] / 2, q[1] + 40, q[2] - 26); g.fillStyle = HI; g.font = '92px ' + F; g.fillText(amCap(amTxt(k)), q[0] + q[2] / 2, q[1] + 96, q[2] - 26); }
+    g.fillStyle = LO; g.font = '58px ' + F; TX(amLbl(k), q[0] + q[2] / 2, q[1] + 37, q[2] - 26); g.fillStyle = HI; g.font = '92px ' + F; TX(amCap(amTxt(k)), q[0] + q[2] / 2, q[1] + 91, q[2] - 26); }
   amDispT.needsUpdate = true;
 }
 
