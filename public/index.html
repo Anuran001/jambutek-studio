@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.324</span>
+    <span id="verFps">studio v0.325</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.324</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.325</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -395,7 +395,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <li><b>Serpent</b> sequencers - after MDD SnAkE by Maxime Dangles</li>
     <li><b>Hex Mantis</b> poly synth - after Ambika by Mutable Instruments (Emilie Gillet)</li>
     <li><b>Jambu Shru</b> - after Shruthi-1 by Mutable Instruments (Emilie Gillet)</li>
-    <li><b>Jambu Blip</b> bass - after the MeeBlip triode</li>
+    <li><b>Brainblip</b> bass - after the MeeBlip triode</li>
     <li><b>Tape</b> sampler and looper - after the open-source CHOMPI</li>
     <li><b>Kit</b> - after ZeKit by Fred&rsquo;s Lab</li>
     <li><b>Chord synth</b> - after Violet and the Orchid</li>
@@ -7372,11 +7372,12 @@ function pkIR(q){ var secs = 0.5 + q / 8 * 6, len = Math.round(ac.sampleRate * s
 
 RESTORE['jambutek-studio-tape-v1'] = function(){ tpRestore(); TPEP.forEach(function(p, k){ var c = CT['tpe' + k]; c.v = TP.v[k][TP.pg[k]]; c.show(); }); tpApply(); }; SAVENOW.push(tpSaveNow);
 
-/* ================= Jambu Blip: a small red mono bass box laid out after the MeeBlip triode =================
+/* ================= the BRAINBLIP: a small mono bass box (formerly the Jambu Blip, laid out after the MeeBlip triode) =================
    Two oscillators (pulse with a slow width sweep, or saw) plus a square sub an octave down, into a 24 dB low-pass.
    Decay-only envelopes with a sustain switch, glide, detune, and one LFO that goes to pitch or to the filter.
-   It has no keys: its Snake plays it, or the computer keyboard while you lean over it. */
-var MBW = 130, MBD = 124, MBH = 1.1, MBTILT = 0.56;
+   It has no keys: its Serpent plays it, or the computer keyboard while you lean over it.
+   The face is the designer's picture (tr/brainblip.jpg, tools/make_brainblip.py); the knobs and the switches' dots are the game's own. */
+var MBW = 130, MBD = 124, MBH = 1.1, MBTILT = 0.56, MBSCL = 1.2;
 function mbx(u){ return (u - MBW / 2) * SC; }
 function mbz(u){ return (u - MBD / 2) * SC; }
 var MBY = new THREE.Group(); MBY.position.set(MBPOS.x, MBH, MBPOS.z); MBY.rotation.y = MBPOS.r; scene.add(MBY);
@@ -7384,40 +7385,43 @@ var MBG = new THREE.Group(); MBG.rotation.x = MBTILT; MBY.add(MBG);
 var MB = { p:{ vol:0.8, adec:0.45, fdec:0.4, cut:0.45, res:0.35, glide:0.1, det:0.3, rate:0.4, depth:0.15, sus:1, sub:1, wave:0, dest:1 }, stack:[], kb:{}, kbOct:0, vis:[], gate:0 };
 function mbRestore(){ try { var s = JSON.parse(store('jambutek-studio-blip-v1') || 'null'); if (s && s.v === 1 && s.p) Object.keys(MB.p).forEach(function(k){ if (typeof s.p[k] === 'number') MB.p[k] = clamp(s.p[k], 0, 1); }); } catch (e) {} } mbRestore();
 var mbSaveT = null; function mbSaveNow(){ store('jambutek-studio-blip-v1', JSON.stringify({ v:1, p:MB.p })); } function mbSaveSoon(){ clearTimeout(mbSaveT); mbSaveT = setTimeout(mbSaveNow, saveMs(800)); }
-var mbC = mk(MBW * 8, MBD * 8), mbTex = null;
-function paintMB(){
-  var g = mbC.getContext('2d'); g.setTransform(8, 0, 0, 8, 0, 0);
-  g.fillStyle = '#C3161D'; g.fillRect(0, 0, MBW, MBD);
-  var gr = g.createLinearGradient(0, 0, 0, MBD); gr.addColorStop(0, 'rgba(255,120,110,.25)'); gr.addColorStop(0.12, 'rgba(0,0,0,0)'); gr.addColorStop(0.9, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = gr; g.fillRect(0, 0, MBW, MBD);
-  g.strokeStyle = 'rgba(120,10,16,.75)'; g.lineWidth = 0.5; g.strokeRect(13, 13.5, 104, 99); g.strokeStyle = 'rgba(255,140,130,.35)'; g.lineWidth = 0.3; g.strokeRect(13.6, 14.1, 104, 99);
-  var W = '#EFE9E4';
-  function T(s, x, y, size, col, al){ g.font = '900 ' + size + 'px "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillStyle = col || W; g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
-  function bar(x0, x1, y, s){ g.fillStyle = W; g.fillRect(x0, y - 2, x1 - x0, 4); T(s, (x0 + x1) / 2, y + 0.2, 2.9, '#5A1418'); }
-  T('BLIP', 18, 29, 14, W, 'left');
-  T('VOLUME', 105, 37.2, 2.7);
-  bar(17.5, 70.5, 41.5, 'ENVELOPES'); bar(76.5, 112.5, 41.5, 'FILTER'); bar(17.5, 70.5, 68, 'OSCILLATORS'); bar(76.5, 112.5, 68, 'LFO');
-  [['AMP DECAY', 24.6], ['FILTER DECAY', 45.8], ['SUSTAIN', 64.4], ['CUTOFF', 83.3], ['REZ', 104.6]].forEach(function(a){ T(a[0], a[1], 63.8, 2.5); });
-  [['GLIDE', 24.6], ['DETUNE', 45.8], ['SUB OSC', 64.4], ['RATE', 83.3], ['DEPTH', 104.6]].forEach(function(a){ T(a[0], a[1], 90.8, 2.5); });
-  [47.5, 74.5].forEach(function(y){ g.strokeStyle = W; g.lineWidth = 0.35; g.strokeRect(61.4, y - 1.2, 2.4, 2.4); g.fillStyle = W; g.fillRect(65.4, y - 1.2, 2.4, 2.4); });
-  T('WAVEFORM', 45.8, 108.5, 2.5); T('PWM', 45.8, 95.5, 2.1); T('LFO DEST', 83.3, 108.5, 2.5); T('OSC', 74, 102, 2.1); T('FILTER', 94.5, 102, 2.1);
-  g.strokeStyle = W; g.lineWidth = 0.45; g.beginPath(); g.moveTo(33.5, 103.5); g.lineTo(33.5, 100.5); g.lineTo(36, 100.5); g.lineTo(36, 103.5); g.lineTo(38, 103.5); g.stroke();
-  g.beginPath(); g.moveTo(53.5, 103.5); g.lineTo(58, 100.5); g.lineTo(58, 103.5); g.stroke();
-  g.setTransform(1, 0, 0, 1, 0, 0); if (mbTex) mbTex.needsUpdate = true;
-}
+var mbC = mk(MBW * 8, MBD * 8), mbTex = null, mbImg = new Image();
+function paintMB(){ var g = mbC.getContext('2d'); if (mbImg.ok) g.drawImage(mbImg, 0, 0, MBW * 8, MBD * 8); else { g.fillStyle = '#DB4A6A'; g.fillRect(0, 0, MBW * 8, MBD * 8); } if (mbTex) mbTex.needsUpdate = true; }
+mbImg.onload = function(){ mbImg.ok = true; paintMB(); }; mbImg.src = 'tr/brainblip.jpg';
 paintMB(); mbTex = smoothTex(mbC);
 var MBLED = {};
 (function(){
   var W2 = MBW * SC, D2 = MBD * SC, TH = 0.07;
-  var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x808080, map:mbTex, emissive:0xffffff, emissiveMap:mbTex, emissiveIntensity:0.3, shininess:6, specular:0x000000 })); top.rotation.x = -Math.PI / 2; MBG.add(top);
-  var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.008, TH, D2 + 0.008), new THREE.MeshPhongMaterial({ color:0xB81A20, shininess:30, specular:0x331111, flatShading:true })); body.position.y = -TH / 2 - 0.0015; MBG.add(body);
-  standFor(MBY, MBG, W2, D2, TH, MBH, MBTILT, 0.11); devBody(MBY, 'mb'); BLOCKS.push(devBlock(MBPOS, 0.34));
+  var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x404040, map:mbTex, emissive:0xffffff, emissiveMap:mbTex, emissiveIntensity:0.78, shininess:8, specular:0x000000 })); top.rotation.x = -Math.PI / 2; MBG.add(top);
+  var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.008, TH, D2 + 0.008), new THREE.MeshPhongMaterial({ color:0x8E2F44, emissive:0x4A1826, shininess:20, specular:0x221116, flatShading:true })); body.position.y = -TH / 2 - 0.0015; MBG.add(body);
+  MBG.scale.setScalar(MBSCL); standFor(MBY, MBG, W2 * MBSCL, D2 * MBSCL, TH * MBSCL, MBH, MBTILT, 0.11); devBody(MBY, 'mb'); BLOCKS.push(devBlock(MBPOS, 0.38));      /* the whole box, a fifth bigger than its drawing: the table seats it by the size it is told here */
 })();
 HOST = MBG; LX = mbx; LZ = mbz; DEV = 'mb';
-knob('mbvol', 94, 26.5, 6.3, 'Volume', MB.p.vol, { h:11, sides:16, color:0x0E0F11 }).pk = 'vol'; ledAt(MBLED, 'on', 106.2, 26.5, 0.0028, 0x3BFF6A);
-[['adec', 24.6, 53, 'Amp decay'], ['fdec', 45.8, 53, 'Filter decay'], ['cut', 83.3, 53, 'Cutoff'], ['res', 104.6, 53, 'Resonance'], ['glide', 24.6, 80, 'Glide'], ['det', 45.8, 80, 'Detune'], ['rate', 83.3, 80, 'LFO rate'], ['depth', 104.6, 80, 'LFO depth']]
-  .forEach(function(a){ knob('mb' + a[0], a[1], a[2] - 0.6, 6.3, a[3], MB.p[a[0]], { h:11, sides:16, color:0x0E0F11 }).pk = a[0]; });
-[['sus', 64.4, 55, 'Sustain', ['off', 'on']], ['sub', 64.4, 82, 'Sub oscillator', ['off', 'on']], ['wave', 45.8, 102, 'Waveform', ['pulse, width sweeping', 'saw']], ['dest', 83.3, 102, 'LFO destination', ['oscillators', 'filter']]]
-  .forEach(function(a){ var c = slide('mb' + a[0], a[1], a[2], 2, false, a[3], 0.011); c.pk = a[0]; c.opts = a[4]; c.set(MB.p[a[0]] ? 1 : 0); });
+/* everything below is placed in the picture's pixels (8 to the mm) */
+var MBKB = { host:MBG, x:function(p){ return (p - 520) * 0.00025; }, z:function(p){ return (p - 496) * 0.00025; }, px:0.00025, faces:null }, MBMINT = '#5CFFAD';
+TRK.bbL = { r:80, seg:12, ring:70, rc:'#231F20', cap:62, pw:13, pt:61, pl:58 }; TRK.bbS = { r:46, seg:12, ring:40, rc:'#231F20', cap:35, pw:8, pt:34.5, pl:32 };
+(function(){
+  var KB0 = KB; KB = MBKB;
+  trKnob('mbvol', 865, 115, 'bbS', MBMINT, '#231F20', 'Volume', MB.p.vol).pk = 'vol';
+  [['adec', 148, 342, 'Amp decay'], ['fdec', 348, 342.5, 'Filter decay'], ['cut', 686, 342, 'Cutoff'], ['res', 880, 342, 'Resonance'], ['glide', 148, 664, 'Glide'], ['det', 348, 665, 'Detune'], ['rate', 686, 664, 'LFO rate'], ['depth', 880, 664, 'LFO depth']]
+    .forEach(function(a){ trKnob('mb' + a[0], a[1], a[2], 'bbL', MBMINT, '#231F20', a[3], MB.p[a[0]]).pk = a[0]; });
+  KB = KB0;
+})();
+ledAt(MBLED, 'on', 954 / 8, 114.5 / 8, 0.0029, 0x5CFFAD); MBLED.on.off.setHex(0xF4F4F0);
+/* a switch: a round dot in the slot the picture prints. at0, at1: the dot's middle (in the picture's pixels) for 0 and for 1. An on / off switch's dot is mint when on and grey when off; the other two are always mint */
+function mbSwitch(id, at0, at1, name, opts, onoff){
+  var X = MBKB.x, Z = MBKB.z, mat = new THREE.MeshBasicMaterial({ color:0x5CFFAD }), nub = new THREE.Mesh(new THREE.CylinderGeometry(0.0044, 0.0046, 0.004, 20), mat); nub.userData.noShadow = true; MBG.add(nub);
+  var cx = (at0[0] + at1[0]) / 2, cy = (at0[1] + at1[1]) / 2, vert = Math.abs(at1[1] - at0[1]) > Math.abs(at1[0] - at0[0]);
+  var hit = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.024 : 0.036, 0.02, vert ? 0.036 : 0.024), HITMAT); hit.position.set(X(cx), 0.008, Z(cy)); MBG.add(hit);
+  var c = { id:id, kind:'btn', name:name, pos:0, n:2, sw:true, down:0, opts:opts, hov:false,
+    paint:function(){ mat.color.setHex(onoff && !c.pos ? 0xDDDEDF : 0x5CFFAD); if (c.hov) mat.color.lerp(new THREE.Color(0xFFFFFF), 0.45); },
+    set:function(i){ c.pos = i; var a = i ? at1 : at0; nub.position.set(X(a[0]), 0.0022, Z(a[1])); c.paint(); },
+    hover:function(on){ c.hov = on; c.paint(); } };
+  c.set(0); return reg(c, [nub, hit]);
+}
+[['sus', [522.5, 368], [522.5, 319.5], 'Sustain', ['off', 'on'], true], ['sub', [522.5, 682.5], [522.5, 629.5], 'Sub oscillator', ['off', 'on'], true],
+ ['wave', [232.5, 854.5], [284.5, 854.5], 'Waveform', ['pulse, width sweeping', 'saw'], false], ['dest', [769, 857], [818, 857], 'LFO destination', ['oscillators', 'filter'], false]]
+  .forEach(function(a){ var c = mbSwitch('mb' + a[0], a[1], a[2], a[3], a[4], a[5]); c.pk = a[0]; c.set(MB.p[a[0]] ? 1 : 0); });
 HOST = TRG; LX = lx; LZ = lz; DEV = null;
 
 var MBA = null;
@@ -10423,7 +10427,7 @@ var DEVS = {
   mf:{ key:'mf', g:MFG, name:'Poly Piglet', stand:devStand(MFPOS), yaw:MFPOS.r, pitch:-0.42, d:0.69, asp:1.78, off:0.04, lookz:0.02, hud:'hudMf', keys:{ down:mfKbDown, up:mfKbUp, play:function(){ press(CT.mfplay); release(CT.mfplay); } } },
   bs:{ key:'bs', g:BSG, name:'Bass Ghost', stand:devStand(BSPOS), yaw:BSPOS.r, pitch:-0.42, d:0.66, asp:1.6, off:0.05, lookz:0.025, hud:'hudBs', keys:{ down:bsKbDown, up:bsKbUp, play:function(){ press(CT.bson); release(CT.bson); } } },
   zk:{ key:'zk', g:ZKG, name:'Kit synth', stand:devStand(ZKPOS), yaw:ZKPOS.r, pitch:-0.42, d:0.42, asp:1.35, off:0.04, lookz:0.005, hud:'hudZk', keys:{ down:zkKbDown, up:zkKbUp, play:function(){ toggleSeq(); } } },
-  mb:{ key:'mb', g:MBG, name:'Blip synth', stand:devStand(MBPOS), yaw:MBPOS.r, pitch:-0.42, d:0.36, asp:1.1, off:0.04, lookz:0.005, hud:'hudMb', keys:{ down:mbKbDown, up:mbKbUp, play:function(){ toggleSeq(); } } },
+  mb:{ key:'mb', g:MBG, name:'Brainblip', stand:devStand(MBPOS), yaw:MBPOS.r, pitch:-0.42, d:0.38, asp:1.1, off:0.04, lookz:0.005, hud:'hudMb', keys:{ down:mbKbDown, up:mbKbUp, play:function(){ toggleSeq(); } } },
   sh:{ key:'sh', g:SHG, name:'Shru synth', stand:devStand(SHPOS), yaw:SHPOS.r, pitch:-0.42, d:0.37, asp:1.25, off:0.04, lookz:0.005, hud:'hudSh', keys:{ down:shKbDown, up:shKbUp, play:function(){ toggleSeq(); } } },
   am:{ key:'am', g:AMG, name:'Hex Mantis', stand:devStand(AMPOS), yaw:AMPOS.r, pitch:-0.42, d:0.46, asp:1.78, off:0.04, lookz:0.01, hud:'hudAm', keys:{ down:amKbDown, up:amKbUp, play:function(){ CT.amenc.click(); } } },
   tp:{ key:'tp', g:TPG, name:'Tape sampler', stand:devStand(TPPOS), yaw:TPPOS.r, pitch:-0.42, d:0.27, asp:2.75, off:0.04, lookz:-0.012, hud:'hudTp', keys:{ down:tpKbDown, up:tpKbUp, play:function(){ press(CT.tpplay); release(CT.tpplay); } } },
@@ -10811,7 +10815,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.324 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.325 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
