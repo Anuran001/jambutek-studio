@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.321</span>
+    <span id="verFps">studio v0.322</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.321</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.322</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -5320,7 +5320,7 @@ function trVars(s){ var a = s && Array.isArray(s.vars) ? s.vars.filter(function(
   if (!a.length) return false; if (a.join() !== M.varSel.join()){ M.varSel = a; M.varIx = 0; } M.editVar = typeof s.ev === 'number' ? clamp(s.ev | 0, 0, 7) : a[0]; return true; }
 function save(){
   var kn = {}; CTLIST.forEach(function(c){ if (!c.dev && ((c.kind === 'knob' && !c.endless) || c.kind === 'fader')) kn[c.id] = +c.v.toFixed(3); });
-  store(SAVE_KEY, JSON.stringify({ v:1, bpm:M.bpm, pat:M.pat, mutes:M.mutes, fillOn:M.fillOn, fxOn:M.fxOn, vars:M.varSel, ev:M.editVar, PAT:PAT, kn:kn, fx:TRS }));
+  store(SAVE_KEY, JSON.stringify({ v:1, bpm:M.bpm, pat:M.pat, mutes:M.mutes, fillOn:M.fillOn, fxOn:M.fxOn, vars:M.varSel, ev:M.editVar, sel:M.sel, PAT:PAT, kn:kn, fx:TRS }));
 }
 function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(save, saveMs(1200)); }
 SAVENOW.push(save);
@@ -5500,7 +5500,7 @@ function press(c){
     var i = c.inst;
     if (M.muteMode){ M.mutes[i] = M.mutes[i] ? 0 : 1; applyMix(); say(INST[i] + (M.mutes[i] ? '  MUTED' : '  ON')); saveSoon(); return; }
     if (M.clearArm){ editV().st[i] = z16(); editV().sb[i] = z16(); M.clearArm = false; say('CLEARED  ' + INST[i]); saveSoon(); return; }
-    M.sel = i; M.accSel = false; if (!M.playing) hit(i, 0.8); return;
+    M.sel = i; M.accSel = false; if (!M.playing) hit(i, 0.8); saveSoon(); return;      /* (saved: which drum is on the pads is shared with the room) */
   }
   switch (id){
     case 'start': if (M.shift && M.playing){ SEQ.step = 0; M.varIx = 0; say('FROM THE TOP'); } else toggleSeq(); return;
@@ -8513,11 +8513,11 @@ Object.defineProperty(SN, 'lanes', { get:function(){ return SN.pgs[SN.view]; }, 
 /* an empty pattern: every knob at 12 o'clock (notes and velocity in the middle, probability at always), every step off */
 function snBlankPg(){ var l = snDefaults().lanes, f = function(v){ return l[0].vals.map(function(){ return v; }); }; l[0].vals = f(42); l[1].vals = f(0); l[2].vals = f(64); l[3].vals = f(127); l[4].vals = f(64); return l; }
 function snLanesOk(a){ return Array.isArray(a) && a.length === 5 && a.every(function(l){ return l && Array.isArray(l.vals) && l.vals.length === 16; }); }
-var snSaveT = null; function snSaveNow(){ store(('jambutek-studio-snake-v3-' + K), JSON.stringify({ v:1, root:SN.root, scale:SN.scale, out:SN.out, swing:SN.swing, lanes:SN.pgs[0], b:SN.pgs[1], c:SN.pgs[2], d:SN.pgs[3], act:SN.act, cc:SN.cc || null })); } function snSaveSoon(){ clearTimeout(snSaveT); snSaveT = setTimeout(snSaveNow, saveMs(900)); }
+var snSaveT = null; function snSaveNow(){ store(('jambutek-studio-snake-v3-' + K), JSON.stringify({ v:1, root:SN.root, scale:SN.scale, out:SN.out, swing:SN.swing, lanes:SN.pgs[0], b:SN.pgs[1], c:SN.pgs[2], d:SN.pgs[3], act:SN.act, view:SN.view, page:SN.page, cc:SN.cc || null })); } function snSaveSoon(){ clearTimeout(snSaveT); snSaveT = setTimeout(snSaveNow, saveMs(900)); }
 function snRestore(){ try { var s = JSON.parse(store(('jambutek-studio-snake-v3-' + K)) || 'null'); if (!s || s.v !== 1 || !Array.isArray(s.lanes) || (s.lanes.length !== 4 && s.lanes.length !== 5) || !s.lanes.every(function(l){ return l && Array.isArray(l.vals) && l.vals.length === 16; })) return;
   if (s.lanes.length < 5) s.lanes.push(snDefaults().lanes[4]); SN.cc = s.cc && typeof s.cc === 'object' && typeof s.cc.dev === 'string' ? s.cc : null;
-  SN.pgs[0] = s.lanes; SN.pgs[1] = snLanesOk(s.b) ? s.b : snDefaults().lanes; SN.pgs[2] = snLanesOk(s.c) ? s.c : snBlankPg(); SN.pgs[3] = snLanesOk(s.d) ? s.d : snBlankPg();      /* a save from before there were C and D: they come in empty and off, so it plays exactly as it did */
-  SN.act = Array.isArray(s.act) ? [0, 1, 2, 3].map(function(i){ return s.act[i] ? 1 : 0; }) : [1, 0, 0, 0]; if (SN.view > 3) SN.view = 0;      // a save from before there was a page B: A alone, exactly as it played
+  SN.pgs[0] = s.lanes; SN.pgs[1] = snLanesOk(s.b) ? s.b : snDefaults().lanes; SN.pgs[2] = snLanesOk(s.c) ? s.c : snBlankPg(); SN.pgs[3] = snLanesOk(s.d) ? s.d : snBlankPg();
+  SN.act = Array.isArray(s.act) ? [0, 1, 2, 3].map(function(i){ return s.act[i] ? 1 : 0; }) : [1, 0, 0, 0]; if (typeof s.view === 'number') SN.view = clamp(s.view | 0, 0, 3); if (typeof s.page === 'number') SN.page = clamp(s.page | 0, 0, 4); if (SN.view > 3) SN.view = 0;      /* which pattern and which lane are on show belong to the room: everyone sees the same */      // a save from before there was a page B: A alone, exactly as it played
   SN.root = clamp(s.root | 0, 0, 11); SN.scale = clamp(s.scale | 0, 0, SCALES.length - 1); SN.out = clamp(s.out | 0, 0, 9); if (SN.page === 1) SN.page = 0; SN.swing = clamp(+s.swing || 0, 0, 1); } catch (e) {} } snRestore();
 var SNLED = [], snDispC = mk(1028, 424), snDispT = canvasTex(snDispC); snDispT.minFilter = THREE.LinearFilter; snDispT.magFilter = THREE.LinearFilter;
 var SPS = SC / 8, spx = function(px){ return sx(px / 8); }, spz = function(py){ return sz(py / 8); };          /* design px to the Snake's own frame */
@@ -8680,7 +8680,7 @@ function snClrTick(){
   else { snClearLane(SN.view, SN.page); if (SN.page === 0) snClearLane(SN.view, 1); snSync(); snSay(SNLN[SN.page], 'Cleared · pattern ' + 'ABCD'[SN.view]); }      // clearing the notes also switches the steps off
   snSaveSoon();
 }
-function snCustomClick(){ var was = SN.page === 4; SN.page = 4; snSync(); snLearn(was ? !SN.learn : !SN.cc); if (!SN.learn) snSay('CUSTOM', SN.cc ? SN.cc.name + ' · hold to clear' : 'click again to learn', 2200); }   // first click with nothing learned, or a second click, listens for a knob
+function snCustomClick(){ var was = SN.page === 4; SN.page = 4; snSync(); snSaveSoon(); snLearn(was ? !SN.learn : !SN.cc); if (!SN.learn) snSay('CUSTOM', SN.cc ? SN.cc.name + ' · hold to clear' : 'click again to learn', 2200); }   // first click with nothing learned, or a second click, listens for a knob
 function snRelease(c){ var h2 = SN.hold2; if (h2 && h2.c === c){ SN.hold2 = null; c.repaintFace(undefined, 0); if (!h2.done) snSay(h2.rnd ? 'RANDOM' : 'CLEAR', h2.rnd ? 'keep holding to randomise' : 'keep holding to clear', 1600); return; }
   var h = SN.hold; if (h && h.c === c){ SN.hold = null; if (!h.done) snCustomClick(); } }
 function snHoldTick(){
@@ -8696,10 +8696,10 @@ function snPress(c){
   var id = c.id, L = SN.lanes[SN.page], D = snDef();
   if (c.gate != null){ snMark(); var gv = SN.lanes[1].vals; gv[c.gate] = gv[c.gate] ? 0 : 1; c.down = 1; setTimeout(function(){ c.down = 0; }, 120); snSay('Step ' + (c.gate + 1), gv[c.gate] ? 'On' : 'Off'); snSaveSoon(); return; }
   if (c.ab != null){ snLearn(false);
-    if (SN.copy){ if (SN.copy.src == null){ SN.copy.src = c.ab; SN.view = c.ab; snSync(); snSay('COPY ' + 'ABCD'[c.ab], 'now press where it goes', 8000); return; }
+    if (SN.copy){ if (SN.copy.src == null){ SN.copy.src = c.ab; SN.view = c.ab; snSync(); snSaveSoon(); snSay('COPY ' + 'ABCD'[c.ab], 'now press where it goes', 8000); return; }
       var from = SN.copy.src; SN.copy = null; if (from === c.ab){ snSay('COPY', 'cancelled'); return; }
       snMark(); SN.pgs[c.ab] = defCopy(SN.pgs[from]); SN.view = c.ab; snSync(); snSay('COPIED', 'ABCD'[from] + ' to ' + 'ABCD'[c.ab], 2200); snSaveSoon(); return; }
-    SN.view = c.ab; snSync(); snSay('PAGE ' + 'ABCD'[c.ab], SN.act[c.ab] ? 'on' : 'off', 1600); return; }
+    SN.view = c.ab; snSync(); snSaveSoon(); snSay('PAGE ' + 'ABCD'[c.ab], SN.act[c.ab] ? 'on' : 'off', 1600); return; }
   if (id === (PX + 'pcopy')){ SN.copy = SN.copy ? null : { src:null }; snSay('COPY', SN.copy ? 'press the page to copy' : 'cancelled', SN.copy ? 8000 : 1200); return; }
   if (c.tg != null){ snMark(); SN.act[c.tg] = SN.act[c.tg] ? 0 : 1; snSay('PAGE ' + 'ABCD'[c.tg], SN.act[c.tg] ? 'on' : 'off', 1800); SN.dirty = true; snSaveSoon(); return; }
   if (id === (PX + 'rec')){ SN.rec = !SN.rec; SN.recEnd = null; SN.recQ = [];
@@ -8709,7 +8709,7 @@ function snPress(c){
   if (id === (PX + 'msolo')){ SN.mon = !SN.mon; snSay('SOLO', SN.mon ? 'only in your ears' : 'off', 1800); return; }
   if (c.pg != null){
     if (c.pg === 4){ if (SN.cc && !SN.learn){ SN.hold = { c:c, t0:performance.now(), done:false }; return; } snCustomClick(); return; }       // with something learned, wait: a short click acts on release, a long hold clears it   // the custom lane: first click with nothing learned, or a second click, listens for a knob
-    snLearn(false); SN.page = c.pg; snSync(); snSay(SNLN[c.pg], SN.page === 3 ? 'chance each step plays' : ''); return; }
+    snLearn(false); SN.page = c.pg; snSync(); snSaveSoon(); snSay(SNLN[c.pg], SN.page === 3 ? 'chance each step plays' : ''); return; }
   if (id === (PX + 'reset') || id === (PX + 'resetall') || id === (PX + 'rand') || id === (PX + 'randall')){ SN.hold2 = { c:c, t0:performance.now(), all:id === (PX + 'resetall') || id === (PX + 'randall'), rnd:id === (PX + 'rand') || id === (PX + 'randall'), done:false, bar:0 }; return; }      /* held, not clicked: see snClrTick */
   if (c.di != null){ snMark(); L.dir = c.di; snSay(SNLN[SN.page] + ' direction', SNDIR[L.dir]); snSaveSoon(); return; }
   if (c.si != null){ snMark(); L.speed = c.si; snSay(SNLN[SN.page] + ' speed', SNSPD[L.speed][1]); snSaveSoon(); return; }
@@ -9813,7 +9813,7 @@ var MP = (function(){
   };
   function trMeta(s){
     if (!s) return; if (typeof s.bpm === 'number' && Math.abs(s.bpm - M.bpm) > 0.01) setBpm(s.bpm, true);
-    var pt = clamp(s.pat | 0, 0, 15); if (pt !== M.pat){ M.pat = pt; M.nextPat = -1; M.varSel = [0]; M.varIx = 0; M.editVar = 0; } var ev = M.editVar; if (trVars(s) && !Q.joining && M.varSel.indexOf(ev) >= 0) M.editVar = ev;      /* the chain is shared; which variation each player is editing is their own, but someone coming in starts on the room's, and nobody is left on one that is not playing */
+    var pt = clamp(s.pat | 0, 0, 15); if (pt !== M.pat){ M.pat = pt; M.nextPat = -1; M.varSel = [0]; M.varIx = 0; M.editVar = 0; } trVars(s); if (typeof s.sel === 'number' && s.sel >= 0 && s.sel < 11 && (s.sel | 0) !== M.sel){ M.sel = s.sel | 0; M.accSel = false; dispDirty = true; }      /* the machine's state is the room's: everyone is on the same variation and the same drum, so everyone sees the same steps */
     if (Array.isArray(s.mutes) && s.mutes.length === 11) M.mutes = s.mutes; M.fxOn = !!s.fxOn; M.fillOn = !!s.fillOn;
     Object.keys(s.kn || {}).forEach(function(id){ var c = CT[id], v = s.kn[id]; if (c && !c.dev && typeof v === 'number' && Math.abs(c.v - v) > 0.0005){ c.v = clamp(v, 0, 1); try { onCtl(c); } catch (e) {} c.show(); } });
     applyMix(); dispDirty = true;
@@ -9990,7 +9990,8 @@ var MP = (function(){
     } catch (err2) {}
     Q.applying = false;
   }
-  ['keydown', 'pointerdown', 'wheel'].forEach(function(t){ document.addEventListener(t, function(){ Q.inputAt = performance.now(); }, true); });
+  ['keydown', 'keyup', 'pointerdown', 'pointerup', 'wheel'].forEach(function(t){ document.addEventListener(t, function(){ Q.inputAt = performance.now(); }, true); });
+  ['pointermove', 'mousemove'].forEach(function(t){ document.addEventListener(t, function(e){ if (e.buttons) Q.inputAt = performance.now(); }, true); });      /* a long, slow drag is this player's hands too: without this, what a knob ended on after four seconds of dragging never reached the others */
 
   // ---- connection ----
   Q.cid = ''; (function(){ var ch = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 16; i++) Q.cid += ch[Math.floor(Math.random() * 36)]; })();
@@ -10799,7 +10800,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.321 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.322 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 

@@ -171,7 +171,7 @@ var MP = (function(){
   };
   function trMeta(s){
     if (!s) return; if (typeof s.bpm === 'number' && Math.abs(s.bpm - M.bpm) > 0.01) setBpm(s.bpm, true);
-    var pt = clamp(s.pat | 0, 0, 15); if (pt !== M.pat){ M.pat = pt; M.nextPat = -1; M.varSel = [0]; M.varIx = 0; M.editVar = 0; } var ev = M.editVar; if (trVars(s) && !Q.joining && M.varSel.indexOf(ev) >= 0) M.editVar = ev;      /* the chain is shared; which variation each player is editing is their own, but someone coming in starts on the room's, and nobody is left on one that is not playing */
+    var pt = clamp(s.pat | 0, 0, 15); if (pt !== M.pat){ M.pat = pt; M.nextPat = -1; M.varSel = [0]; M.varIx = 0; M.editVar = 0; } trVars(s); if (typeof s.sel === 'number' && s.sel >= 0 && s.sel < 11 && (s.sel | 0) !== M.sel){ M.sel = s.sel | 0; M.accSel = false; dispDirty = true; }      /* the machine's state is the room's: everyone is on the same variation and the same drum, so everyone sees the same steps */
     if (Array.isArray(s.mutes) && s.mutes.length === 11) M.mutes = s.mutes; M.fxOn = !!s.fxOn; M.fillOn = !!s.fillOn;
     Object.keys(s.kn || {}).forEach(function(id){ var c = CT[id], v = s.kn[id]; if (c && !c.dev && typeof v === 'number' && Math.abs(c.v - v) > 0.0005){ c.v = clamp(v, 0, 1); try { onCtl(c); } catch (e) {} c.show(); } });
     applyMix(); dispDirty = true;
@@ -348,7 +348,8 @@ var MP = (function(){
     } catch (err2) {}
     Q.applying = false;
   }
-  ['keydown', 'pointerdown', 'wheel'].forEach(function(t){ document.addEventListener(t, function(){ Q.inputAt = performance.now(); }, true); });
+  ['keydown', 'keyup', 'pointerdown', 'pointerup', 'wheel'].forEach(function(t){ document.addEventListener(t, function(){ Q.inputAt = performance.now(); }, true); });
+  ['pointermove', 'mousemove'].forEach(function(t){ document.addEventListener(t, function(e){ if (e.buttons) Q.inputAt = performance.now(); }, true); });      /* a long, slow drag is this player's hands too: without this, what a knob ended on after four seconds of dragging never reached the others */
 
   // ---- connection ----
   Q.cid = ''; (function(){ var ch = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < 16; i++) Q.cid += ch[Math.floor(Math.random() * 36)]; })();

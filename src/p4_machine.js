@@ -94,7 +94,7 @@ function trVars(s){ var a = s && Array.isArray(s.vars) ? s.vars.filter(function(
   if (!a.length) return false; if (a.join() !== M.varSel.join()){ M.varSel = a; M.varIx = 0; } M.editVar = typeof s.ev === 'number' ? clamp(s.ev | 0, 0, 7) : a[0]; return true; }
 function save(){
   var kn = {}; CTLIST.forEach(function(c){ if (!c.dev && ((c.kind === 'knob' && !c.endless) || c.kind === 'fader')) kn[c.id] = +c.v.toFixed(3); });
-  store(SAVE_KEY, JSON.stringify({ v:1, bpm:M.bpm, pat:M.pat, mutes:M.mutes, fillOn:M.fillOn, fxOn:M.fxOn, vars:M.varSel, ev:M.editVar, PAT:PAT, kn:kn, fx:TRS }));
+  store(SAVE_KEY, JSON.stringify({ v:1, bpm:M.bpm, pat:M.pat, mutes:M.mutes, fillOn:M.fillOn, fxOn:M.fxOn, vars:M.varSel, ev:M.editVar, sel:M.sel, PAT:PAT, kn:kn, fx:TRS }));
 }
 function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(save, saveMs(1200)); }
 SAVENOW.push(save);
@@ -274,7 +274,7 @@ function press(c){
     var i = c.inst;
     if (M.muteMode){ M.mutes[i] = M.mutes[i] ? 0 : 1; applyMix(); say(INST[i] + (M.mutes[i] ? '  MUTED' : '  ON')); saveSoon(); return; }
     if (M.clearArm){ editV().st[i] = z16(); editV().sb[i] = z16(); M.clearArm = false; say('CLEARED  ' + INST[i]); saveSoon(); return; }
-    M.sel = i; M.accSel = false; if (!M.playing) hit(i, 0.8); return;
+    M.sel = i; M.accSel = false; if (!M.playing) hit(i, 0.8); saveSoon(); return;      /* (saved: which drum is on the pads is shared with the room) */
   }
   switch (id){
     case 'start': if (M.shift && M.playing){ SEQ.step = 0; M.varIx = 0; say('FROM THE TOP'); } else toggleSeq(); return;
