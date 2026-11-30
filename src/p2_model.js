@@ -157,7 +157,9 @@ function trKnobTex(style, col, ptr){
     g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 54.95, '#2B2E36'); dodec(g, 51.1, col);
     g.fillStyle = ptr; g.fillRect(-5.95, -56.85, 11.9, 52.9);
   } else if (S.cap){                                         /* the JBMX-10's knobs: a dark rim, a darker ring, the coloured cap and a black pointer */
-    g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); if (S.ring) dodec(g, S.ring, S.rc || '#2B2E36'); dodec(g, S.cap, col);
+    g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill();
+    if (S.round){ g.fillStyle = S.rc; g.beginPath(); g.arc(0, 0, S.ring, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(0, 0, S.cap, 0, 7); g.fill(); }      /* (the HEX MANTIS: round caps) */
+    else { if (S.ring) dodec(g, S.ring, S.rc || '#2B2E36'); dodec(g, S.cap, col); }
     g.fillStyle = ptr; g.fillRect(-S.pw / 2, -S.pt, S.pw, S.pl);
   } else if (style === 'serp' || style === 'serpS'){
     var q = S.r / 64.7; g.fillStyle = '#0D0D0F'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 49.8 * q, '#2B2E36'); dodec(g, 44.8 * q, col);

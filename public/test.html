@@ -301,7 +301,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.322</span>
+    <span id="verFps">studio v0.323</span>
   </div>
 </div>
 
@@ -333,7 +333,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.322</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.323</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -369,7 +369,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
   <div class="keys desk" id="hudSc" hidden><b>Hold</b> the platter and <b>drag</b> up and down to scratch, or <b>scroll</b> on it &middot; the arrows at the top pick the sample &middot; <b>play</b> and <b>CUE</b> at the bottom<br><b>X</b> cuts while held &middot; <b>C</b> cue &middot; <b>Space</b> starts the drums &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudPf" hidden><b>Scroll</b> or <b>drag</b> the four knobs to play the light &middot; <b>click</b> a knob to reset it &middot; the arrows step through the patterns &middot; LIGHT blanks it<br>The box on the right picks what the roof shows: <b>A</b> (this), <b>B</b> or <b>OFF</b> &middot; Flashing patterns: look away or turn it off if it bothers you &middot; hold <b>Q</b> to look up at the room &middot; <b>E</b> or <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudSh" hidden>The six buttons pick a page, the four pots edit what the display shows &middot; <b>scroll</b> EDIT to step pages, or patches after <b>MEMORY</b><br><b>A W S E D F T G Y H U J K</b> play notes &middot; <b>Z X</b> octave &middot; <b>Space</b> starts the drums &middot; <b>Esc</b> steps back</div>
-  <div class="keys desk" id="hudAm" hidden><b>S1</b>&ndash;<b>S8</b> pick a page (press again for its second half) &middot; the eight pots edit what the display shows &middot; <b>scroll</b> the encoder to fine-tune, <b>click</b> it for a C4<br><b>A W S E D F T G Y H U J K O L P</b> play notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Enter</b> drums &middot; <b>Esc</b> steps back</div>
+  <div class="keys desk" id="hudAm" hidden>The seven coloured buttons pick a page &middot; the eight knobs take its colour and edit what the screens above them show &middot; <b>scroll</b> EDIT to fine-tune, <b>click</b> it for a C4 &middot; on PATCH, EDIT picks the patch<br><b>A W S E D F T G Y H U J K O L P</b> play notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Enter</b> drums &middot; <b>Esc</b> steps back</div>
   <div class="keys desk" id="hudTp" hidden><b>Click</b> keys to play the sample &middot; <b>scroll</b> or <b>drag</b> a knob, <b>click</b> it for its second page &middot; <b>LOOP</b> records, then overdubs &middot; <b>CHOMP</b> + white keys 1&ndash;8 pick a sample, <b>CHOMP + LOOP</b> samples the mixer<br><b>A W S E D F T G Y H U J K O L P</b> play notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Space</b> loop play &middot; <b>Shift</b> = Chomp &middot; <b>Esc</b> steps back</div>
   <button type="button" class="leave" id="trLeave">Step back</button>
 </div>
@@ -393,7 +393,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
   <h3>Instruments built after open designs</h3>
   <ul>
     <li><b>Serpent</b> sequencers - after MDD SnAkE by Maxime Dangles</li>
-    <li><b>Ambi</b> poly synth - after Ambika by Mutable Instruments (Emilie Gillet)</li>
+    <li><b>Hex Mantis</b> poly synth - after Ambika by Mutable Instruments (Emilie Gillet)</li>
     <li><b>Jambu Shru</b> - after Shruthi-1 by Mutable Instruments (Emilie Gillet)</li>
     <li><b>Jambu Blip</b> bass - after the MeeBlip triode</li>
     <li><b>Tape</b> sampler and looper - after the open-source CHOMPI</li>
@@ -4925,7 +4925,9 @@ function trKnobTex(style, col, ptr){
     g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 54.95, '#2B2E36'); dodec(g, 51.1, col);
     g.fillStyle = ptr; g.fillRect(-5.95, -56.85, 11.9, 52.9);
   } else if (S.cap){                                         /* the JBMX-10's knobs: a dark rim, a darker ring, the coloured cap and a black pointer */
-    g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); if (S.ring) dodec(g, S.ring, S.rc || '#2B2E36'); dodec(g, S.cap, col);
+    g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill();
+    if (S.round){ g.fillStyle = S.rc; g.beginPath(); g.arc(0, 0, S.ring, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(0, 0, S.cap, 0, 7); g.fill(); }      /* (the HEX MANTIS: round caps) */
+    else { if (S.ring) dodec(g, S.ring, S.rc || '#2B2E36'); dodec(g, S.cap, col); }
     g.fillStyle = ptr; g.fillRect(-S.pw / 2, -S.pt, S.pw, S.pl);
   } else if (style === 'serp' || style === 'serpS'){
     var q = S.r / 64.7; g.fillStyle = '#0D0D0F'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 49.8 * q, '#2B2E36'); dodec(g, 44.8 * q, col);
@@ -7115,9 +7117,11 @@ RESTORE['jambutek-studio-mix-v1'] = function(){ mxRestore(); for (var i = 0; i <
 
 ;TESTMARK("p8_mixer.js");
 
-/* ================= the Ambi: a 6-voice hybrid polysynth module, after Mutable Instruments' Ambika =================
-   Eight pots edit the eight parameters on the two-line display; S1-S8 pick the page (press again for a page's second half).
-   It has no keyboard: the Snake, its own arpeggiator / sequencer, the encoder (click = C4) or the computer keys play it. */
+/* ================= the HEX MANTIS: a 6-voice hybrid polysynth module (formerly the Ambi, after Mutable Instruments' Ambika) =================
+   Eight knobs edit the eight parameters shown on the eight small screens above them; the seven buttons pick the page, and the knobs
+   take the page's colour. It opens on PERF. It has no keyboard: a Serpent, the EDIT knob (click = C4) or the computer keys play it.
+   The face is the designer's picture (tr/hexmantis.jpg, tools/make_hexmantis.py). The voice, arp and clock settings have no page any
+   more; they are still in every patch, so old patches and jams sound as they did. */
 var AMW = 320, AMD = 170, AMH = 1.1, AMTILT = 0.56;
 function ax(u){ return (u - AMW / 2) * SC; }
 function az(u){ return (u - AMD / 2) * SC; }
@@ -7142,15 +7146,20 @@ var AMP = {
   AMP['e' + i + 'a'] = ['attk', 'Env ' + i + ' attack', 0.02, 0, a127]; AMP['e' + i + 'd'] = ['deca', 'Env ' + i + ' decay', 0.4, 0, a127]; AMP['e' + i + 's'] = ['sust', 'Env ' + i + ' sustain', [0.3, 0.3, 0.8][i - 1], 0, a127]; AMP['e' + i + 'r'] = ['rele', 'Env ' + i + ' release', 0.35, 0, a127]; });
 [1, 2, 3, 4].forEach(function(i){ AMP['m' + i + 's'] = ['srce', 'Mod ' + i + ' source', [3, 0, 6, 5][i - 1] / 7, 7, AMSRC]; AMP['m' + i + 'd'] = ['dest', 'Mod ' + i + ' destination', [1, 2, 6, 4][i - 1] / 6, 6, AMDST]; AMP['m' + i + 'a'] = ['amnt', 'Mod ' + i + ' amount', 0.5, 0, abi(63)]; });
 var AMPAGES = [
-  [['Oscillators', ['o1wave', 'o1para', 'o1rang', 'o1tune', 'o2wave', 'o2para', 'o2rang', 'o2tune']], ['Mixer', ['mix', 'nois', 'sub', 'subw', 'xmod', 'xamt', 'fuzz', 'crsh']]],
+  [['Mixer', ['mix', 'nois', 'sub', 'subw', 'xmod', 'xamt', 'fuzz', 'crsh']]],
+  [['Oscillators', ['o1wave', 'o1para', 'o1rang', 'o1tune', 'o2wave', 'o2para', 'o2rang', 'o2tune']]],
   [['Filter', ['freq', 'reso', 'fmode', null, 'fenv2', 'flfo2', null, null]]],
   [['LFOs + envelopes', ['lsel', '@lrate', '@lwave', null, '@ea', '@ed', '@es', '@er']]],
   [['Modulations', ['msel', '@ms', '@md', '@ma', null, null, null, null]]],
-  [['Keyboard', ['volu', 'kmode', 'lega', 'port', 'octv', 'ktune', 'sprd', null]], ['Arp + sequencer', ['aseq', 'dire', 'arang', 'patt', 'grid', 'slen', 'ltch', null]]],
-  [['Clock', ['bpm', null, null, null, null, null, null, null]]],
   [['Performance', ['freq', 'reso', 'fenv2', 'mix', 'o1para', 'o2para', 'e3a', 'e3r']]],
-  [['Library', [null, null, null, null, null, null, null, null]]]
-];
+  [['Patch', [null, null, null, null, null, null, null, null]]]
+], AMPERF = 5, AMLIB = 6;
+var AMPCOL = ['#FC704C', '#A6C63B', '#E4D830', '#1E8073', '#55ADD1', '#E55286', '#9173C9'], AMPBTN = ['MIXER', 'OSC', 'FILTER', 'ENV/LFO', 'MOD', 'PERF', 'PATCH'];      /* each page's colour: its button, its light and, while it is on show, the eight knobs */
+// what each small screen calls its knob (n: the LFO / envelope / mod slot on show)
+var AMLBL = { o1wave:'Osc1 wave', o1para:'Osc1 shape', o1rang:'Osc1 range', o1tune:'Osc1 tune', o2wave:'Osc2 wave', o2para:'Osc2 shape', o2rang:'Osc2 range', o2tune:'Osc2 tune',
+  mix:'Osc mix', nois:'Noise', sub:'Sub level', subw:'Sub shape', xmod:'Crossmod', xamt:'Cross amount', fuzz:'Fuzz', crsh:'Crush', freq:'Cutoff', reso:'Resonance', fmode:'Filter mode', fenv2:'Env2 amount', flfo2:'LFO2 amount',
+  lsel:'LFO / Env', msel:'Mod slot', rate:'LFO# rate', wave:'LFO# wave', a:'Env# attack', d:'Env# decay', s:'Env# sustain', r:'Env# release', ms:'Mod# source', md:'Mod# dest', ma:'Mod# amount' };
+function amLbl(k){ if (AMLBL[k]) return AMLBL[k]; var m = /^([lem])(\d)(\w+)$/.exec(k); return m ? (AMLBL[m[1] === 'm' ? 'm' + m[3] : m[3]] || k).replace('#', m[2]) : k; }
 function amPatch(name, o){ var p = { name:name }; Object.keys(AMP).forEach(function(k){ p[k] = AMP[k][2]; }); Object.keys(o || {}).forEach(function(k){ p[k] = o[k]; }); return p; }
 function amFactory(){ return [
   amPatch('Init Poly', {}), amPatch('Brass Pad', { o1wave:5 / 9, o1para:0.4, o2wave:0, o2rang:0.5, o2tune:0.56, mix:0.5, freq:0.42, fenv2:0.6, e2a:0.3, e2d:0.5, e2s:0.6, e3a:0.25, e3r:0.55 }),
@@ -7158,70 +7167,71 @@ function amFactory(){ return [
   amPatch('Crushed Lead', { kmode:0, port:0.25, o1wave:4 / 9, o1para:0.6, o2wave:1 / 9, o2rang:0.25, crsh:0.45, fuzz:0.4, freq:0.6, reso:0.4, fenv2:0.65 }), amPatch('Ring Keys', { o1wave:2 / 9, o2wave:3 / 9, o2rang:0.5 + 7 / 48, xmod:1 / 4, xamt:0.7, freq:0.7, e3a:0.005, e3d:0.45, e3s:0.2, e3r:0.4 }),
   amPatch('Sub Stab', { o1wave:0, o2wave:1 / 9, sub:0.7, subw:0, freq:0.35, reso:0.35, fenv2:0.75, e2d:0.3, e2s:0, e3d:0.35, e3s:0, e3r:0.25, subx:0 }), amPatch('8-bit Arp', { o1wave:7 / 9, o1para:0.3, o2wave:7 / 9, o2para:0.6, o2rang:0.75, freq:0.75, e3a:0.003, e3d:0.25, e3s:0.1, e3r:0.2, aseq:0.5, ltch:1, arang:1 / 3 })
 ]; }
-var AM = { presets:amFactory(), cur:0, p:null, page:0, sub:0, last:'freq', voices:[], held:{}, latched:{}, order:[], lastNote:60, lastVel:0.8, arpI:0, vis:[], lph:[0, 0, 0], lval:[0, 0, 0], lsh:[0, 0, 0], kb:{}, kbOct:0, dirty:true, msg:'', msgUntil:0, eff:{},
+var AM = { presets:amFactory(), cur:0, p:null, page:AMPERF, sub:0, last:'freq', voices:[], held:{}, latched:{}, order:[], lastNote:60, lastVel:0.8, arpI:0, vis:[], lph:[0, 0, 0], lval:[0, 0, 0], lsh:[0, 0, 0], kb:{}, kbOct:0, dirty:true, msg:'', msgUntil:0, eff:{},
   seq:[0, null, 12, 0, null, 7, 0, 10, null, 0, 12, null, 7, 3, null, 5] };
 AM.p = JSON.parse(JSON.stringify(AM.presets[0]));
-var amSaveT = null; function amSaveNow(){ AM.presets[AM.cur] = JSON.parse(JSON.stringify(AM.p)); store('jambutek-studio-ambi-v1', JSON.stringify({ v:1, presets:AM.presets, cur:AM.cur })); } function amSaveSoon(){ clearTimeout(amSaveT); amSaveT = setTimeout(amSaveNow, saveMs(1200)); }
+var amSaveT = null; function amSaveNow(){ AM.presets[AM.cur] = JSON.parse(JSON.stringify(AM.p)); store('jambutek-studio-ambi-v1', JSON.stringify({ v:1, presets:AM.presets, cur:AM.cur, page:AM.page })); } function amSaveSoon(){ clearTimeout(amSaveT); amSaveT = setTimeout(amSaveNow, saveMs(1200)); }
 var AMSEQ0 = DEF && DEF.ambi && Array.isArray(DEF.ambi.seq) && DEF.ambi.seq.length === 16 ? DEF.ambi.seq : AM.seq.slice(); AM.seq = AMSEQ0.slice();
 function amRestore(){ try { var s = JSON.parse(store('jambutek-studio-ambi-v1') || 'null'); if (!s || s.v !== 1 || !Array.isArray(s.presets) || s.presets.length !== AM.presets.length) return;
-  s.presets.forEach(function(p, i){ if (p && typeof p === 'object') Object.keys(AMP).forEach(function(k){ if (typeof p[k] === 'number') AM.presets[i][k] = clamp(p[k], 0, 1); }); }); AM.cur = clamp(s.cur | 0, 0, AM.presets.length - 1); AM.p = JSON.parse(JSON.stringify(AM.presets[AM.cur])); } catch (e) {} } amRestore();
-var amC = mk(AMW * 5, AMD * 5), amTex = null, AMKX = [104, 142, 180, 218], AMKY = [50, 114], AMSX = [78, 100.6, 123.2, 145.8, 168.4, 191, 213.6, 236.2];
-function paintAM(){
-  var g = amC.getContext('2d'); g.setTransform(5, 0, 0, 5, 0, 0); g.fillStyle = '#E6E6E2'; g.fillRect(0, 0, AMW, AMD);
-  for (var i = 0; i < 2500; i++){ g.fillStyle = 'rgba(' + (Math.random() < .5 ? '0,0,0' : '255,255,255') + ',' + rnd(.015, .05) + ')'; g.fillRect(Math.random() * AMW, Math.random() * AMD, .5, .3); }
-  var K = '#26272B';
-  function T(s, x, y, size, col, al, face){ g.font = (face || 'bold') + ' ' + size + 'px "Helvetica Neue", Helvetica, Arial, sans-serif'; g.fillStyle = col || K; g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
-  function tag(s, x, y, size){ g.font = 'bold ' + size + 'px "Helvetica Neue", Helvetica, Arial, sans-serif'; var w = g.measureText(s).width + 2.4; g.fillStyle = K; g.fillRect(x - w / 2, y - size * 0.7, w, size * 1.4); T(s, x, y + 0.1, size, '#F0F0EC'); }
-  [[8, 22], [312, 22], [8, 150], [312, 150], [300, 86]].forEach(function(p){ g.fillStyle = '#17181B'; g.beginPath(); g.arc(p[0], p[1], 1.9, 0, 7); g.fill(); });
-  T('Ambi', 14, 10, 8.5, K, 'left', '300');
-  ['6', '5', '4', '3', '2', '1'].forEach(function(s, k){ T(s, 82 + k * 17, 9, 3.8); }); tag('MIX', 205, 9, 2.8); T('▲', 232, 9, 3.4); T('▼', 250, 9, 3.4);
-  g.strokeStyle = 'rgba(38,39,43,.8)'; g.lineWidth = 0.45; g.setLineDash([0.6, 1.2]); g.beginPath(); g.moveTo(60, 17); g.lineTo(308, 17); g.stroke();
-  AMKX.forEach(function(x){ g.beginPath(); g.moveTo(x, AMKY[0] + 10); g.lineTo(x, 70); g.moveTo(x, 95); g.lineTo(x, AMKY[1] - 10); g.stroke(); }); g.beginPath(); g.moveTo(192, 34); g.lineTo(192, 40); g.stroke(); g.setLineDash([]);
-  tag('VOLUME', 192, 37, 2.6);
-  g.fillStyle = '#0A0D0A'; g.fillRect(84, 70.5, 161, 24);
-  T('EDIT', 285, 80, 3.6); g.strokeStyle = 'rgba(38,39,43,.5)'; g.lineWidth = 0.25; for (var r = 0; r < 28; r++){ var a = r * Math.PI / 14; g.beginPath(); g.ellipse(285 + Math.cos(a) * 9.5, 100 + Math.sin(a) * 9.5, 5.5, 2.4, a, 0, 7); g.stroke(); }
-  T('CLOCK/RATE', 48, 121.5, 2.7, K, 'right'); T('VOICE/', 48, 130.5, 2.7, K, 'right'); T('PART', 48, 134.2, 2.7, K, 'right');
-  ['OSC', 'FILTER', 'ENV/LFO', 'MATRIX', 'KB/TUNE', 'VOICES', 'PERF', 'LIBRARY'].forEach(function(s, k){ tag(s, AMSX[k], 154.2, 2.5); });
-  ['MIXER', '', 'VOICE LFO', '', 'SEQ/ARP', 'CLOCK', 'CUSTOM', ''].forEach(function(s, k){ T(s, AMSX[k], 159.8, 2.7); });
-  g.strokeStyle = K; g.lineWidth = 0.3; g.strokeRect(AMSX[4] - 7.2, 162, 14.4, 3.8); T('STEPSEQ', AMSX[4], 164.1, 2.4);
-  g.setTransform(1, 0, 0, 1, 0, 0); if (amTex) amTex.needsUpdate = true;
-}
+  s.presets.forEach(function(p, i){ if (p && typeof p === 'object') Object.keys(AMP).forEach(function(k){ if (typeof p[k] === 'number') AM.presets[i][k] = clamp(p[k], 0, 1); }); }); AM.cur = clamp(s.cur | 0, 0, AM.presets.length - 1); if (typeof s.page === 'number') AM.page = clamp(s.page | 0, 0, AMPAGES.length - 1);      /* the page on show belongs to the room, like the patch; a save from before has none and opens on PERF */ AM.p = JSON.parse(JSON.stringify(AM.presets[AM.cur])); } catch (e) {} } amRestore();
+var amC = mk(2048, 1088), amTex = null, amImg = new Image();
+function paintAM(){ var g = amC.getContext('2d'); if (amImg.ok) g.drawImage(amImg, 0, 0, 2048, 1088); else { g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 2048, 1088); } if (amTex) amTex.needsUpdate = true; }
+amImg.onload = function(){ amImg.ok = true; paintAM(); }; amImg.src = 'tr/hexmantis.jpg';
 paintAM(); amTex = smoothTex(amC);
-var AMLED = {}, amDispC = mk(800, 96), amDispT = canvasTex(amDispC); amDispT.minFilter = THREE.LinearFilter; amDispT.magFilter = THREE.LinearFilter;
+/* the screens: one canvas, cut into the long one on top and the eight small ones (all in the design's pixels, 8 to the mm) */
+var AMLED = {}, AMSCR = [[369, 162, 1351, 108]], amDispC = mk(1352, 410), amDispT = canvasTex(amDispC); amDispT.minFilter = THREE.LinearFilter; amDispT.magFilter = THREE.LinearFilter;
+[342, 721].forEach(function(y){ [368, 715, 1061, 1407].forEach(function(x){ AMSCR.push([x, y, 310, 137]); }); });
+function amCell(i){ return i ? [((i - 1) % 4) * 338, i < 5 ? 120 : 270, 310, 137] : [0, 0, 1351, 108]; }      /* where screen i sits on the canvas */
+var AMKB = { host:AMG, x:function(p){ return (p - 1280) * 0.00025; }, z:function(p){ return (p - 680) * 0.00025; }, px:0.00025, faces:null };
+TRK.hmS = { r:75, seg:24, round:true, ring:60, rc:'#2B2B31', cap:54, pw:11, pt:59, pl:52 }; TRK.hmL = { r:116, seg:12, ring:0, cap:92, pw:22, pt:92, pl:88 };
 (function(){
   var W2 = AMW * SC, D2 = AMD * SC, TH = 0.08;
-  var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x9A9A9A, map:amTex, emissive:0xffffff, emissiveMap:amTex, emissiveIntensity:0.22, shininess:10, specular:0x0A0A0A })); top.rotation.x = -Math.PI / 2; AMG.add(top);
+  var top = new THREE.Mesh(new THREE.PlaneGeometry(W2, D2), new THREE.MeshPhongMaterial({ color:0x404040, map:amTex, emissive:0xffffff, emissiveMap:amTex, emissiveIntensity:0.78, shininess:8, specular:0x000000 })); top.rotation.x = -Math.PI / 2; AMG.add(top);
   var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.002, TH, D2 + 0.004), new THREE.MeshPhongMaterial({ color:0xBDBDB8, shininess:30, specular:0x222222, flatShading:true })); body.position.y = -TH / 2 - 0.0015; AMG.add(body);
   [-1, 1].forEach(function(s){ var ck = new THREE.Mesh(new THREE.BoxGeometry(0.024, TH + 0.012, D2 + 0.02), woodMat); ck.position.set(s * (W2 / 2 + 0.012), -TH / 2 + 0.004, 0); ck.castShadow = true; AMG.add(ck); });   // the wooden cheeks
   standFor(AMY, AMG, W2 + 0.05, D2, TH, AMH, AMTILT, 0.3); devBody(AMY, 'am'); BLOCKS.push(devBlock(AMPOS, 0.48));
-  var d = new THREE.Mesh(new THREE.PlaneGeometry(157 * SC, 20 * SC), new THREE.MeshBasicMaterial({ map:amDispT })); d.rotation.x = -Math.PI / 2; d.position.set(ax(164.5), 0.002, az(82.5)); d.userData.noShadow = true; d.userData.ia = 'trbody'; d.userData.dev = 'am'; AMG.add(d); solids.push(d);
+  var dm = new THREE.MeshBasicMaterial({ map:amDispT });
+  AMSCR.forEach(function(r, i){ var q = amCell(i), in2 = 5, g = new THREE.PlaneGeometry((r[2] - 2 * in2) * 0.00025, (r[3] - 2 * in2) * 0.00025), U = g.attributes.uv;
+    var u0 = (q[0] + in2) / 1352, u1 = (q[0] + q[2] - in2) / 1352, v1 = 1 - (q[1] + in2) / 410, v0 = 1 - (q[1] + q[3] - in2) / 410; U.setXY(0, u0, v1); U.setXY(1, u1, v1); U.setXY(2, u0, v0); U.setXY(3, u1, v0);
+    var d = new THREE.Mesh(g, dm); d.rotation.x = -Math.PI / 2; d.position.set(AMKB.x(r[0] + r[2] / 2), 0.0012, AMKB.z(r[1] + r[3] / 2)); d.userData.noShadow = true; d.userData.ia = 'trbody'; d.userData.dev = 'am'; AMG.add(d); solids.push(d); });
 })();
 HOST = AMG; LX = ax; LZ = az; DEV = 'am'; FACE = { bg:'#101113', fg:'#101113' };
-[0, 1].forEach(function(r){ AMKX.forEach(function(x, k){ knob('amp' + (r * 4 + k), x, AMKY[r], 6.6, 'P' + (r * 4 + k + 1), 0.5, { h:11, sides:16, color:0x0E0F11 }).pi2 = r * 4 + k; }); });
-AMSX.forEach(function(x, k){ button('ams' + k, x, 146, 11, 7, ' ', 'S' + (k + 1) + ' · ' + AMPAGES[k].map(function(p){ return p[0]; }).join(' / '), 0xFFFFFF).sp = k; ledAt(AMLED, 'pg' + k, x, 136, 0.0032, k === 7 ? 0x3BFF6A : 0xFFE15A); });
-knob('amenc', 285, 100, 6.4, 'Encoder', 0, { h:11, endless:true, sides:16, color:0x0E0F11 });
-(function(){ var v = knob('amvol', 192, 26, 6.2, 'Volume', 0.8, { h:11, sides:16, color:0x0E0F11 }); v.vol = true; })();
-[0, 1, 2, 3, 4, 5].forEach(function(i){ ledAt(AMLED, 'v' + i, 52 + (i % 2) * 6, 127 + ((i / 2) | 0) * 5, 0.0022, 0x3BFF6A); }); ledAt(AMLED, 'st', 55, 121.5, 0.0022, 0xFFE15A);
+(function(){
+  var KB0 = KB; KB = AMKB;
+  [593, 975].forEach(function(y, r){ [523, 870, 1217, 1565].forEach(function(x, k){ trKnob('amp' + (r * 4 + k), x, y, 'hmS', AMPCOL[AMPERF], '#26252B', 'P' + (r * 4 + k + 1), 0.5).pi2 = r * 4 + k; }); });
+  trKnob('amvol', 187.5, 285.5, 'hmL', '#2B2E36', '#FFFFFF', 'Volume', 0.8).vol = true;
+  trKnob('amenc', 187.5, 676.5, 'hmL', '#2B2E36', '#FFFFFF', 'Edit', 0, { endless:true });
+  [373, 586, 780, 991, 1200, 1415, 1618].forEach(function(x, k){ var c = spButton('ams' + k, [x - 2.5, 1169.5, 104, 70], AMPBTN[k] + ' · ' + AMPAGES[k][0][0], { bg:AMPCOL[k], round:false }); c.sp2 = k; });
+  KB = KB0;
+})();
+[420, 635.5, 831, 1037.5, 1249, 1464.5, 1665.5].forEach(function(x, k){ ledAt(AMLED, 'pg' + k, x / 8, 1119.5 / 8, 0.0031, new THREE.Color(AMPCOL[k]).getHex()); });
+[[133.5, 1161.5], [186, 1161.5], [235.5, 1161.5], [132.5, 1218.5], [184, 1218.5], [235.5, 1218.5]].forEach(function(p, i){ ledAt(AMLED, 'v' + i, p[0] / 8, p[1] / 8, 0.0033, 0x3BFF6A); }); ledAt(AMLED, 'st', 189 / 8, 1007 / 8, 0.0031, 0xFFD23A);
+Object.keys(AMLED).forEach(function(k){ AMLED[k].off.setHex(k.charAt(0) === 'v' ? 0x1F5A30 : 0xF4F4F0); AMLED[k].mat.color.copy(AMLED[k].off); });      /* unlit: white in its black ring, as drawn (the voices: dark green) */
 HOST = TRG; LX = lx; LZ = lz; DEV = null; FACE = { bg:'#C9C7C0', fg:'#0B0B0D' };
 
 function amKey(k){ if (!k) return null; if (k.charAt(0) !== '@') return k; var P = AM.p, ls = 1 + Math.round(P.lsel * 2), ms = 1 + Math.round(P.msel * 3); return k.charAt(1) === 'l' ? 'l' + ls + k.slice(2) : k.charAt(1) === 'e' ? 'e' + ls + k.slice(2) : 'm' + ms + k.slice(2); }
 function amKeys(){ return AMPAGES[AM.page][AM.sub % AMPAGES[AM.page].length][1].map(amKey); }
 function amTxt(k){ var d = AMP[k], v = AM.p[k]; return typeof d[4] === 'function' ? d[4](v) : d[4][Math.round(v * d[3])]; }
 function amSnap(k, v){ var n = AMP[k][3]; v = clamp(v, 0, 1); return n ? Math.round(v * n) / n : v; }
-function amSync(){ var ks = amKeys(); for (var i = 0; i < 8; i++){ var c = CT['amp' + i], k = ks[i]; c.v = k === 'bpm' ? clamp((M.bpm - 40) / 200, 0, 1) : k ? AM.p[k] : 0.5; c.detents = k && AMP[k][3] ? AMP[k][3] : 0; c.show(); } if (CT.amvol){ CT.amvol.v = AM.p.volu; CT.amvol.show(); } AM.dirty = true; }
+function amSync(){ var ks = amKeys(); for (var i = 0; i < 8; i++){ var c = CT['amp' + i], k = ks[i]; c.v = k === 'bpm' ? clamp((M.bpm - 40) / 200, 0, 1) : k ? AM.p[k] : 0.5; c.detents = k && AMP[k][3] ? AMP[k][3] : 0; c.look(k ? AMPCOL[AM.page] : '#B9B9B4'); c.show(); }      /* the knobs wear the colour of the page on show; one with nothing on this page goes grey */ if (CT.amvol){ CT.amvol.v = AM.p.volu; CT.amvol.show(); } AM.dirty = true; }
 amSync();
 function amLabel(c){
   if (c.vol) return 'Volume: ' + Math.round(AM.p.volu * 127) + ' · scroll or drag';
   if (c.pi2 != null){ var k = amKeys()[c.pi2]; return k ? AMP[k][1] + ': ' + amTxt(k) + ' · scroll or drag' : 'P' + (c.pi2 + 1) + ' · not used on this page'; }
-  if (c.id === 'amenc') return AM.page === 7 ? 'Encoder · scroll to browse presets, click to reload' : 'Encoder · scroll to fine-tune ' + (AMP[AM.last] ? AMP[AM.last][1].toLowerCase() : '') + ', click to play C4';
+  if (c.id === 'amenc') return AM.page === AMLIB ? 'Edit · scroll to browse patches, click to reload' : 'Edit · scroll to fine-tune ' + (AMP[AM.last] ? AMP[AM.last][1].toLowerCase() : '') + ', click to play C4';
   return c.name;
 }
+function amCap(t){ t = String(t); return t.charAt(0).toUpperCase() + t.slice(1); }
 function amPaintDisp(){
-  var g = amDispC.getContext('2d'), ks = amKeys(), now = performance.now(); g.fillStyle = '#050A05'; g.fillRect(0, 0, 800, 96); g.font = 'bold 30px "Courier New", monospace'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#7CFF4A'; g.shadowColor = '#3BD01A'; g.shadowBlur = 5;
-  if (now < AM.msgUntil){ g.fillText(AM.msg, 22, 48, 760); }
-  else if (AM.page === 7){ g.fillText('Library   preset ' + (AM.cur + 1) + '/' + AM.presets.length, 22, 26); g.fillText(AM.p.name + '   turn encoder', 22, 70); }
-  else for (var i = 0; i < 8; i++){ var k = ks[i]; if (!k) continue; var s = (AMP[k][0] + '     ').slice(0, 5) + amTxt(k); g.fillText(s.slice(0, 10), 22 + (i % 4) * 190, i < 4 ? 26 : 70); if (i % 4){ g.fillRect(22 + (i % 4) * 190 - 12, i < 4 ? 10 : 54, 2, 32); } }
-  g.shadowBlur = 0; amDispT.needsUpdate = true;
+  var g = amDispC.getContext('2d'), ks = amKeys(), now = performance.now(), F = '"Merchant Copy", monospace', HI = '#7DFF4A', LO = '#55C936', q, i;
+  g.fillStyle = '#050A05'; g.fillRect(0, 0, 1352, 410); g.textBaseline = 'middle';
+  g.font = '92px ' + F; g.textAlign = 'left'; g.fillStyle = HI; g.fillText(now < AM.msgUntil ? AM.msg : AMPAGES[AM.page][0][0], 34, 58, 820);
+  if (now >= AM.msgUntil){ g.font = '62px ' + F; g.textAlign = 'right'; g.fillStyle = LO; g.fillText(AM.p.name + '   ' + (AM.cur + 1) + '/' + AM.presets.length, 1318, 58, 460); }
+  for (i = 0; i < 8; i++){ q = amCell(i + 1); g.textAlign = 'center';
+    if (AM.page === AMLIB){ var pr = AM.presets[i]; if (!pr) continue; var on = i === AM.cur; if (on){ g.fillStyle = HI; g.fillRect(q[0], q[1], q[2], q[3]); } g.fillStyle = on ? '#050A05' : LO; g.font = '50px ' + F; g.fillText(String(i + 1), q[0] + q[2] / 2, q[1] + 40); g.font = '58px ' + F; g.fillText(on ? AM.p.name : pr.name, q[0] + q[2] / 2, q[1] + 94, q[2] - 30); continue; }
+    var k = ks[i]; if (!k) continue;
+    g.fillStyle = LO; g.font = '58px ' + F; g.fillText(amLbl(k), q[0] + q[2] / 2, q[1] + 40, q[2] - 26); g.fillStyle = HI; g.font = '92px ' + F; g.fillText(amCap(amTxt(k)), q[0] + q[2] / 2, q[1] + 96, q[2] - 26); }
+  amDispT.needsUpdate = true;
 }
 
 /* ---- audio ---- */
@@ -7327,9 +7337,9 @@ function amLive(){ if (!AMA) return; var t = ac.currentTime; AM.voices.forEach(f
 function amSet(k, v){ if (k === 'bpm') return; AM.p[k] = amSnap(k, v); AM.last = k; if (k === 'aseq' || k === 'kmode' || k === 'ltch'){ AM.latched = {}; AM.order = AM.order.filter(function(n){ return AM.held[n]; }); } if (k === 'lsel' || k === 'msel') amSync(); amLive(); AM.dirty = true; amSaveSoon(); }
 function amCtl(c){ if (c.vol){ amSet('volu', c.v); return; } var k = amKeys()[c.pi2]; if (!k) return; if (k === 'bpm'){ setBpm(40 + Math.round(c.v * 200)); AM.dirty = true; return; } amSet(k, c.v); }
 function amLoad(i){ AM.cur = (i + AM.presets.length) % AM.presets.length; AM.p = JSON.parse(JSON.stringify(AM.presets[AM.cur])); AM.eff = {}; AM.latched = {}; amSync(); amLive(); amSaveSoon(); }
-function amTurn(c, n){ if (AM.page === 7){ amLoad(AM.cur + n); return; } var k = AM.last; if (!AMP[k]) return; amSet(k, AM.p[k] + n / (AMP[k][3] || 127)); amSync(); amSay(AMP[k][1] + '  ' + amTxt(k)); }
-CT.amenc.click = function(){ if (AM.page === 7){ amLoad(AM.cur); amSay('reloaded  ' + AM.p.name); return; } if (amAudio()){ amPlay(60, 0.85, ac.currentTime + 0.003, 0.45); AM.vis.push({ t:ac.currentTime, d:0.45 }); } };
-function amPress(c){ if (c.sp == null) return; if (AM.page === c.sp) AM.sub = (AM.sub + 1) % AMPAGES[c.sp].length; else { AM.page = c.sp; AM.sub = 0; } amSync(); amSay(AMPAGES[AM.page][AM.sub][0], 900); }
+function amTurn(c, n){ if (AM.page === AMLIB){ amLoad(AM.cur + n); return; } var k = AM.last; if (!AMP[k]) return; amSet(k, AM.p[k] + n / (AMP[k][3] || 127)); amSync(); amSay(AMP[k][1] + '  ' + amTxt(k)); }
+CT.amenc.click = function(){ if (AM.page === AMLIB){ amLoad(AM.cur); amSay('reloaded  ' + AM.p.name); return; } if (amAudio()){ amPlay(60, 0.85, ac.currentTime + 0.003, 0.45); AM.vis.push({ t:ac.currentTime, d:0.45 }); } };
+function amPress(c){ if (c.sp2 == null) return; AM.page = c.sp2; AM.sub = 0; amSync(); amSaveSoon(); }
 function amLfo(i, dt){ var P = AM.p, ph = AM.lph[i] + 0.05 * Math.pow(2, P['l' + (i + 1) + 'rate'] * 8.5) * dt, wrap = ph >= 1; ph -= Math.floor(ph); AM.lph[i] = ph; if (wrap) AM.lsh[i] = Math.random() * 2 - 1; var w = Math.round(P['l' + (i + 1) + 'wave'] * 4);
   return w === 0 ? 1 - 4 * Math.abs(ph - 0.5) : w === 1 ? (ph < 0.5 ? 1 : -1) : w === 2 ? AM.lsh[i] : w === 3 ? 2 * ph - 1 : Math.sin(ph * Math.PI * 2); }
 function amUpdate(now, dt){
@@ -7341,8 +7351,8 @@ function amUpdate(now, dt){
     var E = AM.eff; if (Math.abs(D[2] - (E.p1 || 0)) + Math.abs(D[3] - (E.p2 || 0)) + Math.abs(D[4] - (E.mix || 0)) > 0.006){ AM.eff = { p1:D[2], p2:D[3], mix:D[4] }; AM.voices.forEach(function(v){ if (v.dead) return; v.setMix(t, false); v.es.forEach(function(e, k){ e.set(clamp(P['o' + (k + 1) + 'para'] + (AM.eff['p' + (k + 1)] || 0), 0, 1), t, false); }); }); }
   }
   var act = AM.voices.filter(function(v){ return !v.dead && v.t0 <= t && (v.tOff == null || v.tOff + 0.15 > t); }).length;
-  for (i = 0; i < 6; i++) ledOn(AMLED['v' + i], i < act ? 1 : 0.05); for (i = 0; i < 8; i++) ledOn(AMLED['pg' + i], AM.page === i ? 1 : 0); ledOn(AMLED.st, M.playing ? (SEQ.visStep % 4 === 0 ? 1 : 0.1) : 0.2 + Math.abs(AM.lval[0]) * 0.6);
-  CTLIST.forEach(function(c){ if (c.dev !== 'am' || c.kind !== 'btn') return; var L = c.sp === AM.page ? 0.6 : 0; if (c.down) L = 0.9; if (L !== c.lit){ c.lit = L; c.paintLit(); } var ty = c.y0 - (c.down ? 0.003 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
+  for (i = 0; i < 6; i++) ledOn(AMLED['v' + i], i < act ? 1 : 0.05); for (i = 0; i < 7; i++) ledOn(AMLED['pg' + i], AM.page === i ? 1 : 0); ledOn(AMLED.st, M.playing ? (SEQ.visStep % 4 === 0 ? 1 : 0.1) : 0.2 + Math.abs(AM.lval[0]) * 0.6);
+  CTLIST.forEach(function(c){ if (c.dev !== 'am' || c.kind !== 'btn') return; var L = c.down ? 0.9 : 0; if (L !== c.lit){ c.lit = L; c.paintLit(); } var ty = c.y0 - (c.down ? 0.002 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; });
   if (now > AM.msgUntil && AM.msg){ AM.msg = ''; AM.dirty = true; }
   if (AM.dirty){ AM.dirty = false; amPaintDisp(); }
 }
@@ -10680,7 +10690,7 @@ var DEVS = {
   zk:{ key:'zk', g:ZKG, name:'Kit synth', stand:devStand(ZKPOS), yaw:ZKPOS.r, pitch:-0.42, d:0.42, asp:1.35, off:0.04, lookz:0.005, hud:'hudZk', keys:{ down:zkKbDown, up:zkKbUp, play:function(){ toggleSeq(); } } },
   mb:{ key:'mb', g:MBG, name:'Blip synth', stand:devStand(MBPOS), yaw:MBPOS.r, pitch:-0.42, d:0.36, asp:1.1, off:0.04, lookz:0.005, hud:'hudMb', keys:{ down:mbKbDown, up:mbKbUp, play:function(){ toggleSeq(); } } },
   sh:{ key:'sh', g:SHG, name:'Shru synth', stand:devStand(SHPOS), yaw:SHPOS.r, pitch:-0.42, d:0.37, asp:1.25, off:0.04, lookz:0.005, hud:'hudSh', keys:{ down:shKbDown, up:shKbUp, play:function(){ toggleSeq(); } } },
-  am:{ key:'am', g:AMG, name:'Ambi synth', stand:devStand(AMPOS), yaw:AMPOS.r, pitch:-0.42, d:0.46, asp:1.78, off:0.04, lookz:0.01, hud:'hudAm', keys:{ down:amKbDown, up:amKbUp, play:function(){ CT.amenc.click(); } } },
+  am:{ key:'am', g:AMG, name:'Hex Mantis', stand:devStand(AMPOS), yaw:AMPOS.r, pitch:-0.42, d:0.46, asp:1.78, off:0.04, lookz:0.01, hud:'hudAm', keys:{ down:amKbDown, up:amKbUp, play:function(){ CT.amenc.click(); } } },
   tp:{ key:'tp', g:TPG, name:'Tape sampler', stand:devStand(TPPOS), yaw:TPPOS.r, pitch:-0.42, d:0.27, asp:2.75, off:0.04, lookz:-0.012, hud:'hudTp', keys:{ down:tpKbDown, up:tpKbUp, play:function(){ press(CT.tpplay); release(CT.tpplay); } } },
   mx:{ key:'mx', g:MXG, name:'JBMX-10 mixer', stand:devStand(MXPOS), yaw:MXPOS.r, pitch:-0.42, d:0.78, asp:1.63, off:0.05, lookz:0.03, hud:'hudMx' }
 };
@@ -11066,7 +11076,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.322 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio TEST v0.323 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
