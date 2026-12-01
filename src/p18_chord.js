@@ -84,7 +84,9 @@
       if (s.fx != null) MC.fx = s.fx ? 1 : 0;
       if (s.oct != null) MC.oct = clamp(s.oct | 0, 0, 2);
       MC.dirty = true;
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   mcRestore();
   var mcSaveT = null;
@@ -473,7 +475,9 @@
     o.onended = function () {
       try {
         g.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     };
   }
   function mcHarp(i, on) {

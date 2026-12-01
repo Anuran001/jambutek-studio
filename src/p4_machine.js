@@ -415,7 +415,9 @@
         }
       });
       trsLoad(s);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   })();
 
   /* ---- helpers ---- */
@@ -541,7 +543,9 @@
         { tune: CT['tune' + i].v, decay: CT['decay' + i].v, ctrl: TRS.t[i] },
         TONES[pat().tones[i]] || '808'
       );
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   function hit(i, vel) {
     // a pad played by hand

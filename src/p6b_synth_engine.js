@@ -378,7 +378,9 @@
       if (typeof s.master === 'number') CT.mfmaster.v = clamp(s.master, 0, 1);
       MF.arpMode = clamp(s.arpMode | 0, 0, 7);
       MF.arpOct = clamp(s.arpOct | 0 || 1, 1, 4);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   mfRestore();
 
@@ -651,16 +653,22 @@
     s.nodes.forEach(function (n) {
       try {
         if (n.stop) n.stop();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       try {
         n.disconnect();
-      } catch (e2) {}
+      } catch (e2) {
+        swallow(e2);
+      }
     });
     s.nodes = [];
     s.set = null;
     try {
       s.inp.disconnect();
-    } catch (e3) {}
+    } catch (e3) {
+      swallow(e3);
+    }
     s.inp.connect(s.dry);
     s.dry.gain.setTargetAtTime(1, t, 0.01);
     if (!f.on) return;
@@ -1218,7 +1226,9 @@
     v.oscs.forEach(function (o) {
       try {
         o.stop(tEnd);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     });
     clearTimeout(v.tm);
     v.tm = setTimeout(
@@ -1228,7 +1238,9 @@
           v.vca.disconnect();
           MFA.pitch.disconnect(v.pb);
           MFA.cut.disconnect(v.fl.detune);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         var i = MF.voices.indexOf(v);
         if (i >= 0) MF.voices.splice(i, 1);
       },

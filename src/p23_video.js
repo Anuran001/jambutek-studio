@@ -63,7 +63,9 @@
         BZ.p.mode = clamp(s.p.mode | 0, 0, 9);
         BZ.p.frz = s.p.frz ? 1 : 0;
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     BZ.dirty = true;
   }
   bzRestore();
@@ -992,7 +994,9 @@
     try {
       var s = JSON.parse(store('jambutek-studio-video-v1') || 'null');
       if (s && s.v === 1) vidSet(s.src | 0, true);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   };
   /* The roof comes up as it was left, or as the starter jam has it for a first visit. Until v1.59 every load wrote "off" here, so that
    leftover is dropped once; otherwise nobody who had visited before would ever see the starter's visuals. */
@@ -1001,6 +1005,8 @@
       localStorage.removeItem('jambutek-studio-video-v1');
       localStorage.setItem('jambutek-studio-roof-v2', '1');
     }
-  } catch (e) {}
+  } catch (e) {
+    swallow(e);
+  }
   RESTORE['jambutek-studio-video-v1']();
   vidApply();

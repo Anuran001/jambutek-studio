@@ -32,7 +32,9 @@
           }
           RV.p[k] = k === 'mode' ? clamp(s.p[k] | 0, 0, 2) : k === 'on' ? (s.p[k] ? 1 : 0) : clamp(s.p[k], 0, 1);
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   rvRestore();
   var rvSaveT = null;

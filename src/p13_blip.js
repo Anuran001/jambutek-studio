@@ -51,7 +51,9 @@
         Object.keys(MB.p).forEach(function (k) {
           if (typeof s.p[k] === 'number') MB.p[k] = clamp(s.p[k], 0, 1);
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   mbRestore();
   var mbSaveT = null;

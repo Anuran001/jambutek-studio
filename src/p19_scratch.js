@@ -47,7 +47,9 @@
       SK.sample = clamp(s.sample | 0, 0, 3);
       SK.xf = 1;
       /* (the SKRATCH BOX has no crossfader: the sound is always open, and X still cuts it) */ SK.motor = s.motor ? 1 : 0;
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   skRestore();
   var skSaveT = null;
@@ -390,7 +392,9 @@
             w.onprocessorerror = function () {
               try {
                 w.disconnect();
-              } catch (x) {}
+              } catch (x) {
+                swallow(x);
+              }
               A.wk = null;
               fallback();
             };

@@ -56,7 +56,9 @@
           MX.fl[fi] = !fnew || (s.fl && s.fl[fi]) ? 1 : 0;
         } /* anything saved before the filters had this layout starts with every channel switched in */
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   mxRestore();
   var mxSaveT = null;
@@ -373,7 +375,9 @@
         g.cancelScheduledValues(t);
         g.setTargetAtTime(1 - d * 0.94, t, 0.005);
         g.setTargetAtTime(1, t + 0.04, rel);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
   }
   /* solo is one channel at a time: soloing another moves the solo there. Hold Shift to group several soloed channels (Shift + click toggles one in or out) */

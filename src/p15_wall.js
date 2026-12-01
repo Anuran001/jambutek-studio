@@ -286,7 +286,9 @@
       SAVENOW.forEach(function (f) {
         try {
           f();
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
       });
     } finally {
       storeHook = hook;
@@ -334,7 +336,9 @@
         c.v = clamp(v, 0, 1);
         try {
           onCtl(c);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         c.show();
       }
     });
@@ -442,12 +446,16 @@
     try {
       var s = JSON.parse(store(JAMKEY) || 'null');
       if (s && typeof s.name === 'string') n = s.name.slice(0, 40);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     if (!n) {
       var mine = null;
       try {
         mine = localStorage.getItem(SAVE_KEY);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       n = mine ? 'Your jam' : (DEF && DEF.name) || 'New jam';
     }
     JAMNAME = n;
@@ -493,7 +501,9 @@
       var got = 0;
       try {
         got = roomLoad(J.state);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       if (got) {
         jamNamed(name || J.name);
         toast((name || 'Jam') + ' loaded · patterns, sounds and settings', 3200);
@@ -568,7 +578,9 @@
         var J = null;
         try {
           J = JSON.parse(r.result);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         if (J && J.app === 'jambutek-studio' && loadJam(J, f.name.replace(/\.json$/i, ''))) jamClose();
         else if (!J || J.app !== 'jambutek-studio') toast('That file is not a Jambutek Studio jam');
       };
@@ -653,14 +665,18 @@
     if (TP.rec) {
       try {
         TP.rec.stop();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       TP.rec = null;
     }
     if (L.src) {
       try {
         L.src.stop();
         L.src.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       L.src = null;
     }
     L.st = 0;
@@ -693,7 +709,9 @@
         root = clamp(s.root | 0, 0, 11);
         scale = clamp(s.scale | 0, 0, SCALES.length - 1);
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     RK.on = on;
     RK.root = root;
     RK.scale = scale;
@@ -762,7 +780,9 @@
               if (wk === 'clear' && window.JB_INIT) {
                 try {
                   roomLoad(window.JB_INIT);
-                } catch (e) {}
+                } catch (e) {
+                  swallow(e);
+                }
               } /* CLEAR: first every machine goes back to how it starts (vendor/init.json: every knob at its default, sequencer knobs at noon), then the patterns are emptied */
               allPatterns(wk === 'def');
               jamNamed(wk === 'def' ? (DEF && DEF.name) || 'Demo jam' : 'New jam');

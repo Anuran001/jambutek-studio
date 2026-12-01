@@ -355,7 +355,9 @@
       /* the page on show belongs to the room, like the patch; a save from before has none and opens on PERF */ AM.p = JSON.parse(
         JSON.stringify(AM.presets[AM.cur])
       );
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   amRestore();
   var amC = mk(2048, 1088),
@@ -991,7 +993,9 @@
     v.srcs.forEach(function (s) {
       try {
         s.stop(end);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     });
     clearTimeout(v.tm);
     v.tm = setTimeout(
@@ -1002,7 +1006,9 @@
           AMA.pitch.disconnect(v.pb);
           AMA.cut.disconnect(v.f1.detune);
           AMA.cut.disconnect(v.f2.detune);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         var i = AM.voices.indexOf(v);
         if (i >= 0) AM.voices.splice(i, 1);
       },

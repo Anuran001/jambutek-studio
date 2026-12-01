@@ -63,7 +63,9 @@
     if (!k) {
       try {
         k = localStorage.getItem('jbtr-skin');
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     TRSKINS.forEach(function (s, i) {
       if (s[0] === k) TRSKIN.i = i;

@@ -1,5 +1,12 @@
 (function () {
   'use strict';
+
+  /* Errors we choose to ignore on purpose (a sound that already stopped, a tab that is closing). Players see nothing;
+   add ?debug to the address and each one is written to the browser console, so a real failure is no longer invisible. */
+  var JB_DEBUG = /[?&]debug\b/.test(location.search);
+  function swallow(e) {
+    if (JB_DEBUG) console.warn('ignored:', e);
+  }
   var A = window.JB_ASSETS;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var touchOnly = window.matchMedia('(hover: none)').matches;
@@ -34,7 +41,9 @@
       }
       /* nothing saved here yet: the starter jam's own sounds and settings */ if (storeHook) storeHook(k, v);
       if (!MPON || MPHOST || k.indexOf('jambutek-studio-') !== 0) localStorage.setItem(k, v);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     return null;
   }
 
@@ -56,7 +65,9 @@
         });
         if (o.q === 0 || o.q === 1) OPT.q = o.q;
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     OPT.sens = Math.min(3, Math.max(0.2, OPT.sens));
     OPT.vol = Math.min(1, Math.max(0, OPT.vol));
   })();
@@ -64,7 +75,9 @@
   function optSave() {
     try {
       localStorage.setItem('jambutek-studio-opt-v1', JSON.stringify(OPT));
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   var LINES_OPTS = [1000, 600, 420, 300, 220],
     linesIdx = QLINES[OPT.q],

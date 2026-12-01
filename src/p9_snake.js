@@ -541,7 +541,9 @@
         SN.out = clamp(s.out | 0, 0, 9);
         if (SN.page === 1) SN.page = 0;
         SN.swing = clamp(+s.swing || 0, 0, 1);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     snRestore();
     var SNLED = [],
@@ -1002,7 +1004,9 @@
             if (c.show) c.show();
           }
         }
-      } catch (err) {}
+      } catch (err) {
+        swallow(err);
+      }
       MPQUIET = false;
     }
     function snRandom(p) {
@@ -1684,7 +1688,9 @@
       var p = null;
       try {
         p = JSON.parse(SNCLIP);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       if (!snLanesOk(p)) {
         snSay('PASTE', 'nothing copied yet', 1600);
         return;

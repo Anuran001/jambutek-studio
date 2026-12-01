@@ -48,7 +48,9 @@
                   ? 1
                   : 0;
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   zkRestore();
   var zkSaveT = null;

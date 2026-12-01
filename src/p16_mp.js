@@ -56,7 +56,9 @@
       skinBox = document.getElementById('mpSkins');
     try {
       nameIn.value = localStorage.getItem('jambutek-name') || '';
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     var SKINR = {
         'head': [
           [0.15708, 0.15875, 0.21708, 0.22375],
@@ -170,7 +172,9 @@
     Q.skin = 0;
     try {
       Q.skin = Math.min(SKINS.length - 1, Math.max(0, +localStorage.getItem('jambutek-skin') || 0));
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     var PV = null;
     function pvInit() {
       if (PV) return PV;
@@ -396,7 +400,9 @@
           Q.skin = i;
           try {
             localStorage.setItem('jambutek-skin', i);
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           paintSkins();
           var e2 = document.getElementById('mpErr2');
           if (e2) {
@@ -623,7 +629,9 @@
         var a = k.split(':');
         try {
           NOTE[a[0]][1](+a[1]);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
       });
       scene.remove(P.g);
       delete Q.peers[id];
@@ -669,7 +677,9 @@
       if (Q.ws && Q.ws.readyState === 1) {
         try {
           Q.ws.send(JSON.stringify(o));
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         return true;
       }
       return false;
@@ -727,7 +737,9 @@
           c.v = clamp(v, 0, 1);
           try {
             onCtl(c);
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           c.show();
         }
       });
@@ -775,7 +787,9 @@
             delete REMOTE[k];
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       Q.applying = false;
     }
 
@@ -1271,7 +1285,9 @@
           g2.connect(ac.destination);
           o.start(t);
           o.stop(t + 0.32);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
       }
     }
     function pingTick(now) {
@@ -1398,7 +1414,9 @@
             Q.applying = true;
             try {
               fn();
-            } catch (e) {}
+            } catch (e) {
+              swallow(e);
+            }
             Q.applying = false;
           }, w);
         return;
@@ -1412,7 +1430,9 @@
           Q.applying = true;
           try {
             fn();
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           Q.applying = false;
         }, w2);
     }
@@ -1463,7 +1483,9 @@
               hit0(i, v);
             });
           })(e[1] | 0, typeof e[2] === 'number' ? e[2] : 0.8);
-      } catch (err2) {}
+      } catch (err2) {
+        swallow(err2);
+      }
       Q.applying = false;
     }
     ['keydown', 'keyup', 'pointerdown', 'pointerup', 'wheel'].forEach(function (t) {
@@ -1503,7 +1525,9 @@
         Q.pingOut = 0;
         try {
           ws.close();
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         if (ws.onclose) ws.onclose();
         return;
       }
@@ -1560,7 +1584,9 @@
           paintHud();
           try {
             history.replaceState(null, '', '#' + Q.code);
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           var w0 = m.world || {};
           Object.keys(w0)
             .filter(function (k) {
@@ -1617,14 +1643,18 @@
           paintHud();
           try {
             history.replaceState(null, '', '#' + Q.code);
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           if (MPHOST) {
             if (M.playing) stopSeq(true);
             Q.force = true;
             SAVENOW.forEach(function (f) {
               try {
                 f();
-              } catch (e) {}
+              } catch (e) {
+                swallow(e);
+              }
             });
             Q.force = false;
           } // first in: this browser's machines become the room's
@@ -1773,7 +1803,9 @@
       }
       try {
         localStorage.setItem('jambutek-name', nm);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       Q.name = nm;
       Q.code = code;
       Q.on = true;
@@ -1939,7 +1971,8 @@
           setTimeout(function () {
             if (err.textContent) uiErr();
             else uiPress();
-          }, 0); // refused (no name, bad code): the error sound instead
+          }, 0);
+        // refused (no name, bad code): the error sound instead
         else if (b.id === 'mpSolo' || b.id === 'mpGo') uiPress();
       },
       true
@@ -2117,7 +2150,9 @@
       bigHover = -1;
       try {
         localStorage.setItem('jambutek-skin', ix);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       paintSkins();
       err2.textContent = 'Custom skin: ' + SKINS[ix].n;
       err2.classList.add('ok');
@@ -2211,7 +2246,9 @@
         g.connect(ac.destination);
         o.start(t);
         o.stop(t + 0.06);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     /* the six quick emoji under the chat bar: a click sends it straight to the chat, and it rises over your head for everyone */
     Array.prototype.forEach.call(document.querySelectorAll('#mpEmo button'), function (b) {
@@ -2479,7 +2516,9 @@
         sh.forEach(function (y, i) {
           if (i < 4 && typeof y === 'number') SPECCAMS[i].y = clamp(y, 0.22, ROOM.h - 0.3);
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     window.addEventListener(
       'wheel',
       function (e) {
@@ -2495,7 +2534,9 @@
               })
             )
           );
-        } catch (e2) {}
+        } catch (e2) {
+          swallow(e2);
+        }
       },
       { passive: true }
     );
@@ -2516,11 +2557,15 @@
         DOF.f = clamp(sd.f, 0.25, 9);
         DOF.a = clamp(sd.a, 0.05, 1);
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     function dofSave() {
       try {
         sessionStorage.setItem('jambutek-studio-dof', JSON.stringify(DOF));
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     function otsSides() {
       if (OTS) return OTS;
@@ -2754,7 +2799,9 @@
       if (on && mode === 'tr') {
         try {
           leaveTR();
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
       }
       emoteSet(0);
       SPEC.on = on;

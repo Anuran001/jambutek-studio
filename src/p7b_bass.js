@@ -495,7 +495,9 @@
       BS.noteMode = clamp(s.noteMode | 0, 0, 7);
       if (BS.noteMode === 6) BS.noteMode = 7;
       BS.arpOct = clamp(s.arpOct | 0 || 1, 1, 4);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   bsRestore();
 

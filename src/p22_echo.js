@@ -36,7 +36,9 @@
         Object.keys(EC.p).forEach(function (k) {
           if (typeof s.p[k] === 'number') EC.p[k] = clamp(s.p[k], 0, 1);
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   ecRestore();
   var ecSaveT = null;

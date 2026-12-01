@@ -77,7 +77,9 @@
         });
         TP.slot = clamp(s.slot | 0, 0, 7);
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   tpRestore();
   var tpSaveT = null;
@@ -651,7 +653,9 @@
     src.onended = function () {
       try {
         v.out.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       var i = TP.voices.indexOf(v);
       if (i >= 0) TP.voices.splice(i, 1);
     };
@@ -668,7 +672,9 @@
     v.g.gain.setTargetAtTime(0, t, d / 3);
     try {
       v.src.stop(t + d * 1.6 + 0.03);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   function tpNoteAt(n, vel, t, dur) {
     if (!tpAudio()) return;
@@ -726,7 +732,9 @@
         node.disconnect(sp);
         sp.disconnect();
         z.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       sp.onaudioprocess = null;
       var d = new Float32Array(r.n),
         o = 0;
@@ -745,7 +753,9 @@
       try {
         L.src.stop();
         L.src.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       L.src = null;
     }
     if (!L.buf || L.st === 0 || L.st === 1 || L.paused) return;

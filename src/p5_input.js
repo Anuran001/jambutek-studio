@@ -787,7 +787,9 @@
       if (!locked) {
         try {
           canvas.setPointerCapture(e.pointerId);
-        } catch (x) {}
+        } catch (x) {
+          swallow(x);
+        }
         canvas.className = 'grabbing';
       }
     } else {
@@ -797,7 +799,9 @@
       if (!locked) {
         try {
           canvas.setPointerCapture(e.pointerId);
-        } catch (x) {}
+        } catch (x) {
+          swallow(x);
+        }
       }
     }
   }
@@ -952,7 +956,9 @@
         noteDrag = { dev: c.dev, from: gi };
         try {
           canvas.setPointerCapture(e.pointerId);
-        } catch (x) {}
+        } catch (x) {
+          swallow(x);
+        }
       }
       return;
     }
@@ -972,7 +978,9 @@
     if (isMouse && lockFailed && e.detail >= 2) requestLock();
     try {
       canvas.setPointerCapture(e.pointerId);
-    } catch (x) {}
+    } catch (x) {
+      swallow(x);
+    }
     look = { x: e.clientX, y: e.clientY, yaw: cam.ty, pitch: cam.tp, moved: false, hit: h };
   });
   canvas.addEventListener('pointermove', function (e) {

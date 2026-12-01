@@ -34,7 +34,9 @@
     if (ac && ac.state !== 'running' && ac.state !== 'closed') {
       try {
         ac.resume();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
   }
   document.addEventListener('visibilitychange', function () {
@@ -347,7 +349,9 @@
       try {
         e.disconnect();
         ws.disconnect();
-      } catch (x) {}
+      } catch (x) {
+        swallow(x);
+      }
     };
     var ck = nz(t, 0.02),
       cf = filt(tone === '909' ? 'highpass' : 'lowpass', tone === '909' ? 1800 : 2600),
@@ -488,7 +492,9 @@
     if (AU.openHat) {
       try {
         AU.openHat.gain.setTargetAtTime(0.0001, t, 0.006);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       AU.openHat = null;
     } /* a closed hat cuts the open one: on the open hat's own choke gain, so its decay keeps its shape up to the cut (cancelling the envelope here used to leave it at full level until then) */
     var dec = 0.022 + p.decay * p.decay * 0.16,

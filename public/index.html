@@ -4479,6 +4479,13 @@ return { setup:setup, update:update, draw:draw };
 <script>
 (function () {
   'use strict';
+
+  /* Errors we choose to ignore on purpose (a sound that already stopped, a tab that is closing). Players see nothing;
+   add ?debug to the address and each one is written to the browser console, so a real failure is no longer invisible. */
+  var JB_DEBUG = /[?&]debug\b/.test(location.search);
+  function swallow(e) {
+    if (JB_DEBUG) console.warn('ignored:', e);
+  }
   var A = window.JB_ASSETS;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var touchOnly = window.matchMedia('(hover: none)').matches;
@@ -4513,7 +4520,9 @@ return { setup:setup, update:update, draw:draw };
       }
       /* nothing saved here yet: the starter jam's own sounds and settings */ if (storeHook) storeHook(k, v);
       if (!MPON || MPHOST || k.indexOf('jambutek-studio-') !== 0) localStorage.setItem(k, v);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     return null;
   }
 
@@ -4535,7 +4544,9 @@ return { setup:setup, update:update, draw:draw };
         });
         if (o.q === 0 || o.q === 1) OPT.q = o.q;
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     OPT.sens = Math.min(3, Math.max(0.2, OPT.sens));
     OPT.vol = Math.min(1, Math.max(0, OPT.vol));
   })();
@@ -4543,7 +4554,9 @@ return { setup:setup, update:update, draw:draw };
   function optSave() {
     try {
       localStorage.setItem('jambutek-studio-opt-v1', JSON.stringify(OPT));
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   var LINES_OPTS = [1000, 600, 420, 300, 220],
     linesIdx = QLINES[OPT.q],
@@ -5202,7 +5215,9 @@ return { setup:setup, update:update, draw:draw };
     if (!k) {
       try {
         k = localStorage.getItem('jbtr-skin');
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     TRSKINS.forEach(function (s, i) {
       if (s[0] === k) TRSKIN.i = i;
@@ -6025,7 +6040,9 @@ return { setup:setup, update:update, draw:draw };
     if (ac && ac.state !== 'running' && ac.state !== 'closed') {
       try {
         ac.resume();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
   }
   document.addEventListener('visibilitychange', function () {
@@ -6338,7 +6355,9 @@ return { setup:setup, update:update, draw:draw };
       try {
         e.disconnect();
         ws.disconnect();
-      } catch (x) {}
+      } catch (x) {
+        swallow(x);
+      }
     };
     var ck = nz(t, 0.02),
       cf = filt(tone === '909' ? 'highpass' : 'lowpass', tone === '909' ? 1800 : 2600),
@@ -6479,7 +6498,9 @@ return { setup:setup, update:update, draw:draw };
     if (AU.openHat) {
       try {
         AU.openHat.gain.setTargetAtTime(0.0001, t, 0.006);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       AU.openHat = null;
     } /* a closed hat cuts the open one: on the open hat's own choke gain, so its decay keeps its shape up to the cut (cancelling the envelope here used to leave it at full level until then) */
     var dec = 0.022 + p.decay * p.decay * 0.16,
@@ -6969,7 +6990,9 @@ return { setup:setup, update:update, draw:draw };
         }
       });
       trsLoad(s);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   })();
 
   /* ---- helpers ---- */
@@ -7095,7 +7118,9 @@ return { setup:setup, update:update, draw:draw };
         { tune: CT['tune' + i].v, decay: CT['decay' + i].v, ctrl: TRS.t[i] },
         TONES[pat().tones[i]] || '808'
       );
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   function hit(i, vel) {
     // a pad played by hand
@@ -8869,7 +8894,9 @@ return { setup:setup, update:update, draw:draw };
       if (typeof s.master === 'number') CT.mfmaster.v = clamp(s.master, 0, 1);
       MF.arpMode = clamp(s.arpMode | 0, 0, 7);
       MF.arpOct = clamp(s.arpOct | 0 || 1, 1, 4);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   mfRestore();
 
@@ -9142,16 +9169,22 @@ return { setup:setup, update:update, draw:draw };
     s.nodes.forEach(function (n) {
       try {
         if (n.stop) n.stop();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       try {
         n.disconnect();
-      } catch (e2) {}
+      } catch (e2) {
+        swallow(e2);
+      }
     });
     s.nodes = [];
     s.set = null;
     try {
       s.inp.disconnect();
-    } catch (e3) {}
+    } catch (e3) {
+      swallow(e3);
+    }
     s.inp.connect(s.dry);
     s.dry.gain.setTargetAtTime(1, t, 0.01);
     if (!f.on) return;
@@ -9709,7 +9742,9 @@ return { setup:setup, update:update, draw:draw };
     v.oscs.forEach(function (o) {
       try {
         o.stop(tEnd);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     });
     clearTimeout(v.tm);
     v.tm = setTimeout(
@@ -9719,7 +9754,9 @@ return { setup:setup, update:update, draw:draw };
           v.vca.disconnect();
           MFA.pitch.disconnect(v.pb);
           MFA.cut.disconnect(v.fl.detune);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         var i = MF.voices.indexOf(v);
         if (i >= 0) MF.voices.splice(i, 1);
       },
@@ -11365,7 +11402,9 @@ return { setup:setup, update:update, draw:draw };
       BS.noteMode = clamp(s.noteMode | 0, 0, 7);
       if (BS.noteMode === 6) BS.noteMode = 7;
       BS.arpOct = clamp(s.arpOct | 0 || 1, 1, 4);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   bsRestore();
 
@@ -12358,7 +12397,9 @@ return { setup:setup, update:update, draw:draw };
           MX.fl[fi] = !fnew || (s.fl && s.fl[fi]) ? 1 : 0;
         } /* anything saved before the filters had this layout starts with every channel switched in */
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   mxRestore();
   var mxSaveT = null;
@@ -12675,7 +12716,9 @@ return { setup:setup, update:update, draw:draw };
         g.cancelScheduledValues(t);
         g.setTargetAtTime(1 - d * 0.94, t, 0.005);
         g.setTargetAtTime(1, t + 0.04, rel);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
   }
   /* solo is one channel at a time: soloing another moves the solo there. Hold Shift to group several soloed channels (Shift + click toggles one in or out) */
@@ -13227,7 +13270,9 @@ return { setup:setup, update:update, draw:draw };
       /* the page on show belongs to the room, like the patch; a save from before has none and opens on PERF */ AM.p = JSON.parse(
         JSON.stringify(AM.presets[AM.cur])
       );
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   amRestore();
   var amC = mk(2048, 1088),
@@ -13863,7 +13908,9 @@ return { setup:setup, update:update, draw:draw };
     v.srcs.forEach(function (s) {
       try {
         s.stop(end);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     });
     clearTimeout(v.tm);
     v.tm = setTimeout(
@@ -13874,7 +13921,9 @@ return { setup:setup, update:update, draw:draw };
           AMA.pitch.disconnect(v.pb);
           AMA.cut.disconnect(v.f1.detune);
           AMA.cut.disconnect(v.f2.detune);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         var i = AM.voices.indexOf(v);
         if (i >= 0) AM.voices.splice(i, 1);
       },
@@ -14316,7 +14365,9 @@ return { setup:setup, update:update, draw:draw };
         });
         TP.slot = clamp(s.slot | 0, 0, 7);
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   tpRestore();
   var tpSaveT = null;
@@ -14890,7 +14941,9 @@ return { setup:setup, update:update, draw:draw };
     src.onended = function () {
       try {
         v.out.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       var i = TP.voices.indexOf(v);
       if (i >= 0) TP.voices.splice(i, 1);
     };
@@ -14907,7 +14960,9 @@ return { setup:setup, update:update, draw:draw };
     v.g.gain.setTargetAtTime(0, t, d / 3);
     try {
       v.src.stop(t + d * 1.6 + 0.03);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   function tpNoteAt(n, vel, t, dur) {
     if (!tpAudio()) return;
@@ -14965,7 +15020,9 @@ return { setup:setup, update:update, draw:draw };
         node.disconnect(sp);
         sp.disconnect();
         z.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       sp.onaudioprocess = null;
       var d = new Float32Array(r.n),
         o = 0;
@@ -14984,7 +15041,9 @@ return { setup:setup, update:update, draw:draw };
       try {
         L.src.stop();
         L.src.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       L.src = null;
     }
     if (!L.buf || L.st === 0 || L.st === 1 || L.paused) return;
@@ -15315,7 +15374,9 @@ return { setup:setup, update:update, draw:draw };
         Object.keys(MB.p).forEach(function (k) {
           if (typeof s.p[k] === 'number') MB.p[k] = clamp(s.p[k], 0, 1);
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   mbRestore();
   var mbSaveT = null;
@@ -15972,7 +16033,9 @@ return { setup:setup, update:update, draw:draw };
         SH.patch = clamp(s.patch | 0, 0, SHPRE.length - 1);
         SH.oct = clamp(s.oct | 0, -2, 2);
       } else shLoad(0, true);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   shRestore();
   var shSaveT = null;
@@ -16654,7 +16717,9 @@ return { setup:setup, update:update, draw:draw };
       if (s.fx != null) MC.fx = s.fx ? 1 : 0;
       if (s.oct != null) MC.oct = clamp(s.oct | 0, 0, 2);
       MC.dirty = true;
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   mcRestore();
   var mcSaveT = null;
@@ -17043,7 +17108,9 @@ return { setup:setup, update:update, draw:draw };
     o.onended = function () {
       try {
         g.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     };
   }
   function mcHarp(i, on) {
@@ -17288,7 +17355,9 @@ return { setup:setup, update:update, draw:draw };
       SK.sample = clamp(s.sample | 0, 0, 3);
       SK.xf = 1;
       /* (the SKRATCH BOX has no crossfader: the sound is always open, and X still cuts it) */ SK.motor = s.motor ? 1 : 0;
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   skRestore();
   var skSaveT = null;
@@ -17631,7 +17700,9 @@ return { setup:setup, update:update, draw:draw };
             w.onprocessorerror = function () {
               try {
                 w.disconnect();
-              } catch (x) {}
+              } catch (x) {
+                swallow(x);
+              }
               A.wk = null;
               fallback();
             };
@@ -17848,7 +17919,9 @@ return { setup:setup, update:update, draw:draw };
         Object.keys(EC.p).forEach(function (k) {
           if (typeof s.p[k] === 'number') EC.p[k] = clamp(s.p[k], 0, 1);
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   ecRestore();
   var ecSaveT = null;
@@ -18097,7 +18170,9 @@ return { setup:setup, update:update, draw:draw };
           }
           RV.p[k] = k === 'mode' ? clamp(s.p[k] | 0, 0, 2) : k === 'on' ? (s.p[k] ? 1 : 0) : clamp(s.p[k], 0, 1);
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   rvRestore();
   var rvSaveT = null;
@@ -18425,7 +18500,9 @@ return { setup:setup, update:update, draw:draw };
       try {
         var o = JSON.parse(r);
         if (o && typeof o === 'object') SCN.slots[i] = o;
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     if (!SCN.slots[i]) SCN.raw[i] = '';
   }
@@ -18442,7 +18519,9 @@ return { setup:setup, update:update, draw:draw };
             return x === (x | 0) && x >= 0 && x < 4 && l.indexOf(x) === i;
           })
         : [];
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   [0, 1, 2, 3].forEach(scSlotRead);
   scMetaRead();
@@ -18459,7 +18538,9 @@ return { setup:setup, update:update, draw:draw };
           delete s.PAT;
           delete s.bpm;
           out['tr:m'] = JSON.stringify(s);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         return;
       }
       out[k] = st[k];
@@ -18488,7 +18569,9 @@ return { setup:setup, update:update, draw:draw };
         c.v = clamp(v, 0, 1);
         try {
           onCtl(c);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         c.show();
       }
     });
@@ -18514,7 +18597,9 @@ return { setup:setup, update:update, draw:draw };
             n++;
             if (mine) save();
             else if (net) net.scSkip[k] = sc[k];
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           return;
         }
         if (!RESTORE[k] || k.indexOf('jambutek-studio-scene') === 0) return;
@@ -19002,7 +19087,9 @@ return { setup:setup, update:update, draw:draw };
                   ? 1
                   : 0;
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   zkRestore();
   var zkSaveT = null;
@@ -20011,7 +20098,9 @@ return { setup:setup, update:update, draw:draw };
         SN.out = clamp(s.out | 0, 0, 9);
         if (SN.page === 1) SN.page = 0;
         SN.swing = clamp(+s.swing || 0, 0, 1);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     snRestore();
     var SNLED = [],
@@ -20472,7 +20561,9 @@ return { setup:setup, update:update, draw:draw };
             if (c.show) c.show();
           }
         }
-      } catch (err) {}
+      } catch (err) {
+        swallow(err);
+      }
       MPQUIET = false;
     }
     function snRandom(p) {
@@ -21154,7 +21245,9 @@ return { setup:setup, update:update, draw:draw };
       var p = null;
       try {
         p = JSON.parse(SNCLIP);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       if (!snLanesOk(p)) {
         snSay('PASTE', 'nothing copied yet', 1600);
         return;
@@ -22178,7 +22271,9 @@ return { setup:setup, update:update, draw:draw };
       SAVENOW.forEach(function (f) {
         try {
           f();
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
       });
     } finally {
       storeHook = hook;
@@ -22226,7 +22321,9 @@ return { setup:setup, update:update, draw:draw };
         c.v = clamp(v, 0, 1);
         try {
           onCtl(c);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         c.show();
       }
     });
@@ -22334,12 +22431,16 @@ return { setup:setup, update:update, draw:draw };
     try {
       var s = JSON.parse(store(JAMKEY) || 'null');
       if (s && typeof s.name === 'string') n = s.name.slice(0, 40);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     if (!n) {
       var mine = null;
       try {
         mine = localStorage.getItem(SAVE_KEY);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       n = mine ? 'Your jam' : (DEF && DEF.name) || 'New jam';
     }
     JAMNAME = n;
@@ -22385,7 +22486,9 @@ return { setup:setup, update:update, draw:draw };
       var got = 0;
       try {
         got = roomLoad(J.state);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       if (got) {
         jamNamed(name || J.name);
         toast((name || 'Jam') + ' loaded · patterns, sounds and settings', 3200);
@@ -22460,7 +22563,9 @@ return { setup:setup, update:update, draw:draw };
         var J = null;
         try {
           J = JSON.parse(r.result);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         if (J && J.app === 'jambutek-studio' && loadJam(J, f.name.replace(/\.json$/i, ''))) jamClose();
         else if (!J || J.app !== 'jambutek-studio') toast('That file is not a Jambutek Studio jam');
       };
@@ -22545,14 +22650,18 @@ return { setup:setup, update:update, draw:draw };
     if (TP.rec) {
       try {
         TP.rec.stop();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       TP.rec = null;
     }
     if (L.src) {
       try {
         L.src.stop();
         L.src.disconnect();
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       L.src = null;
     }
     L.st = 0;
@@ -22585,7 +22694,9 @@ return { setup:setup, update:update, draw:draw };
         root = clamp(s.root | 0, 0, 11);
         scale = clamp(s.scale | 0, 0, SCALES.length - 1);
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     RK.on = on;
     RK.root = root;
     RK.scale = scale;
@@ -22654,7 +22765,9 @@ return { setup:setup, update:update, draw:draw };
               if (wk === 'clear' && window.JB_INIT) {
                 try {
                   roomLoad(window.JB_INIT);
-                } catch (e) {}
+                } catch (e) {
+                  swallow(e);
+                }
               } /* CLEAR: first every machine goes back to how it starts (vendor/init.json: every knob at its default, sequencer knobs at noon), then the patterns are emptied */
               allPatterns(wk === 'def');
               jamNamed(wk === 'def' ? (DEF && DEF.name) || 'Demo jam' : 'New jam');
@@ -23461,7 +23574,9 @@ return { setup:setup, update:update, draw:draw };
         BZ.p.mode = clamp(s.p.mode | 0, 0, 9);
         BZ.p.frz = s.p.frz ? 1 : 0;
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     BZ.dirty = true;
   }
   bzRestore();
@@ -24390,7 +24505,9 @@ return { setup:setup, update:update, draw:draw };
     try {
       var s = JSON.parse(store('jambutek-studio-video-v1') || 'null');
       if (s && s.v === 1) vidSet(s.src | 0, true);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   };
   /* The roof comes up as it was left, or as the starter jam has it for a first visit. Until v1.59 every load wrote "off" here, so that
    leftover is dropped once; otherwise nobody who had visited before would ever see the starter's visuals. */
@@ -24399,7 +24516,9 @@ return { setup:setup, update:update, draw:draw };
       localStorage.removeItem('jambutek-studio-video-v1');
       localStorage.setItem('jambutek-studio-roof-v2', '1');
     }
-  } catch (e) {}
+  } catch (e) {
+    swallow(e);
+  }
   RESTORE['jambutek-studio-video-v1']();
   vidApply();
 
@@ -24460,7 +24579,9 @@ return { setup:setup, update:update, draw:draw };
       skinBox = document.getElementById('mpSkins');
     try {
       nameIn.value = localStorage.getItem('jambutek-name') || '';
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     var SKINR = {
         'head': [
           [0.15708, 0.15875, 0.21708, 0.22375],
@@ -24574,7 +24695,9 @@ return { setup:setup, update:update, draw:draw };
     Q.skin = 0;
     try {
       Q.skin = Math.min(SKINS.length - 1, Math.max(0, +localStorage.getItem('jambutek-skin') || 0));
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     var PV = null;
     function pvInit() {
       if (PV) return PV;
@@ -24800,7 +24923,9 @@ return { setup:setup, update:update, draw:draw };
           Q.skin = i;
           try {
             localStorage.setItem('jambutek-skin', i);
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           paintSkins();
           var e2 = document.getElementById('mpErr2');
           if (e2) {
@@ -25027,7 +25152,9 @@ return { setup:setup, update:update, draw:draw };
         var a = k.split(':');
         try {
           NOTE[a[0]][1](+a[1]);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
       });
       scene.remove(P.g);
       delete Q.peers[id];
@@ -25073,7 +25200,9 @@ return { setup:setup, update:update, draw:draw };
       if (Q.ws && Q.ws.readyState === 1) {
         try {
           Q.ws.send(JSON.stringify(o));
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         return true;
       }
       return false;
@@ -25131,7 +25260,9 @@ return { setup:setup, update:update, draw:draw };
           c.v = clamp(v, 0, 1);
           try {
             onCtl(c);
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           c.show();
         }
       });
@@ -25179,7 +25310,9 @@ return { setup:setup, update:update, draw:draw };
             delete REMOTE[k];
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       Q.applying = false;
     }
 
@@ -25675,7 +25808,9 @@ return { setup:setup, update:update, draw:draw };
           g2.connect(ac.destination);
           o.start(t);
           o.stop(t + 0.32);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
       }
     }
     function pingTick(now) {
@@ -25802,7 +25937,9 @@ return { setup:setup, update:update, draw:draw };
             Q.applying = true;
             try {
               fn();
-            } catch (e) {}
+            } catch (e) {
+              swallow(e);
+            }
             Q.applying = false;
           }, w);
         return;
@@ -25816,7 +25953,9 @@ return { setup:setup, update:update, draw:draw };
           Q.applying = true;
           try {
             fn();
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           Q.applying = false;
         }, w2);
     }
@@ -25867,7 +26006,9 @@ return { setup:setup, update:update, draw:draw };
               hit0(i, v);
             });
           })(e[1] | 0, typeof e[2] === 'number' ? e[2] : 0.8);
-      } catch (err2) {}
+      } catch (err2) {
+        swallow(err2);
+      }
       Q.applying = false;
     }
     ['keydown', 'keyup', 'pointerdown', 'pointerup', 'wheel'].forEach(function (t) {
@@ -25907,7 +26048,9 @@ return { setup:setup, update:update, draw:draw };
         Q.pingOut = 0;
         try {
           ws.close();
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         if (ws.onclose) ws.onclose();
         return;
       }
@@ -25964,7 +26107,9 @@ return { setup:setup, update:update, draw:draw };
           paintHud();
           try {
             history.replaceState(null, '', '#' + Q.code);
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           var w0 = m.world || {};
           Object.keys(w0)
             .filter(function (k) {
@@ -26021,14 +26166,18 @@ return { setup:setup, update:update, draw:draw };
           paintHud();
           try {
             history.replaceState(null, '', '#' + Q.code);
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           if (MPHOST) {
             if (M.playing) stopSeq(true);
             Q.force = true;
             SAVENOW.forEach(function (f) {
               try {
                 f();
-              } catch (e) {}
+              } catch (e) {
+                swallow(e);
+              }
             });
             Q.force = false;
           } // first in: this browser's machines become the room's
@@ -26177,7 +26326,9 @@ return { setup:setup, update:update, draw:draw };
       }
       try {
         localStorage.setItem('jambutek-name', nm);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       Q.name = nm;
       Q.code = code;
       Q.on = true;
@@ -26343,7 +26494,8 @@ return { setup:setup, update:update, draw:draw };
           setTimeout(function () {
             if (err.textContent) uiErr();
             else uiPress();
-          }, 0); // refused (no name, bad code): the error sound instead
+          }, 0);
+        // refused (no name, bad code): the error sound instead
         else if (b.id === 'mpSolo' || b.id === 'mpGo') uiPress();
       },
       true
@@ -26521,7 +26673,9 @@ return { setup:setup, update:update, draw:draw };
       bigHover = -1;
       try {
         localStorage.setItem('jambutek-skin', ix);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
       paintSkins();
       err2.textContent = 'Custom skin: ' + SKINS[ix].n;
       err2.classList.add('ok');
@@ -26615,7 +26769,9 @@ return { setup:setup, update:update, draw:draw };
         g.connect(ac.destination);
         o.start(t);
         o.stop(t + 0.06);
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     /* the six quick emoji under the chat bar: a click sends it straight to the chat, and it rises over your head for everyone */
     Array.prototype.forEach.call(document.querySelectorAll('#mpEmo button'), function (b) {
@@ -26883,7 +27039,9 @@ return { setup:setup, update:update, draw:draw };
         sh.forEach(function (y, i) {
           if (i < 4 && typeof y === 'number') SPECCAMS[i].y = clamp(y, 0.22, ROOM.h - 0.3);
         });
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     window.addEventListener(
       'wheel',
       function (e) {
@@ -26899,7 +27057,9 @@ return { setup:setup, update:update, draw:draw };
               })
             )
           );
-        } catch (e2) {}
+        } catch (e2) {
+          swallow(e2);
+        }
       },
       { passive: true }
     );
@@ -26920,11 +27080,15 @@ return { setup:setup, update:update, draw:draw };
         DOF.f = clamp(sd.f, 0.25, 9);
         DOF.a = clamp(sd.a, 0.05, 1);
       }
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
     function dofSave() {
       try {
         sessionStorage.setItem('jambutek-studio-dof', JSON.stringify(DOF));
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     function otsSides() {
       if (OTS) return OTS;
@@ -27158,7 +27322,9 @@ return { setup:setup, update:update, draw:draw };
       if (on && mode === 'tr') {
         try {
           leaveTR();
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
       }
       emoteSet(0);
       SPEC.on = on;
@@ -28248,7 +28414,9 @@ return { setup:setup, update:update, draw:draw };
       if (!locked) {
         try {
           canvas.setPointerCapture(e.pointerId);
-        } catch (x) {}
+        } catch (x) {
+          swallow(x);
+        }
         canvas.className = 'grabbing';
       }
     } else {
@@ -28258,7 +28426,9 @@ return { setup:setup, update:update, draw:draw };
       if (!locked) {
         try {
           canvas.setPointerCapture(e.pointerId);
-        } catch (x) {}
+        } catch (x) {
+          swallow(x);
+        }
       }
     }
   }
@@ -28413,7 +28583,9 @@ return { setup:setup, update:update, draw:draw };
         noteDrag = { dev: c.dev, from: gi };
         try {
           canvas.setPointerCapture(e.pointerId);
-        } catch (x) {}
+        } catch (x) {
+          swallow(x);
+        }
       }
       return;
     }
@@ -28433,7 +28605,9 @@ return { setup:setup, update:update, draw:draw };
     if (isMouse && lockFailed && e.detail >= 2) requestLock();
     try {
       canvas.setPointerCapture(e.pointerId);
-    } catch (x) {}
+    } catch (x) {
+      swallow(x);
+    }
     look = { x: e.clientX, y: e.clientY, yaw: cam.ty, pitch: cam.tp, moved: false, hit: h };
   });
   canvas.addEventListener('pointermove', function (e) {

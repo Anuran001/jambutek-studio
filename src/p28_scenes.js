@@ -52,7 +52,9 @@
       try {
         var o = JSON.parse(r);
         if (o && typeof o === 'object') SCN.slots[i] = o;
-      } catch (e) {}
+      } catch (e) {
+        swallow(e);
+      }
     }
     if (!SCN.slots[i]) SCN.raw[i] = '';
   }
@@ -69,7 +71,9 @@
             return x === (x | 0) && x >= 0 && x < 4 && l.indexOf(x) === i;
           })
         : [];
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   [0, 1, 2, 3].forEach(scSlotRead);
   scMetaRead();
@@ -86,7 +90,9 @@
           delete s.PAT;
           delete s.bpm;
           out['tr:m'] = JSON.stringify(s);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         return;
       }
       out[k] = st[k];
@@ -115,7 +121,9 @@
         c.v = clamp(v, 0, 1);
         try {
           onCtl(c);
-        } catch (e) {}
+        } catch (e) {
+          swallow(e);
+        }
         c.show();
       }
     });
@@ -141,7 +149,9 @@
             n++;
             if (mine) save();
             else if (net) net.scSkip[k] = sc[k];
-          } catch (e) {}
+          } catch (e) {
+            swallow(e);
+          }
           return;
         }
         if (!RESTORE[k] || k.indexOf('jambutek-studio-scene') === 0) return;

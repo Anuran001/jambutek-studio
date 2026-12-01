@@ -285,7 +285,9 @@
         SH.patch = clamp(s.patch | 0, 0, SHPRE.length - 1);
         SH.oct = clamp(s.oct | 0, -2, 2);
       } else shLoad(0, true);
-    } catch (e) {}
+    } catch (e) {
+      swallow(e);
+    }
   }
   shRestore();
   var shSaveT = null;
