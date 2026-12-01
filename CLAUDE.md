@@ -8,7 +8,7 @@ Talk to him in plain words: what changed, what to check, what you could not test
 - **Always push. Don't ask.** Every finished change is built, tested, committed and pushed to `main`. Pushing deploys to Cloudflare.
 - **Another session may be pushing too.** Before every commit run `git fetch` and check `git log HEAD..origin/main`. If there are new commits, rebase onto them first.
 - **Bump the version on every push:** `v0.NNN`, +0.001 each time. It appears in `src/head.html` and `src/p5_input.js`:
-  `sed -i 's/v0\.326/v0.327/g' src/head.html src/p5_input.js` (use the current number).
+  `sed -i 's/v0\.327/v0.328/g' src/head.html src/p5_input.js` (use the current number).
 - **Never change the MiniFreak's own files, knobs, wheel behaviour or panel picture** unless he explicitly asks. The instrument now
   called the Poly Piglet is the exception he asked for. Other features may wrap MiniFreak functions from outside, never edit them.
 - **Never break or change existing songs.** Every jam file in `vendor/jams/` and every saved room must load and sound as before.
@@ -18,7 +18,9 @@ Talk to him in plain words: what changed, what to check, what you could not test
 - **Don't copy third-party logos or characters.** His own art (skins, faceplates, characters) is fine.
 - **The character creator is for development only.** It is not linked from the game.
 - **A machine's state belongs to the room.** Whatever one player switches (pattern, page, variation, skin) everyone in the room sees.
-- **Before anything big, tag a revert point:** `git tag good-v0.NNN && git push --tags`.
+- **Revert point:** the branch `good-2026-11-29` holds the last build he marked as good. When he says to mark the current build as good,
+  move that branch to it: `git push origin origin/main:refs/heads/good-2026-11-29` (fetch first). Cloud sessions cannot push tags.
+  Do this before anything big too.
 
 ## Build and test
 
