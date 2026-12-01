@@ -11,12 +11,37 @@ const SKINS = 12;                 // one of each look per room (the twelve in th
 const SKINMAX = 64;               // looks beyond the twelve are custom ones, reached by a code
 const STALE = 150 * 1000;        // a connection that has said nothing for this long is dead (a phone that locked, a laptop that slept): its player is taken out of the room
 const COLORS = ['#FF2A6A', '#30A8F0', '#90F0A8', '#F5D547', '#B05AFF', '#FF8A3A'];
+const MAX_MSGS_PER_SEC = 300;    // one connection may send this many messages a second; more are dropped (a knob drag or a held key is far below it)
+const MAX_EVENT_CHARS = 20000;   // a one-off event (a note, a knob move) is tiny; anything bigger is not from the page
+const TELL_PER_WINDOW = 10;      // at most this many Discord notices per room in TELL_WINDOW
+const TELL_WINDOW = 10 * 60 * 1000;
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\]|[a-z0-9-]+\.localhost)(:\d+)?$/i;
+const DEV_PAGE = /^\/(test|creator)(\.html|\/.*)?$/;   // the test room and the character creator: development only
+
+/* A browser tells us which site opened the socket. Only this site's own page (or a local one while developing) may join a room, so another
+   website cannot make a visitor's browser open rooms on this server. Clients that send no Origin (scripts, tests) are let through. */
+export function originOk(origin, host) {
+  if (!origin) return true;
+  try { const h = new URL(origin).host; return h === host || LOCAL_HOST.test(h); } catch (e) { return false; }
+}
+/* The test room and creator are not for the public site: hidden unless the page is opened from this computer (wrangler dev)
+   or the Worker has a variable DEV_PAGES set to 1 (for a private preview). */
+export function devPageAllowed(url, env) {
+  return LOCAL_HOST.test(url.host) || !!(env && env.DEV_PAGES === '1');
+}
+/* A fixed one-second window per connection. Returns false when the connection is over its allowance. */
+export function underLimit(b, now) {
+  if (now - b.at >= 1000) { b.at = now; b.n = 0; }
+  return ++b.n <= MAX_MSGS_PER_SEC;
+}
 
 export class Room {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
     this.heard = new Map(); // connection -> when it last said anything (kept in memory only; after a sleep everyone starts fresh)
     this.told = {};         // name -> when Discord was last told about them, so reconnects don't spam
+    this.toldLog = [];      // when Discord was last told about anyone in this room, to cap the total
+    this.rate = new Map();  // connection -> its one-second message count (memory only)
     this.world = {};        // shared room state, key -> value (one machine or one drum pattern per key)
     ctx.blockConcurrencyWhile(async () => {
       const all = await ctx.storage.list({ prefix: 'w:' });
@@ -106,6 +131,9 @@ export class Room {
     if (!hook || !/^https?:\/\//.test(hook)) return;
     const now = Date.now(), key = name.toLowerCase();
     if (this.told[key] && now - this.told[key] < 5 * 60 * 1000) return;
+    this.toldLog = this.toldLog.filter((t) => now - t < TELL_WINDOW);
+    if (this.toldLog.length >= TELL_PER_WINDOW) return;      // a flood of new names cannot flood the Discord channel
+    this.toldLog.push(now);
     this.told[key] = now;
     const code = url.pathname.slice(4).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     const clean = name.replace(/[@`*_~|\\]/g, '');
@@ -116,7 +144,9 @@ export class Room {
     if (typeof raw !== 'string' || raw.length > 200000) return;
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     const a = ws.deserializeAttachment(); if (!a || a.gone) return;
-    this.heard.set(ws, Date.now());
+    const nowMs = Date.now(); this.heard.set(ws, nowMs);
+    let bucket = this.rate.get(ws); if (!bucket) { bucket = { at: nowMs, n: 0 }; this.rate.set(ws, bucket); }
+    if (m.t !== 'ping' && !underLimit(bucket, nowMs)) return;      // over its allowance: dropped, the connection stays
     if (a.spec && m.t !== 'ping') return;                // spectators only keep time with the room
     switch (m.t) {
       case 's':                                   // where a player is and where they're looking
@@ -138,6 +168,7 @@ export class Room {
         this.broadcast({ t: 'set', k: m.k, v: m.v, id: a.id, now: Date.now() }, ws);
         return;
       case 'ev':                                  // one-off things others should hear or see: a knob moving, a note, a pad
+        if (raw.length > MAX_EVENT_CHARS) return;
         if (a.guest && !(Array.isArray(m.e) && m.e[0] === 'p')) return;      // from a guest, only a ping
         this.broadcast({ t: 'ev', id: a.id, e: m.e }, ws);
         return;
@@ -152,6 +183,7 @@ export class Room {
   async leave(ws, replaced) {                       // replaced: the same person is coming straight back in, so their place and the room are kept for them
     let a; try { a = ws.deserializeAttachment(); } catch (e) {}
     if (!a || a.gone) return;
+    this.rate.delete(ws);
     a.gone = true; try { ws.serializeAttachment(a); } catch (e) {}
     if (a.spec) { this.broadcast({ t: 'watch', n: this.watchers(ws).length }, ws); return; }
     this.broadcast({ t: 'leave', id: a.id, name: a.name, back: replaced ? 1 : 0 }, ws);
@@ -172,6 +204,7 @@ export class Room {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
+    if (DEV_PAGE.test(url.pathname) && !devPageAllowed(url, env)) return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
     if (url.pathname === '/mp-ping') return Response.json({ ok: true, max: MAX_PLAYERS, v: 1 });
     if (url.pathname.startsWith('/room/')) {
       const code = url.pathname.slice(6).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -179,6 +212,7 @@ export default {
       return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
     }
     if (url.pathname.startsWith('/ws/')) {
+      if (!originOk(req.headers.get('Origin'), url.host)) return new Response('Forbidden', { status: 403 });
       const code = url.pathname.slice(4).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
       if (code.length < 4) return new Response('Bad room code', { status: 400 });
       return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
