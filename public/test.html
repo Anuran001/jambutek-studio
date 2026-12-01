@@ -21446,7 +21446,7 @@ if (!store(MFSAVE)){ MF.presets = plFactory(); MF.cur = 0; MF.p = JSON.parse(JSO
    The north one (drum machine, echo, mixer) is built in p8_mixer.js. This makes the other three to the same length, height and slant,
    seats every instrument on them side by side, and hangs each Snake off the back edge of the table above its synth: no stands, no
    separate legs for the sequencers. Units are thinner than the table's reference depth, so each is dropped until its base touches. */
-  var TBL = { L: 0.62 + ( MXPOS.x + (MXW * SC) / 2 - (TRPOS.x - (PANEL.w * SC) / 2)), D: MXD * SC, gap: 0.04 };
+  var TBL = { L: 0.62 + (MXPOS.x + (MXW * SC) / 2) - (TRPOS.x - (PANEL.w * SC) / 2), D: MXD * SC, gap: 0.04 };
   (function () {
     function reg(Y) {
       for (var i = 0; i < RIGREG.length; i++) if (RIGREG[i].Y === Y) return RIGREG[i];

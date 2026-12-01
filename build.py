@@ -21,7 +21,7 @@ print('public/index.html', len(out), 'bytes')
 
 # ---- the character creator: its own page, sharing the figure's layout and emotes with the room ----
 mp = rd('src', 'p16_mp.js')
-skinr = re.search(r'var SKINR = (\{.*?\n\s*\})\s*;', mp, re.S).group(1)      # the table of skin rectangles, up to the first closing brace on its own line
+skinr = re.search(r'var SKINR = (\{.*?\]\s*\])\s*\}', mp, re.S).group(1) + '}'      # the table of skin rectangles: ends at the first array that closes the table
 names = re.findall(r"\{ n:\s*'([^']+)',\s*a:\s*'(sk\d+)'\s*\}", mp)
 assets = json.loads(rd('vendor', 'assets.json'))
 a = re.search(r'function emote\(P, id, t, k, now, half\)\s*\{', mp).start(); b = re.search(r'\n\s*function emoteSet\(', mp[a:]).start() + a
@@ -59,7 +59,7 @@ m8 = patch(m8, 'MXX = [32, 80, 128, 176, 224, 272, 320, 368, 416, 464], MXMX = 5
 m8 = patch(m8, 'var MXW = 536,', 'var MXW = 248,'); m8 = patch(m8, "T('JBMX-10',", "T('JBMX-4',")
 m8 = patch(m8, 'function mxMute(i){ var c = MX.ch[i];', 'function mxMute(i){ var c = MX.ch[i]; if (!c) return;')
 T['p8_mixer.js'] = m8
-t24 = T['p24_tables.js']; t24 = patch(patch(t24, 'var TBL = { L:', 'var TBL = { L: 0.62 + ('), ', D: MXD * SC', '), D: MXD * SC')      # the table is 0.62 longer (the formatter drops the brackets round the sum, so they are put back round all of it)
+t24 = T['p24_tables.js']; t24 = patch(t24, 'L: MXPOS.x + (MXW * SC) / 2 -', 'L: 0.62 + (MXPOS.x + (MXW * SC) / 2) -')      # the table is 0.62 longer (same sum as before the formatter removed its brackets)
 a = flex('[ { P:{ x:-RIG.R, z:RIG.z, r:-Math.PI / 2 }, slots:[{ u:[[MFY, MFPOS]], sn:').search(t24).start(); b = flex('].forEach(function(side){').search(t24, a).start()
 T['p24_tables.js'] = t24[:a] + '[ { P:{ x:-RIG.R, z:RIG.z, r:-Math.PI / 2 }, slots:[{ u:[], sn:1 }, { u:[[MFY, MFPOS]], sn:0 }, { u:[], sn:2 }] }\n' + t24[b:]      # one table: the synth with its Snake, and a spare Snake each side
 T['p9_snake.js'] = patch(T['p9_snake.js'], 'function snClock(t, N, sd, sw){ SNAKES.forEach(function(s){ s.clock(t, N, sd, sw); }); }', 'function snClock(t, N, sd, sw){ SNAKES.slice(0, 3).forEach(function(s){ s.clock(t, N, sd, sw); }); }')      # only the three Snakes on the bench run
