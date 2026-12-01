@@ -1,0 +1,25 @@
+# Runs on every push and pull request: builds the page, checks the committed files are the ones the build makes,
+# checks the source is formatted, runs the room-server guard tests and loads the room in a headless browser.
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm install -g prettier@3.8.1
+      - run: pip install playwright && playwright install --with-deps chromium
+      - name: Source is formatted
+        run: node tools/format_src.js --check
+      - name: Build
+        run: python3 build.py
+      - name: Committed pages match the build
+        run: git diff --exit-code -- public/index.html public/creator.html public/test.html
+      - name: Room server guards
+        run: node tools/worker_test.mjs
+      - name: Room loads without errors
+        run: python3 tools/loadtest.py

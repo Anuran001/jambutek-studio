@@ -7,8 +7,8 @@ Talk to him in plain words: what changed, what to check, what you could not test
 
 - **Always push. Don't ask.** Every finished change is built, tested, committed and pushed to `main`. Pushing deploys to Cloudflare.
 - **Another session may be pushing too.** Before every commit run `git fetch` and check `git log HEAD..origin/main`. If there are new commits, rebase onto them first.
-- **Bump the version on every push:** `v0.NNN`, +0.001 each time. It appears in `src/head.html` and `src/p5_input.js`:
-  `sed -i 's/v0\.327/v0.328/g' src/head.html src/p5_input.js` (use the current number).
+- **Bump the version on every push:** `v0.NNN`, +0.001 each time. It lives in one file, `VERSION` (just the number, e.g. `0.328`); the build
+  puts it into the page. Change that file, rebuild, commit both.
 - **Never change the MiniFreak's own files, knobs, wheel behaviour or panel picture** unless he explicitly asks. The instrument now
   called the Poly Piglet is the exception he asked for. Other features may wrap MiniFreak functions from outside, never edit them.
 - **Never break or change existing songs.** Every jam file in `vendor/jams/` and every saved room must load and sound as before.
@@ -24,6 +24,18 @@ Talk to him in plain words: what changed, what to check, what you could not test
 
 ## Build and test
 
+- **Format after editing `src/`:** `node tools/format_src.js` (needs Prettier: `npm i -g prettier@3.8.1`). It formats the parts as one unit and
+  refuses to write if the program would change. `--check` only reports. The build's text searches (creator page, test-room patches) are
+  layout-tolerant, so formatted code is fine for them; a test-room patch that stops matching still fails the build loudly.
+- **Never leave a `catch` empty.** Write `catch (e) { swallow(e); }` (defined in `p1_room.js`): silent for players, printed to the console when the
+  address has `?debug`.
+- **One command for everything:** `npm run check` builds, loads the room headless and runs the room-server guard tests (`tools/worker_test.mjs`).
+  The same steps run on every push in GitHub Actions (`.github/workflows/check.yml`).
+- **Development pages:** `/test` and `/creator` are hidden (404) on the public site. They open on `localhost` (`npx wrangler dev`) or when the Worker has a
+  variable `DEV_PAGES` set to `1`.
+- **Headers:** `public/_headers` sets security headers. Its Content-Security-Policy is report-only for now: play on a real deploy with the console open,
+  and when nothing is reported, rename it to `Content-Security-Policy`.
+- **Audio latency trial:** add `?latency=interactive` to the address to try the smallest audio buffer on your own device (default stays `balanced`).
 - `python3 build.py` stitches `src/` + `vendor/` into `public/index.html`. Never edit `public/index.html` by hand; commit it with the source change.
 - The build runs `tools/check_comments.py`: in `src/` use `/* */` comments mid-line, never `//` after code.
 - All `src/p*.js` parts share one wrapping function: function declarations are visible everywhere and can be reassigned.

@@ -8,7 +8,7 @@ A walk-around electronic music jam room in the browser, sister to the Jambutek A
 - `src/` holds the page head and the JavaScript parts (room, each instrument, mixer, input).
 - `vendor/` holds three.js r128 and the three embedded images (two speaker faces and the logo).
 - `server/worker.js` is the online room server (Cloudflare Worker + Durable Object).
-- `build.py` stitches `src/` and `vendor/` into `public/index.html`.
+- `build.py` stitches `src/` and `vendor/` into `public/index.html`. The version number is in `VERSION`.
 
 ## Change and build
 

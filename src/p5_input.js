@@ -1479,7 +1479,7 @@
     requestAnimationFrame(frame);
     fpsN++;
     if (now - fpsAt > 500) {
-      verFps.textContent = 'studio v0.327 · ' + Math.round((fpsN * 1000) / (now - fpsAt)) + ' FPS';
+      verFps.textContent = 'studio v__VERSION__ · ' + Math.round((fpsN * 1000) / (now - fpsAt)) + ' FPS';
       fpsN = 0;
       fpsAt = now;
     }

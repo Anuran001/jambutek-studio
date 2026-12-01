@@ -42,11 +42,16 @@ const tree = (text) => JSON.stringify(strip(acorn.parsers.acorn.parse(text, {}))
 
 (async () => {
   const out = await prettier.format(joined, OPTS);
-  if (process.argv.includes('--check')) { console.log(out === joined ? 'already formatted' : 'needs formatting'); process.exit(out === joined ? 0 : 1); }
-  if (tree(joined) !== tree(out)) { console.error('STOP: formatting would change the program tree; nothing written.'); process.exit(2); }
   const re = /^[ \t]*\/\*@@PART ([^@]+)@@\*\/[ \t]*\n/gm, cuts = [];
   let m; while ((m = re.exec(out))) cuts.push({ f: m[1], at: m.index, end: re.lastIndex });
   if (cuts.map((c) => c.f).join() !== parts.join()) { console.error('STOP: seams not found in order; nothing written.'); process.exit(3); }
-  cuts.forEach((c, i) => fs.writeFileSync(path.join(root, 'src', c.f), out.slice(c.end, i + 1 < cuts.length ? cuts[i + 1].at : out.length)));
-  console.log('formatted', parts.length, 'parts; syntax tree identical');
+  const pieces = cuts.map((c, i) => ({ f: c.f, text: out.slice(c.end, i + 1 < cuts.length ? cuts[i + 1].at : out.length) }));
+  const stale = pieces.filter((x) => fs.readFileSync(path.join(root, 'src', x.f), 'utf8') !== x.text).map((x) => x.f);
+  if (process.argv.includes('--check')) {
+    if (stale.length) { console.log('needs formatting:', stale.join(', ')); process.exit(1); }
+    console.log('already formatted'); process.exit(0);
+  }
+  if (tree(joined) !== tree(out)) { console.error('STOP: formatting would change the program tree; nothing written.'); process.exit(2); }
+  pieces.forEach((x) => fs.writeFileSync(path.join(root, 'src', x.f), x.text));
+  console.log('formatted', parts.length, 'parts (' + stale.length + ' changed); syntax tree identical');
 })();

@@ -51,7 +51,9 @@
       return;
     }
     try {
-      ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' }); // a slightly deeper buffer than the smallest one: far fewer dropouts for a few thousandths of a second
+      ac = new (window.AudioContext || window.webkitAudioContext)({
+        latencyHint: /[?&]latency=interactive\b/.test(location.search) ? 'interactive' : 'balanced'
+      }); // a slightly deeper buffer than the smallest one: far fewer dropouts for a few thousandths of a second
       var out = ac.createGain();
       out.gain.value = muted ? 0 : OPT.vol;
       out.connect(ac.destination);
