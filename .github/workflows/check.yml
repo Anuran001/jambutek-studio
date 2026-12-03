@@ -27,3 +27,5 @@ jobs:
         run: python3 tools/jamtest.py
       - name: Sound, pads, keys and every knob respond as before
         run: python3 tools/soundtest.py
+      - name: Mouse and touch input still turns knobs and plays keys
+        run: python3 tools/pointertest.py
