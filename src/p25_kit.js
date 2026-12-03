@@ -68,7 +68,7 @@
     g.setTransform(7, 0, 0, 7, 0, 0);
     g.fillStyle = '#D5D7DA';
     g.fillRect(0, 0, ZKW, ZKD);
-    for (var i = 0; i < 1500; i++) {
+    for (let i = 0; i < 1500; i++) {
       g.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '0,0,0' : '255,255,255') + ',' + rnd(0.02, 0.06) + ')';
       g.fillRect(Math.random() * ZKW, Math.random() * ZKD, 0.7, 0.25);
     }
@@ -159,10 +159,10 @@
   zkTex = smoothTex(zkC);
   var ZKLED = {};
   (function () {
-    var W2 = ZKW * SC,
+    const W2 = ZKW * SC,
       D2 = ZKD * SC,
       TH = 0.075;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x7c7c7c,
@@ -176,7 +176,7 @@
     );
     top.rotation.x = -Math.PI / 2;
     ZKG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.008, TH, D2 + 0.008),
       new THREE.MeshPhongMaterial({ color: 0x9ea1a6, shininess: 40, specular: 0x333333, flatShading: true })
     );
@@ -205,7 +205,7 @@
     ['acid', 111, 'Mode', ['four voices', 'acid: one voice, tied notes slide']],
     ['fat', 127, 'Oscillators', ['one per voice', 'two per voice, detuned']]
   ].forEach(function (a) {
-    var c = slide('zk' + a[0], a[1], 43, 2, false, a[2], 0.011);
+    const c = slide('zk' + a[0], a[1], 43, 2, false, a[2], 0.011);
     c.pk = a[0];
     c.opts = a[3];
     c.set(ZK.p[a[0]] ? 1 : 0);
@@ -234,13 +234,13 @@
     if (!ac || !AU.ready) return false;
     var A = (ZKA = {}),
       G = function (v) {
-        var g = ac.createGain();
+        const g = ac.createGain();
         g.gain.value = v;
         return g;
       };
-    var re = new Float32Array(33),
+    const re = new Float32Array(33),
       im = new Float32Array(33);
-    for (var n = 1; n < 33; n++) im[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * 0.22) * 1.6;
+    for (let n = 1; n < 33; n++) im[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * 0.22) * 1.6;
     A.pulse = ac.createPeriodicWave(re, im); // a narrow pulse
     A.pre = G(0.2);
     A.f = ac.createBiquadFilter();
@@ -251,7 +251,7 @@
     A.f.connect(A.vol);
     A.vol.connect(AU.ch[9].inp);
     A.v = [0, 1, 2, 3].map(function () {
-      var o1 = ac.createOscillator(),
+      const o1 = ac.createOscillator(),
         o2 = ac.createOscillator(),
         g2 = G(0),
         g = G(0);
@@ -374,7 +374,7 @@
         });
         V.n = m;
       } else {
-        var V0 = ZKA.v[0];
+        const V0 = ZKA.v[0];
         V0.on = false;
         V0.g.gain.cancelScheduledValues(t);
         V0.g.gain.setTargetAtTime(0, t, zkT(ZK.p.rel, 0.012, 1.2));
@@ -399,10 +399,10 @@
       toast('Kit keys octave ' + (ZK.kbOct > 0 ? '+' : '') + ZK.kbOct);
       return true;
     }
-    var i = MFKB.indexOf(k);
+    const i = MFKB.indexOf(k);
     if (i < 0 || k.length !== 1) return false;
     if (ZK.kb[k] != null) return true;
-    var n = 48 + i + ZK.kbOct * 12;
+    const n = 48 + i + ZK.kbOct * 12;
     ZK.kb[k] = n;
     zkKeyDown(n);
     return true;
@@ -482,24 +482,24 @@
       ZKA.f.frequency.setTargetAtTime(clamp(70 * Math.pow(2, ZK.p.cut * 7.3 + snCv(8) * 2), 30, 16000), ac.currentTime, 0.015);
     }
     ['wave', 'oct', 'hold'].forEach(function (k) {
-      var c = CT['zk' + k],
+      let c = CT['zk' + k],
         L = k === 'hold' ? (ZK.p.hold ? 1 : 0.15) : 0.3;
       if (c.down) L = 1;
       if (L !== c.lit) {
         c.lit = L;
         c.paintLit();
       }
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
-    for (var i = 0; i < 4; i++) {
-      var p = CT['zkpad' + i],
+    for (let i = 0; i < 4; i++) {
+      const p = CT['zkpad' + i],
         pl = p.down ? 1 : 0.25;
       if (pl !== p.lit) {
         p.lit = pl;
         p.paintLit();
       }
-      var py = p.y0 - (p.down ? 0.003 : 0);
+      const py = p.y0 - (p.down ? 0.003 : 0);
       if (p.m.position.y !== py) p.m.position.y = py;
     }
   }

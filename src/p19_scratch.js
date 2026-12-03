@@ -42,7 +42,7 @@
   };
   function skRestore() {
     try {
-      var s = JSON.parse(store('jambutek-studio-scratch-v1') || 'null');
+      const s = JSON.parse(store('jambutek-studio-scratch-v1') || 'null');
       if (!s || s.v !== 1) return;
       SK.sample = clamp(s.sample | 0, 0, 3);
       SK.xf = 1;
@@ -65,7 +65,7 @@
     var W2 = SCW * SC,
       D2 = SCD * SC,
       TH = 0.075;
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2, TH, D2),
       new THREE.MeshPhongMaterial({ color: 0x1a1a1b, shininess: 30, specular: 0x222222, flatShading: true })
     );
@@ -76,7 +76,7 @@
       skT = null,
       skI = new Image();
     function paintSK() {
-      var g = skC.getContext('2d');
+      const g = skC.getContext('2d');
       if (skI.ok) g.drawImage(skI, 0, 0);
       else {
         g.fillStyle = '#41E2A9';
@@ -93,7 +93,7 @@
     skI.src = 'tr/skratch.jpg';
     paintSK();
     skT = smoothTex(skC);
-    var deck = new THREE.Mesh(
+    const deck = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -114,7 +114,7 @@
       [0.04, 0.014, 0.014],
       [0.07, 0.014, 0.014]
     ].forEach(function (j) {
-      var m = new THREE.Mesh(new THREE.BoxGeometry(j[1], j[2], 0.012), new THREE.MeshLambertMaterial({ color: 0x0a0a0b }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(j[1], j[2], 0.012), new THREE.MeshLambertMaterial({ color: 0x0a0a0b }));
       m.position.set(j[0], -0.03, D2 / 2 + 0.004);
       SCG.add(m);
     }); // the sockets along the front edge
@@ -129,16 +129,16 @@
   var skPlat = knob('skplat', 677.5 / 8, 878.3 / 8, 67, 'Platter', 0, { h: 3.2, endless: true, sides: 48, color: 0x2a8f6c });
   (function (c) {
     c.g.children[0].visible = false;
-    var kids = c.rot.children;
+    const kids = c.rot.children;
     kids[1].visible = false;
     kids[2].visible = false; /* its line and its picture are the design's, on a disc that turns with it */
-    var art = new THREE.TextureLoader().load('tr/skratch-platter.jpg');
+    const art = new THREE.TextureLoader().load('tr/skratch-platter.jpg');
     art.anisotropy = 8;
     var top = new THREE.Mesh(new THREE.CircleGeometry(67 * SC, 64), new THREE.MeshBasicMaterial({ map: art }));
     top.rotation.x = -Math.PI / 2;
     top.position.y = 3.2 * SC + 0.0042;
     c.rot.add(top);
-    var hitM = c.g.children[c.g.children.length - 1];
+    const hitM = c.g.children[c.g.children.length - 1];
     hitM.scale.set(0.69, 1, 0.69);
     c.show = function () {
       c.rot.rotation.y = -SK.ang;
@@ -165,7 +165,7 @@
   })(skPlat);
   (function () {
     /* the crossfader is gone from the design. It is still made, out of sight and out of reach, because saved rooms and the room's shared state name it */
-    var xg = new THREE.Group();
+    const xg = new THREE.Group();
     xg.position.set(skx(62), -5, skz(17));
     xg.visible = false;
     SCG.add(xg);
@@ -176,7 +176,7 @@
     LZ = function (u) {
       return u * SC;
     };
-    var f = vfader('skxf', 0, -34, 34, 'Crossfader', 1, { stripe: 0xe8e4d8 });
+    const f = vfader('skxf', 0, -34, 34, 'Crossfader', 1, { stripe: 0xe8e4d8 });
     f.xf = true;
     HOST = SCG;
     LX = skx;
@@ -244,7 +244,7 @@
   var SKQ = [];
   function skSeqAt(n, vel, t, dur) {
     if (!skAudio()) return;
-    var e = [t, clamp(Math.pow(2, (n - 60) / 12) * (0.6 + vel * 0.6), 0.2, 4), Math.max(0.03, dur)];
+    const e = [t, clamp(Math.pow(2, (n - 60) / 12) * (0.6 + vel * 0.6), 0.2, 4), Math.max(0.03, dur)];
     if (SKA.wk) {
       SKA.wk.port.postMessage({ ev: e });
       return;
@@ -268,16 +268,16 @@
       s2 = 0,
       s3 = 0;
     function reson(x, f, q, st) {
-      var w = (2 * Math.PI * f) / sr,
+      const w = (2 * Math.PI * f) / sr,
         r = 1 - w / (2 * q);
       st.a = 2 * r * Math.cos(w) * st.a - r * r * st.b + x * (1 - r);
-      var y = st.a;
-      var tmp = st.b;
+      const y = st.a;
+      const tmp = st.b;
       st.b = st._p || 0;
       st._p = y;
       return y;
     }
-    var F = [
+    let F = [
         { a: 0, b: 0 },
         { a: 0, b: 0 },
         { a: 0, b: 0 }
@@ -289,19 +289,19 @@
         env;
       if (kind === 0 || kind === 1) {
         // a sung vowel: a buzzing source through three resonances
-        var f0 = kind === 0 ? 150 - t * 22 : 190 - t * 40,
+        const f0 = kind === 0 ? 150 - t * 22 : 190 - t * 40,
           voiced = kind === 0 ? 1 : t > 0.16 && t < 0.62 ? 1 : 0,
           fr = kind === 0 ? [760, 1180, 2600] : [520, 1750, 2500];
         ph += f0 / sr;
         ph -= Math.floor(ph);
-        var src =
+        const src =
           (ph < 0.12 ? 1 : -0.14) * voiced + (Math.random() * 2 - 1) * (kind === 1 ? (t < 0.2 ? 0.5 : t > 0.58 ? 0.9 : 0.05) : 0.03);
-        var a = 0;
-        for (var k = 0; k < 3; k++) {
-          var st = F[k],
+        let a = 0;
+        for (let k = 0; k < 3; k++) {
+          const st = F[k],
             w = (2 * Math.PI * fr[k]) / sr,
             r = 0.985 - k * 0.004;
-          var y = 2 * r * Math.cos(w) * st.a - r * r * st.b + src * (1 - r) * 6;
+          const y = 2 * r * Math.cos(w) * st.a - r * r * st.b + src * (1 - r) * 6;
           st.b = st.a;
           st.a = y;
           a += y * [1, 0.7, 0.35][k];
@@ -316,40 +316,40 @@
         // a chord stab
         env = Math.min(1, t / 0.004) * Math.exp(-t * 4.2);
         [146.8, 220.2, 261.9, 349.6].forEach(function (f, q) {
-          var p = (t * f * (1 + q * 0.002)) % 1;
+          const p = (t * f * (1 + q * 0.002)) % 1;
           x += (p * 2 - 1) * 0.2;
         });
         lp += (x - lp) * (0.08 + 0.6 * Math.exp(-t * 6));
         x = lp * 1.6 * env;
       } else {
         // a falling zap
-        var fz = 2400 * Math.exp(-t * 5) + 90;
+        const fz = 2400 * Math.exp(-t * 5) + 90;
         ph2 += fz / sr;
         env = Math.min(1, t / 0.003) * Math.exp(-t * 2.4);
         x = Math.sin(ph2 * 2 * Math.PI) * 0.6 * env + (Math.random() * 2 - 1) * 0.1 * Math.exp(-t * 14);
       }
       d[i] = x;
     }
-    var mean = 0,
+    let mean = 0,
       hp = 0,
       xp = 0;
     for (i = 0; i < n; i++) {
-      var y0 = d[i] - xp + 0.997 * hp;
+      const y0 = d[i] - xp + 0.997 * hp;
       xp = d[i];
       hp = y0;
       d[i] = y0;
     } // take out everything below about 25 Hz: the voice samples sat off-centre, and a record stopped on one of them held the whole mix off-centre with it
-    var pk = 0;
+    let pk = 0;
     for (i = 0; i < n; i++) {
-      var ab = Math.abs(d[i]);
+      const ab = Math.abs(d[i]);
       if (ab > pk) pk = ab;
     }
     if (pk > 0) {
-      var nm = 0.85 / pk;
+      const nm = 0.85 / pk;
       for (i = 0; i < n; i++) d[i] *= nm;
     } // bring it to a safe level. It used to be chopped off at full scale, and the two voice samples were far over it, which is the distortion people heard
     for (i = 0; i < 300; i++) {
-      var fd = i / 300;
+      const fd = i / 300;
       d[n - 1 - i] *= fd;
     }
     return d;
@@ -379,7 +379,7 @@
     };
     if (ac.audioWorklet && window.AudioWorkletNode) {
       try {
-        var url = URL.createObjectURL(new Blob([SKWORK], { type: 'application/javascript' }));
+        const url = URL.createObjectURL(new Blob([SKWORK], { type: 'application/javascript' }));
         ac.audioWorklet
           .addModule(url)
           .then(function () {
@@ -421,7 +421,7 @@
   function skOnPage(A) {
     A.node = ac.createScriptProcessor(512, 1, 1);
     A.node.onaudioprocess = function (ev) {
-      var o = ev.outputBuffer.getChannelData(0),
+      let o = ev.outputBuffer.getChannelData(0),
         b = SK.bufs[SK.sample],
         n = b.length,
         p = SK.pos,
@@ -430,9 +430,9 @@
         g = SK.g,
         gt = SK.cut ? 0 : Math.min(1, SK.xf * 5),
         k = SK.touch || SK.push ? 0.012 : 0.0025;
-      var tb = (ev.playbackTime || ac.currentTime) + 0.012;
+      const tb = (ev.playbackTime || ac.currentTime) + 0.012;
       while (SKQ.length && SKQ[0][0] <= tb) {
-        var q = SKQ.shift();
+        const q = SKQ.shift();
         SK.sqDir = SK.sqDir === 1 ? -1 : 1;
         SK.sqRate = q[1] * SK.sqDir;
         SK.sqEnd = q[0] + q[2];
@@ -445,15 +445,15 @@
         rt = 0;
         k = 0.02;
       }
-      for (var i = 0; i < o.length; i++) {
+      for (let i = 0; i < o.length; i++) {
         r += (rt - r) * k;
-        var ar = r < 0 ? -r : r;
+        const ar = r < 0 ? -r : r;
         g += (gt * (ar > 0.04 ? 1 : ar * 25) - g) * 0.02;
         p += r;
         if (p >= n) p -= n * Math.floor(p / n);
         else if (p < 0) p += n * Math.ceil(-p / n);
         if (!(p >= 0 && p < n)) p = 0;
-        var i0 = p | 0,
+        const i0 = p | 0,
           i1 = i0 + 1 < n ? i0 + 1 : 0,
           f = p - i0,
           v = (b[i0] + (b[i1] - b[i0]) * f) * g;
@@ -466,9 +466,9 @@
       SK.g = g;
       SK.quiet = Math.abs(r) < 0.002 ? SK.quiet + 1 : 0;
     };
-    var sil = ac.createGain();
+    const sil = ac.createGain();
     sil.gain.value = 0;
-    var cs = ac.createConstantSource ? ac.createConstantSource() : null;
+    const cs = ac.createConstantSource ? ac.createConstantSource() : null;
     if (cs) {
       cs.connect(sil);
       sil.connect(A.node);
@@ -518,7 +518,7 @@
     if (k === 'x') SK.cut = false;
   }
   RESTORE['jambutek-studio-scratch-v1'] = function () {
-    var was = SK.sample;
+    const was = SK.sample;
     skRestore();
     if (was !== SK.sample) skSeek(0);
   };
@@ -529,7 +529,7 @@
     if (!skAudio()) return;
     SK.rmtUntil = performance.now() + 260;
     SK.rateT = clamp(+a[0] || 0, -8, 8);
-    var n = SK.bufs[SK.sample].length,
+    const n = SK.bufs[SK.sample].length,
       p = clamp(+a[1] || 0, 0, 1) * n,
       dd = Math.abs(p - SK.pos);
     if (Math.min(dd, n - dd) > n * 0.06) skSeek(p);
@@ -552,12 +552,12 @@
     }
     SK.ang += (SKA ? SK.rate : SK.rateT * 0) * dt * 3.49;
     skPlat.show(); // 33 1/3 turns a minute at normal speed
-    for (var i = 0; i < 4; i++) ledOn(SKLED['s' + i], i === SK.sample ? 1 : 0.28);
+    for (let i = 0; i < 4; i++) ledOn(SKLED['s' + i], i === SK.sample ? 1 : 0.28);
     ['skprev', 'sknext', 'skplay', 'skcue'].forEach(function (id) {
-      var c = CT[id];
+      const c = CT[id];
       c.setBg(id === 'skplay' ? (SK.motor ? '#3BFF6A' : '#FF4B3D') : c.down ? '#41E2A9' : '#FFFFFF');
       c.paintLit(); /* play: red while stopped, green while it turns */
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
     if (SKA && SKA.wk)

@@ -28,7 +28,7 @@
     bsTex = null,
     bsImg = new Image();
   function paintBS() {
-    var g = bsC.getContext('2d');
+    const g = bsC.getContext('2d');
     if (bsImg.ok) g.drawImage(bsImg, 0, 0, 2884, 1714);
     else {
       g.fillStyle = '#28262F';
@@ -44,10 +44,10 @@
   paintBS();
   bsTex = smoothTex(bsC);
   (function () {
-    var W2 = 1442 * BSS,
+    const W2 = 1442 * BSS,
       D2 = 857 * BSS,
       TH = 0.09;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -61,7 +61,7 @@
     );
     top.rotation.x = -Math.PI / 2;
     BSG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.012, TH, D2 + 0.012),
       new THREE.MeshPhongMaterial({ color: 0x17151f, shininess: 30, specular: 0x222222, flatShading: true })
     );
@@ -94,7 +94,7 @@
   };
   var BSCOL = { l: '#B39AFF', m: '#66ECC3', y: '#FFDA55', p: '#FF698C', ink: '#14141C', cream: '#F5F0DC', bar: '#413D49' };
   (function () {
-    var KB0 = KB;
+    const KB0 = KB;
     KB = BSKB;
     function K(id, x, y, st, col, name, def, opt) {
       return trKnob(id, x, y, st, BSCOL[col], BSCOL.ink, name, def, opt);
@@ -125,7 +125,7 @@
     K('bsofm', 3390.5, 619.5, 'bgB', 'p', 'Osc Filter Mod', 0);
     function Bn(id, r, name, o) {
       o.bg = o.bg || BSCOL.cream;
-      var c = spButton(id, r, name, o);
+      const c = spButton(id, r, name, o);
       c.bg0 = o.bg;
       c.bgL = o.lit || BSCOL.m;
       return c;
@@ -170,7 +170,7 @@
   vfader('bspitch', 346, 775, 945, 'Pitch wheel', 0.5, { w: 0.0275, h: 0.012, d: 0.0185, color: 0xf5f0dc, stripe: 0x14141c, edge: true });
   vfader('bsmod', 460, 775, 945, 'Mod wheel', 0, { w: 0.0275, h: 0.012, d: 0.0185, color: 0xf5f0dc, stripe: 0x14141c, edge: true });
   (function () {
-    var r = 0.0028,
+    let r = 0.0028,
       i;
     for (i = 0; i < 4; i++) {
       ledAt(BSLED, 'rg' + i, 642 + i * 14.7, 407, r);
@@ -194,7 +194,7 @@
     ledAt(BSLED, 'latch', 486, 563, r);
     ledAt(BSLED, 'tempo', 414, 471, r, 0xff3a2a);
     Object.keys(BSLED).forEach(function (k) {
-      var L = BSLED[k],
+      const L = BSLED[k],
         h = /^(sh|ft|sl)/.test(k) ? 0xff698c : /^tg/.test(k) ? 0xffda55 : /^(on|latch|tempo)/.test(k) ? 0xb39aff : 0x66ecc3;
       L.col.setHex(h);
       L.off.setHex(0x575160);
@@ -211,7 +211,7 @@
   bsDispT.minFilter = THREE.LinearFilter;
   bsDispT.magFilter = THREE.LinearFilter;
   (function () {
-    var d = new THREE.Mesh(new THREE.PlaneGeometry(143 * BSS, 50 * BSS), new THREE.MeshBasicMaterial({ map: bsDispT }));
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(143 * BSS, 50 * BSS), new THREE.MeshBasicMaterial({ map: bsDispT }));
     d.rotation.x = -Math.PI / 2;
     d.position.set(bx(519.5), 0.002, bz(329));
     d.userData.noShadow = true;
@@ -484,7 +484,7 @@
   }
   function bsRestore() {
     try {
-      var s = JSON.parse(store(BSSAVE) || 'null');
+      const s = JSON.parse(store(BSSAVE) || 'null');
       if (!s || s.v !== 1 || !Array.isArray(s.presets) || s.presets.length !== BS.presets.length || !s.p || !s.p.o || !s.p.amp) return;
       BS.presets = s.presets;
       BS.cur = clamp(s.cur | 0, 0, 7);
@@ -507,11 +507,11 @@
     BS.dirty = true;
   }
   function bip(v) {
-    var n = Math.round((v - 0.5) * 126);
+    const n = Math.round((v - 0.5) * 126);
     return (n > 0 ? '+' : '') + n;
   }
   function bsTime(v, k) {
-    var s = k === 'a' ? 0.001 + v * v * v * 5 : 0.003 + v * v * v * 10;
+    const s = k === 'a' ? 0.001 + v * v * v * 5 : 0.003 + v * v * v * 10;
     return s < 1 ? Math.round(s * 1000) + ' ms' : s.toFixed(1) + ' s';
   }
   function bsLfoHz(v) {
@@ -522,7 +522,7 @@
   }
   function bsInfo(c) {
     // [name, value as text, short value for the 3-character display]
-    var id = c.id,
+    const id = c.id,
       P = BS.p,
       o = P.o[BS.oscSel],
       n = 'Osc ' + (BS.oscSel + 1) + ' ',
@@ -600,11 +600,11 @@
   };
   function bsLabel(c) {
     if (c.kind === 'key') {
-      var n = bsNote(c.n);
+      const n = bsNote(c.n);
       return NOTEN[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
     }
     if (c.kind === 'knob' || c.kind === 'fader') {
-      var i = bsInfo(c);
+      const i = bsInfo(c);
       return i[0] + ' ' + i[1] + ' · scroll or drag';
     }
     if (c.sw) return c.name + ': ' + BSSWN[c.id][c.pos] + ' · click';
@@ -615,11 +615,11 @@
     return c.name;
   }
   function bsPaintDisp() {
-    var g = bsDispC.getContext('2d'),
+    const g = bsDispC.getContext('2d'),
       now = performance.now();
     g.fillStyle = '#111118';
     g.fillRect(0, 0, 288, 100);
-    var s = now < BS.msgUntil ? BS.msg : 'P' + ('0' + (BS.cur + 1)).slice(-2);
+    const s = now < BS.msgUntil ? BS.msg : 'P' + ('0' + (BS.cur + 1)).slice(-2);
     g.font = '74px "Pixel Game", monospace';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -628,7 +628,7 @@
     bsDispT.needsUpdate = true;
   }
   function bsSync() {
-    var P = BS.p,
+    const P = BS.p,
       o = P.o[BS.oscSel],
       e = bsEnvs()[0];
     var m = {
@@ -693,21 +693,21 @@
     var A = {},
       t = ac.currentTime;
     function G(v) {
-      var g = ac.createGain();
+      const g = ac.createGain();
       g.gain.value = v;
       return g;
     }
     function K(v) {
-      var c = ac.createConstantSource();
+      const c = ac.createConstantSource();
       c.offset.value = v;
       c.start();
       return c;
     }
     function pulseWave(d) {
-      var n = 48,
+      const n = 48,
         re = new Float32Array(n),
         im = new Float32Array(n);
-      for (var h = 1; h < n; h++) re[h] = (2 / (h * Math.PI)) * Math.sin(h * Math.PI * d);
+      for (let h = 1; h < n; h++) re[h] = (2 / (h * Math.PI)) * Math.sin(h * Math.PI * d);
       return ac.createPeriodicWave(re, im);
     }
     A.bend = K(0);
@@ -717,7 +717,7 @@
     A.narrow = pulseWave(0.2);
     A.bus = G(1);
     A.o = [0, 1].map(function () {
-      var o = ac.createOscillator(),
+      const o = ac.createOscillator(),
         dir = G(1),
         dl = ac.createDelay(0.1),
         inv = G(0),
@@ -768,9 +768,9 @@
     A.o[1].o.connect(A.ring.gain);
     A.ring.connect(A.ringG);
     A.ringG.connect(A.bus);
-    var sh = new Float32Array(2048);
-    for (var k = 0; k < 2048; k++) {
-      var x = k / 1024 - 1;
+    const sh = new Float32Array(2048);
+    for (let k = 0; k < 2048; k++) {
+      const x = k / 1024 - 1;
       sh[k] = Math.tanh(x * 2.5) / Math.tanh(2.5);
     }
     A.odPre = G(1);
@@ -827,14 +827,14 @@
       else p.setTargetAtTime(v, t, 0.015);
     }
     P.o.forEach(function (o, k) {
-      var N = A.o[k],
+      const N = A.o[k],
         ty = ['sine', 'triangle', 'sawtooth', 'sawtooth'][o.wave],
         f = BS.f[k];
       if (N.o.type !== ty) N.o.type = ty;
       S(N.inv.gain, o.wave === 3 ? -1 : 0);
       S(N.dl.delayTime, Math.min(0.09, bsDuty(o) / f));
       S(N.o.detune, (o.fine - 0.5) * 200);
-      var ld = (o.plfo - 0.5) * 2,
+      const ld = (o.plfo - 0.5) * 2,
         pd = (o.penv - 0.5) * 2;
       S(N.l1g.gain, ld * Math.abs(ld) * 1200 + mw * 60);
       S(N.peg.gain, pd * Math.abs(pd) * 2400);
@@ -842,7 +842,7 @@
       S(N.pwe.gain, o.wave === 3 && P.pwsrc === 0 ? (-o.pw * 0.42) / f : 0);
       S(N.out.gain, Math.pow(k ? P.mix2 : P.mix1, 2) * 0.55);
     });
-    var st = ['sine', null, 'square'][P.subwave];
+    const st = ['sine', null, 'square'][P.subwave];
     if (st) {
       if (A.sub.type !== st) A.sub.type = st;
     } else if (A.subT !== 'n') A.sub.setPeriodicWave(A.narrow);
@@ -853,17 +853,17 @@
     S(A.ringG.gain, P.mixsw === 1 ? P.nlev * P.nlev * 0.7 : 0);
     S(A.odPre.gain, 1 + P.od * 9);
     S(A.odPost.gain, 1 / (1 + P.od * 2.2));
-    var fty = P.ftype ? 'lowpass' : ['lowpass', 'bandpass', 'highpass'][P.shape],
+    const fty = P.ftype ? 'lowpass' : ['lowpass', 'bandpass', 'highpass'][P.shape],
       hz = 30 * Math.pow(2, P.freq * 9.3),
       two = P.ftype || P.slope;
     if (A.f1.type !== fty) A.f1.type = fty;
-    var t2 = two ? fty : 'allpass';
+    const t2 = two ? fty : 'allpass';
     if (A.f2.type !== t2) A.f2.type = t2;
     S(A.f1.frequency, hz);
     S(A.f2.frequency, hz);
     S(A.f1.Q, P.ftype ? 0.6 + P.res * P.res * 26 : 0.6 + P.res * P.res * 16);
     S(A.f2.Q, P.ftype ? 0.9 + P.res * 2 : 0.6);
-    var fd = (P.fenv - 0.5) * 2,
+    const fd = (P.fenv - 0.5) * 2,
       fl = (P.flfo - 0.5) * 2;
     S(A.fe.gain, fd * Math.abs(fd) * 8400);
     S(A.fl.gain, fl * Math.abs(fl) * 4800);
@@ -879,27 +879,27 @@
     var A = BSA,
       P = BS.p;
     P.o.forEach(function (o, k) {
-      var f = mtof(n + (o.range - 1) * 12 + Math.round((o.coarse - 0.5) * 24));
+      const f = mtof(n + (o.range - 1) * 12 + Math.round((o.coarse - 0.5) * 24));
       BS.f[k] = f;
-      var fp = A.o[k].o.frequency;
+      const fp = A.o[k].o.frequency;
       if (gl > 0) {
         fp.setTargetAtTime(f, t, gl / 3);
       } else fp.setValueAtTime(f, t);
       if (o.wave === 3) A.o[k].dl.delayTime.setValueAtTime(Math.min(0.09, bsDuty(o) / f), t);
     });
-    var sf = BS.f[0] / (P.suboct ? 4 : 2);
+    const sf = BS.f[0] / (P.suboct ? 4 : 2);
     if (gl > 0) A.sub.frequency.setTargetAtTime(sf, t, gl / 3);
     else A.sub.frequency.setValueAtTime(sf, t);
   }
   function bsEnvOn(t, vel, dur) {
-    var A = BSA,
+    const A = BSA,
       P = BS.p,
       lv = 0.45 + 0.55 * vel;
     [
       [A.vca.gain, P.amp, lv],
       [A.menv.offset, P.mod, 1]
     ].forEach(function (e) {
-      var a = 0.001 + Math.pow(e[1].a, 3) * 5,
+      const a = 0.001 + Math.pow(e[1].a, 3) * 5,
         d = 0.003 + Math.pow(e[1].d, 3) * 10;
       e[0].cancelScheduledValues(t);
       e[0].setTargetAtTime(e[2], t, Math.max(0.0008, a / 4));
@@ -907,7 +907,7 @@
     });
   }
   function bsEnvOff(t, cancel) {
-    var A = BSA,
+    const A = BSA,
       P = BS.p;
     [
       [A.vca.gain, P.amp],
@@ -918,7 +918,7 @@
     });
   }
   function bsGate(n, vel, t, legato, dur) {
-    var P = BS.p,
+    const P = BS.p,
       gl = P.glide * P.glide * 2,
       useGl = gl > 0.004 && BS.cur_n != null && (P.trig !== 0 || legato);
     bsPitch(n, t, useGl ? gl : 0);
@@ -939,7 +939,7 @@
   function bsKeyDown(n, vel) {
     if (!bsAudio()) return;
     vel = vel || 0.8;
-    var t = ac.currentTime + 0.003;
+    const t = ac.currentTime + 0.003;
     if (BS.trArm) {
       BS.transp = clamp(n - (36 + BS.oct * 12 + BS.transp) - 12, -12, 12);
       BS.trArm = false;
@@ -947,7 +947,7 @@
       return;
     }
     if (BS.arpOn && BS.noteMode === 6) {
-      var sq = BS.seqs[BS.arpOct - 1];
+      const sq = BS.seqs[BS.arpOct - 1];
       if (BS.recFresh) {
         sq.length = 0;
         BS.recFresh = false;
@@ -979,7 +979,7 @@
         BS.holdN = null;
         return;
       }
-      var leg = BS.holdN != null;
+      const leg = BS.holdN != null;
       BS.holdN = n;
       bsGate(n, vel, t, leg);
       return;
@@ -990,7 +990,7 @@
     });
     BS.order.push(n);
     if (BS.arpOn && M.playing) return;
-    var legato = BS.stack.length > 0;
+    const legato = BS.stack.length > 0;
     BS.stack = BS.stack.filter(function (q) {
       return q !== n;
     });
@@ -1003,12 +1003,12 @@
     BS.order = BS.order.filter(function (q) {
       return q !== n || BS.latched[n];
     });
-    var was = BS.stack.indexOf(n) >= 0;
+    const was = BS.stack.indexOf(n) >= 0;
     BS.stack = BS.stack.filter(function (q) {
       return q !== n;
     });
     if (!was) return;
-    var t = ac.currentTime + 0.003;
+    const t = ac.currentTime + 0.003;
     if (BS.stack.length) bsGate(BS.stack[BS.stack.length - 1], BS.lastVel, t, true);
     else bsEnvOff(t, true);
   }
@@ -1023,17 +1023,17 @@
   function bsClock(t, N, sd, sw) {
     // one call per 16th from the drum machine
     if (!BS.arpOn || !BSA) return;
-    var tt = t + (N % 2 ? sw * sd : 0),
+    const tt = t + (N % 2 ? sw * sd : 0),
       h = bsHeld(),
       vel = BS.lastVel;
     if (BS.noteMode === 6) return;
     if (BS.noteMode === 7) {
-      var sq = BS.seqs[BS.arpOct - 1];
+      const sq = BS.seqs[BS.arpOct - 1];
       if (!sq.length || !h.length) {
         BS.seqI = 0;
         return;
       }
-      var st = sq[BS.seqI % sq.length],
+      const st = sq[BS.seqI % sq.length],
         nx = sq[(BS.seqI + 1) % sq.length];
       BS.seqI++;
       if (st.rest) return;
@@ -1056,17 +1056,17 @@
       base.forEach(function (q) {
         all.push(q + 12 * o);
       });
-    var L = all.length,
+    let L = all.length,
       i = BS.arpI++,
       m = BS.noteMode,
       n;
     if (m === 1) n = all[L - 1 - (i % L)];
     else if (m === 2) {
-      var per = Math.max(1, 2 * L - 2),
+      const per = Math.max(1, 2 * L - 2),
         q = i % per;
       n = all[q < L ? q : per - q];
     } else if (m === 3) {
-      var p2 = 2 * L,
+      const p2 = 2 * L,
         q2 = i % p2;
       n = all[q2 < L ? q2 : p2 - 1 - q2];
     } else if (m === 5) n = all[(Math.random() * L) | 0];
@@ -1123,7 +1123,7 @@
         e[EK[id]] = v;
       });
     else if (id === 'bslfo1' || id === 'bslfo2') {
-      var l = id === 'bslfo1' ? P.l1 : P.l2;
+      const l = id === 'bslfo1' ? P.l1 : P.l2;
       if (BS.lfoMode) l.rate = v;
       else l.delay = v;
     } else if (id === 'bsrhythm') BS.rhythm = Math.round(v * 31);
@@ -1131,7 +1131,7 @@
       BS.arpOct = 1 + Math.round(v * 3);
       BS.seqI = 0;
     } else if (id === 'bsnotemode') {
-      var nm = Math.round(v * 7);
+      const nm = Math.round(v * 7);
       if (nm !== BS.noteMode) {
         BS.noteMode = nm;
         BS.arpI = 0;
@@ -1140,7 +1140,7 @@
       }
     }
     bsApply();
-    var i = bsInfo(c);
+    const i = bsInfo(c);
     bsSay(i[2]);
     if (id !== 'bspitch' && id !== 'bsmod') bsSaveSoon();
   }
@@ -1161,14 +1161,14 @@
     toast('Bass patch ' + (BS.cur + 1) + ' · ' + BS.p.name);
   }
   function bsPress(c) {
-    var id = c.id,
+    const id = c.id,
       P = BS.p,
       o = P.o[BS.oscSel];
     BS.dirty = true;
     if (c.kind === 'key') {
-      var vel = 0.8;
+      let vel = 0.8;
       if (c._hit) {
-        var lp = BSG.worldToLocal(c._hit.point.clone());
+        const lp = BSG.worldToLocal(c._hit.point.clone());
         vel = clamp(0.4 + (0.6 * (lp.z - c.zf)) / c.len, 0.35, 1);
       }
       c.note = bsNote(c.n);
@@ -1176,7 +1176,7 @@
       return;
     }
     if (c.sw) {
-      var np = (c.pos + 1) % c.n;
+      const np = (c.pos + 1) % c.n;
       c.set(np);
       switch (id) {
         case 'bsoscsel':
@@ -1254,7 +1254,7 @@
         return;
       case 'bson':
         if (BS.arpOn && BS.noteMode === 6) {
-          var sq = BS.seqs[BS.arpOct - 1];
+          const sq = BS.seqs[BS.arpOct - 1];
           if (sq.length) {
             sq[sq.length - 1].tie = 1;
             bsSay('tIE');
@@ -1270,7 +1270,7 @@
         return;
       case 'bslatch':
         if (BS.arpOn && BS.noteMode === 6) {
-          var s2 = BS.seqs[BS.arpOct - 1];
+          const s2 = BS.seqs[BS.arpOct - 1];
           if (BS.recFresh) {
             s2.length = 0;
             BS.recFresh = false;
@@ -1314,10 +1314,10 @@
       bsSay((BS.kbOct > 0 ? '+' : '') + BS.kbOct);
       return true;
     }
-    var i = MFKB.indexOf(k);
+    const i = MFKB.indexOf(k);
     if (i < 0 || k.length !== 1) return false;
     if (BS.kb[k] != null) return true;
-    var n = 36 + (BS.oct + BS.kbOct) * 12 + BS.transp + i;
+    const n = 36 + (BS.oct + BS.kbOct) * 12 + BS.transp + i;
     BS.kb[k] = n;
     bsKeyDown(n, 0.85);
     return true;
@@ -1329,13 +1329,13 @@
     }
   }
   function bsLfo(i, dt, l) {
-    var ph = BS.lph[i] + bsLfoHz(l.rate) * dt,
+    let ph = BS.lph[i] + bsLfoHz(l.rate) * dt,
       wrap = ph >= 1;
     ph -= Math.floor(ph);
     BS.lph[i] = ph;
     if (wrap) BS.lsh[i] = Math.random() * 2 - 1;
-    var v = l.wave === 0 ? 1 - 4 * Math.abs(ph - 0.5) : l.wave === 1 ? 1 - 2 * ph : l.wave === 2 ? (ph < 0.5 ? 1 : -1) : BS.lsh[i];
-    var dl = l.delay * 4;
+    let v = l.wave === 0 ? 1 - 4 * Math.abs(ph - 0.5) : l.wave === 1 ? 1 - 2 * ph : l.wave === 2 ? (ph < 0.5 ? 1 : -1) : BS.lsh[i];
+    const dl = l.delay * 4;
     if (dl > 0.02 && ac) v *= clamp((ac.currentTime - BS.noteT) / dl, 0, 1);
     return v;
   }
@@ -1354,7 +1354,7 @@
       BSA.l1.offset.setTargetAtTime(BS.lval[0], t, 0.01);
       BSA.l2.offset.setTargetAtTime(BS.lval[1], t, 0.01);
       BSA.bend.offset.setTargetAtTime((CT.bspitch.v - 0.5) * 2 * 200, t, 0.01);
-      var sv = snCv(2) * 2400;
+      const sv = snCv(2) * 2400;
       BSA.f1.detune.setTargetAtTime(sv, t, 0.02);
       BSA.f2.detune.setTargetAtTime(sv, t, 0.02);
     }
@@ -1369,10 +1369,10 @@
     });
     if (BS.holdN != null) lit[BS.holdN] = 1;
     BSKEYS.forEach(function (c) {
-      var n = bsNote(c.n);
+      const n = bsNote(c.n);
       keyGlow(c, c.down || lit[n], BS.latched[n], dt);
     });
-    var o = P.o[BS.oscSel];
+    const o = P.o[BS.oscSel];
     for (i = 0; i < 4; i++) {
       ledOn(BSLED['rg' + i], o.range === i);
       ledOn(BSLED['wv' + i], o.wave === i);
@@ -1404,14 +1404,14 @@
     };
     CTLIST.forEach(function (c) {
       if (c.dev !== 'bs' || c.kind !== 'btn' || c.sw) return;
-      var L = B[c.id] ? 1 : 0;
+      let L = B[c.id] ? 1 : 0;
       if (c.down) L = Math.max(L, 0.8);
       if (L !== c.lit) {
         c.lit = L;
         if (c.sp) c.setBg(L ? c.bgL : c.bg0);
         c.paintLit();
       }
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
     if (now > BS.msgUntil && BS.msg) {

@@ -77,7 +77,7 @@
     paintPanel();
   }; /* someone in the room changed it */
   function trSkinImg(i) {
-    var k = TRSKINS[i][0];
+    const k = TRSKINS[i][0];
     if (TRSKIN.img[k]) return TRSKIN.img[k];
     var im = new Image();
     im.onload = function () {
@@ -89,7 +89,7 @@
     return im;
   }
   function paintPanel() {
-    var g = panelC.getContext('2d'),
+    const g = panelC.getContext('2d'),
       im = trSkinImg(TRSKIN.i);
     if (im.ok) {
       g.drawImage(im, 0, 0, panelC.width, panelC.height);
@@ -101,7 +101,7 @@
   }
   function trSkin(step) {
     /* the SKIN SELECT arrows */
-    var n = TRSKINS.length;
+    const n = TRSKINS.length;
     TRSKIN.i = (TRSKIN.i + step + n) % n;
     store(TRSKINKEY, TRSKINS[TRSKIN.i][0]);
     paintPanel();
@@ -112,10 +112,10 @@
   panelTex = smoothTex(panelC);
 
   (function () {
-    var W2 = PANEL.w * SC,
+    const W2 = PANEL.w * SC,
       D2 = PANEL.h * SC,
       TH = 0.11;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x8c8c8c,
@@ -132,9 +132,9 @@
     TRG.add(top);
     solid(top, 'trbody');
     /* the body: the designer's two end panels and front panel; back and base plain in their ground colour */
-    var bodyM = new THREE.MeshPhongMaterial({ color: 0x282526, shininess: 30, specular: 0x222222, flatShading: true });
+    const bodyM = new THREE.MeshPhongMaterial({ color: 0x282526, shininess: 30, specular: 0x222222, flatShading: true });
     function art(f) {
-      var t = new THREE.TextureLoader().load('tr/' + f);
+      const t = new THREE.TextureLoader().load('tr/' + f);
       t.minFilter = THREE.LinearMipmapLinearFilter;
       t.magFilter = THREE.LinearFilter;
       t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -148,7 +148,7 @@
         specular: 0x151515
       });
     }
-    var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.012, TH, D2 + 0.012), [
+    const body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.012, TH, D2 + 0.012), [
       art('right.jpg'),
       art('left.jpg'),
       bodyM,
@@ -186,7 +186,7 @@
     MINT = new THREE.Color(0x90f0a8);
   function knob(id, px, py, r, name, def, opt) {
     opt = opt || {};
-    var R = r * SC,
+    const R = r * SC,
       H = (opt.h || 8.5) * SC,
       g = new THREE.Group();
     g.position.set(LX(px), 0, LZ(py));
@@ -198,7 +198,7 @@
       flatShading: true,
       emissive: 0x000000
     });
-    var skirt = new THREE.Mesh(
+    const skirt = new THREE.Mesh(
       new THREE.CylinderGeometry(R * 1.22, R * 1.3, 0.004, 12),
       new THREE.MeshLambertMaterial({ color: 0x0c0d10 })
     );
@@ -206,38 +206,38 @@
     g.add(skirt);
     var rot = new THREE.Group();
     g.add(rot);
-    var body = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.9, R, H, opt.sides || 10), mat);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.9, R, H, opt.sides || 10), mat);
     body.position.y = H / 2 + 0.003;
     body.castShadow = true;
     rot.add(body);
-    var tick = new THREE.Mesh(
+    const tick = new THREE.Mesh(
       new THREE.BoxGeometry(R * 0.2, 0.0025, R * 0.8),
       new THREE.MeshBasicMaterial({ color: opt.tick || 0xffffff })
     );
     tick.position.set(0, H + 0.004, -R * 0.5);
     rot.add(tick);
     if (opt.cap) {
-      var cap = new THREE.Mesh(
+      const cap = new THREE.Mesh(
         new THREE.CylinderGeometry(R * 0.56, R * 0.56, 0.0016, 14),
         new THREE.MeshLambertMaterial({ color: opt.cap, emissive: opt.cap, emissiveIntensity: 0.25 })
       );
       cap.position.y = H + 0.0034;
       rot.add(cap);
     }
-    var tick2 = new THREE.Mesh(
+    const tick2 = new THREE.Mesh(
       new THREE.BoxGeometry(R * 0.2, H * 0.6, 0.002),
       new THREE.MeshBasicMaterial({ color: opt.tick || 0xffffff })
     );
     tick2.position.set(0, H * 0.7, -R * 0.96);
     rot.add(tick2);
-    var ring = null;
+    let ring = null;
     if (opt.ring) {
       ring = new THREE.Mesh(new THREE.TorusGeometry(R * 1.32, R * 0.12, 4, 20), new THREE.MeshBasicMaterial({ color: opt.ring }));
       ring.rotation.x = Math.PI / 2;
       ring.position.y = 0.004;
       g.add(ring);
     }
-    var hit = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.45, R * 1.45, H + 0.012, 8), HITMAT);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.45, R * 1.45, H + 0.012, 8), HITMAT);
     hit.position.y = H / 2 + 0.004;
     g.add(hit);
     var c = {
@@ -307,7 +307,7 @@
   }
   var btnSide = new THREE.MeshLambertMaterial({ color: 0x55544f });
   function button(id, px, py, w, h, text, name, lit) {
-    var W2 = w * SC,
+    const W2 = w * SC,
       D2 = h * SC,
       f = faceTex(text, w, h);
     var topM = new THREE.MeshPhongMaterial({
@@ -319,10 +319,10 @@
       shininess: 10,
       specular: 0x080808
     });
-    var m = new THREE.Mesh(new THREE.BoxGeometry(W2, 0.009, D2), [btnSide, btnSide, topM, btnSide, btnSide, btnSide]);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(W2, 0.009, D2), [btnSide, btnSide, topM, btnSide, btnSide, btnSide]);
     m.position.set(LX(px), 0.0045, LZ(py));
     HOST.add(m);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.006, 0.02, D2 + 0.006), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.006, 0.02, D2 + 0.006), HITMAT);
     hit.position.set(LX(px), 0.008, LZ(py));
     HOST.add(hit);
     var c = {
@@ -354,13 +354,13 @@
     return reg(c, [m, hit]);
   }
   function pad(id, px, py, w, h, col, name) {
-    var W2 = w * SC,
+    const W2 = w * SC,
       D2 = h * SC;
     var mat = new THREE.MeshPhongMaterial({ color: 0x17181b, emissive: col, emissiveIntensity: 0.16, shininess: 8, specular: 0x050505 });
-    var m = new THREE.Mesh(new THREE.BoxGeometry(W2, 0.011, D2), mat);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(W2, 0.011, D2), mat);
     m.position.set(LX(px), 0.0055, LZ(py));
     HOST.add(m);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.005, 0.022, D2 + 0.005), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.005, 0.022, D2 + 0.005), HITMAT);
     hit.position.set(LX(px), 0.009, LZ(py));
     HOST.add(hit);
     var c = {
@@ -411,7 +411,7 @@
     TRTMP = new THREE.Color(),
     TRSIDE = new THREE.MeshLambertMaterial({ color: 0x111214 });
   function trTex(c) {
-    var t = new THREE.CanvasTexture(c);
+    const t = new THREE.CanvasTexture(c);
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -419,8 +419,8 @@
   }
   function dodec(g, r, fill) {
     g.beginPath();
-    for (var k = 0; k < 12; k++) {
-      var a = Math.PI / 12 + (k * Math.PI) / 6;
+    for (let k = 0; k < 12; k++) {
+      const a = Math.PI / 12 + (k * Math.PI) / 6;
       g.lineTo(Math.sin(a) * r, -Math.cos(a) * r);
     }
     g.closePath();
@@ -450,9 +450,9 @@
   }; /* the BASS GHOST */ /* the CHORDFROG */
   var TRKTEX = {}; /* knob tops are shared by look: a SERPENT lane change just swaps which one its knobs wear */
   function trKnobTex(style, col, ptr) {
-    var key = style + col + ptr;
+    const key = style + col + ptr;
     if (TRKTEX[key]) return TRKTEX[key];
-    var S = TRK[style],
+    const S = TRK[style],
       cv = mk(256, 256),
       g = cv.getContext('2d'),
       s = 128 / S.r;
@@ -512,7 +512,7 @@
       g.fillStyle = ptr;
       g.fillRect(-S.pw / 2, -S.pt, S.pw, S.pl);
     } else if (style === 'serp' || style === 'serpS') {
-      var q = S.r / 64.7;
+      const q = S.r / 64.7;
       g.fillStyle = '#0D0D0F';
       g.beginPath();
       g.arc(0, 0, S.r + 2, 0, 7);
@@ -535,10 +535,10 @@
   }
   function trKnob(id, cx, cy, style, col, ptr, name, def, opt) {
     opt = opt || {};
-    var S = TRK[style],
+    const S = TRK[style],
       R = S.r * KB.px,
       H = (style === 'small' ? 4.5 : style === 'tempo' ? 7.5 : style === 'serpS' ? 4.5 : style === 'fx' ? 8 : 6.5) * SC;
-    var tex = trKnobTex(style, col, ptr),
+    const tex = trKnobTex(style, col, ptr),
       gr = new THREE.Group();
     gr.position.set(KB.x(cx), 0, KB.z(cy));
     KB.host.add(gr);
@@ -559,11 +559,11 @@
     });
     var rot = new THREE.Group();
     gr.add(rot);
-    var body = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.97, R, H, S.seg, 1, false, Math.PI / S.seg), [sideM, topM, sideM]);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.97, R, H, S.seg, 1, false, Math.PI / S.seg), [sideM, topM, sideM]);
     body.position.y = H / 2 + 0.001;
     body.castShadow = true;
     rot.add(body);
-    var hit = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.25, R * 1.25, H + 0.012, 8), HITMAT);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.25, R * 1.25, H + 0.012, 8), HITMAT);
     hit.position.y = H / 2 + 0.004;
     gr.add(hit);
     var c = {
@@ -586,7 +586,7 @@
         sideM.emissive.setHex(on ? 0x2e6a44 : 0x000000);
       },
       look: function (c2, p2) {
-        var t2 = trKnobTex(style, c2, p2 || ptr);
+        const t2 = trKnobTex(style, c2, p2 || ptr);
         if (topM.map !== t2) {
           topM.map = topM.emissiveMap = t2;
           topM.needsUpdate = true;
@@ -605,7 +605,7 @@
       cv = mk(Math.round(w * k), Math.round(h * k)),
       t = trTex(cv);
     function paint() {
-      var g = cv.getContext('2d');
+      const g = cv.getContext('2d');
       if (F.ok && !plain) g.drawImage(F, r[0] - 2.5, r[1] - 2.5, w, h, 0, 0, cv.width, cv.height);
       else {
         g.fillStyle = '#000';
@@ -620,7 +620,7 @@
     return t;
   }
   function trButton(id, r, name, lit, kind, plain) {
-    var W2 = (r[2] + 5) * KB.px,
+    const W2 = (r[2] + 5) * KB.px,
       D2 = (r[3] + 5) * KB.px,
       t = trFace(r, plain),
       y0 = kind === 'pad' ? 0.004 : 0.003;
@@ -633,10 +633,10 @@
       shininess: 10,
       specular: 0x080808
     });
-    var m = new THREE.Mesh(new THREE.BoxGeometry(W2, y0 * 2, D2), [TRSIDE, TRSIDE, topM, TRSIDE, TRSIDE, TRSIDE]);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(W2, y0 * 2, D2), [TRSIDE, TRSIDE, topM, TRSIDE, TRSIDE, TRSIDE]);
     m.position.set(KB.x(r[0] + r[2] / 2), y0, KB.z(r[1] + r[3] / 2));
     KB.host.add(m);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.02, D2 + 0.004), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.02, D2 + 0.004), HITMAT);
     hit.position.set(m.position.x, 0.008, m.position.z);
     KB.host.add(hit);
     var c = {
@@ -656,7 +656,7 @@
     };
     /* white until lit; lit fades the face to its colour. A step pad has no white state: its colour is set each frame */
     c.paintLit = function () {
-      var k = clamp(c.lit, 0, 1);
+      const k = clamp(c.lit, 0, 1);
       if (c.kind === 'pad' && plain) TRTMP.copy(c.col);
       else TRTMP.copy(TRWHITE).lerp(c.col, k);
       topM.color.copy(TRTMP).multiplyScalar(0.3);
@@ -688,10 +688,10 @@
     var cap = new THREE.Mesh(new THREE.BoxGeometry(82.9 * DPX, 0.008, 43 * DPX), capM);
     cap.castShadow = true;
     g.add(cap);
-    var stripe = new THREE.Mesh(new THREE.BoxGeometry(83.6 * DPX, 0.0082, 9.1 * DPX), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(83.6 * DPX, 0.0082, 9.1 * DPX), new THREE.MeshBasicMaterial({ color: 0x000000 }));
     stripe.position.z = 1.15 * DPX;
     cap.add(stripe);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.026, zBot - zTop + 0.03), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.026, zBot - zTop + 0.03), HITMAT);
     hit.position.set(0, 0.012, (zTop + zBot) / 2);
     g.add(hit);
     var c = {
@@ -753,7 +753,10 @@
     g.position.set(lx(2783.2), 0, lz(1434.2));
     TRG.add(g);
     function ring(r0, r1, col, y) {
-      var m = new THREE.Mesh(new THREE.RingGeometry(r0 * DPX, r1 * DPX, 12, 1, Math.PI / 12), new THREE.MeshBasicMaterial({ color: col }));
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(r0 * DPX, r1 * DPX, 12, 1, Math.PI / 12),
+        new THREE.MeshBasicMaterial({ color: col })
+      );
       m.rotation.x = -Math.PI / 2;
       m.position.y = y;
       m.userData.noShadow = true;
@@ -761,7 +764,7 @@
       return m;
     }
     ring(118, 150.5, 0x000000, 0.0008);
-    var red = ring(122.5, 147.5, 0xff4f66, 0.0012);
+    const red = ring(122.5, 147.5, 0xff4f66, 0.0012);
     return { mat: red.material };
   })();
 
@@ -807,7 +810,7 @@
     [1686.0, 0xffffff]
   ].map(function (b) {
     /* the bar under pads 1-8 or 9-16: green under the half the number keys write */
-    var m = new THREE.Mesh(new THREE.BoxGeometry(1199 * DPX, 0.0016, 8 * DPX), new THREE.MeshBasicMaterial({ color: b[1] }));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1199 * DPX, 0.0016, 8 * DPX), new THREE.MeshBasicMaterial({ color: b[1] }));
     m.position.set(lx(b[0] + 599.5), 0.0008, lz(2197.1));
     m.userData.noShadow = true;
     TRG.add(m);
@@ -824,11 +827,11 @@
   tempoT.minFilter = THREE.LinearFilter;
   tempoT.magFilter = THREE.LinearFilter;
   (function () {
-    var d = new THREE.Mesh(new THREE.PlaneGeometry(391 * DPX, 240 * DPX), new THREE.MeshBasicMaterial({ map: dispT }));
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(391 * DPX, 240 * DPX), new THREE.MeshBasicMaterial({ map: dispT }));
     d.rotation.x = -Math.PI / 2;
     d.position.set(lx(2785.5), 0.0006, lz(339));
     TRG.add(d);
-    var t = new THREE.Mesh(new THREE.PlaneGeometry(196 * DPX, 101 * DPX), new THREE.MeshBasicMaterial({ map: tempoT }));
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(196 * DPX, 101 * DPX), new THREE.MeshBasicMaterial({ map: tempoT }));
     t.rotation.x = -Math.PI / 2;
     t.position.set(lx(2789.35), 0.0006, lz(1115.7));
     TRG.add(t);

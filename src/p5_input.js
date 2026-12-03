@@ -12,12 +12,12 @@
     cam.x = clamp(cam.x, ROOM.x0 + R, ROOM.x1 - R);
     cam.z = clamp(cam.z, ROOM.z0 + R, ROOM.z1 - R);
     BLOCKS.forEach(function (b) {
-      var x0 = b[0] - R,
+      const x0 = b[0] - R,
         x1 = b[1] + R,
         z0 = b[2] - R,
         z1 = b[3] + R;
       if (cam.x > x0 && cam.x < x1 && cam.z > z0 && cam.z < z1) {
-        var dx = Math.min(cam.x - x0, x1 - cam.x),
+        const dx = Math.min(cam.x - x0, x1 - cam.x),
           dz = Math.min(cam.z - z0, z1 - cam.z);
         if (dx < dz) cam.x = cam.x - x0 < x1 - cam.x ? x0 : x1;
         else cam.z = cam.z - z0 < z1 - cam.z ? z0 : z1;
@@ -330,7 +330,7 @@
       box = new THREE.Box3(),
       sz = new THREE.Vector3();
     Object.keys(DEVS).forEach(function (k) {
-      var g = DEVS[k].g;
+      const g = DEVS[k].g;
       if (!g || seen.indexOf(g) >= 0) return;
       seen.push(g);
       var det = new THREE.Group(),
@@ -358,15 +358,15 @@
     });
   })();
   function lodUpdate() {
-    var c = camera.position;
-    for (var i = 0; i < LOD.length; i++) {
-      var L = LOD[i],
+    const c = camera.position;
+    for (let i = 0; i < LOD.length; i++) {
+      const L = LOD[i],
         dx = c.x - L.p.x,
         dy = c.y - L.p.y,
         dz = c.z - L.p.z,
         front = dx * L.n.x + dy * L.n.y + dz * L.n.z,
         d2 = dx * dx + dy * dy + dz * dz;
-      var on = (mode === 'tr' && LEAN.g === L.g) || (front > (L.on ? -0.3 : -0.2) && d2 < (L.on ? 64 : 56)); // in front of the panel (with a margin for knobs seen edge-on) and within 8 m
+      const on = (mode === 'tr' && LEAN.g === L.g) || (front > (L.on ? -0.3 : -0.2) && d2 < (L.on ? 64 : 56)); // in front of the panel (with a margin for knobs seen edge-on) and within 8 m
       if (on !== L.on) {
         L.on = on;
         L.det.visible = on;
@@ -384,7 +384,7 @@
     var by = [];
     Object.keys(DEVS).forEach(function (k) {
       if (k === 'mf' || k === 'pf' || k === 'bz') return;
-      var g = DEVS[k].g;
+      const g = DEVS[k].g;
       if (!g) return;
       var pos = new THREE.Vector3();
       g.getWorldPosition(pos);
@@ -395,7 +395,7 @@
           if (!t || !t.image || !t.image.getContext || t.image.width * t.image.height < 1e6)
             return; /* a painted panel of a megapixel or more */
           var E = null;
-          for (var i = 0; i < by.length; i++) if (by[i].big === t) E = by[i];
+          for (let i = 0; i < by.length; i++) if (by[i].big === t) E = by[i];
           if (!E) {
             E = { big: t, small: null, cv: null, ver: -1, mats: [], at: [], far: false };
             by.push(E);
@@ -419,21 +419,21 @@
     if (now - texLodAt < 250) return;
     texLodAt = now;
     if (!TEXLOD.length) texLodBuild();
-    var c = camera.position;
-    for (var i = 0; i < TEXLOD.length; i++) {
-      var E = TEXLOD[i],
+    const c = camera.position;
+    for (let i = 0; i < TEXLOD.length; i++) {
+      let E = TEXLOD[i],
         d2 = 1e9;
-      for (var j = 0; j < E.at.length; j++) {
-        var q = E.at[j],
+      for (let j = 0; j < E.at.length; j++) {
+        const q = E.at[j],
           dx = c.x - q.x,
           dy = c.y - q.y,
           dz = c.z - q.z;
         d2 = Math.min(d2, dx * dx + dy * dy + dz * dz);
       }
-      var far = !SPEC.on && d2 > (E.far ? 3.6 : 5.3); /* out past 2.3 m, back in under 1.9 m, so it does not flap at the edge */
+      const far = !SPEC.on && d2 > (E.far ? 3.6 : 5.3); /* out past 2.3 m, back in under 1.9 m, so it does not flap at the edge */
       if (far && (!E.far || E.ver !== E.big.version)) {
         /* going far, or the panel was repainted while far: make the small copy afresh */
-        var im = E.big.image,
+        const im = E.big.image,
           k = Math.min(1, 1024 / Math.max(im.width, im.height));
         if (!E.cv) {
           E.cv = mk(Math.max(1, Math.round(im.width * k)), Math.max(1, Math.round(im.height * k)));
@@ -446,7 +446,7 @@
           E.small.wrapS = E.big.wrapS;
           E.small.wrapT = E.big.wrapT;
         }
-        var g2 = E.cv.getContext('2d');
+        const g2 = E.cv.getContext('2d');
         g2.clearRect(0, 0, E.cv.width, E.cv.height);
         g2.drawImage(im, 0, 0, E.cv.width, E.cv.height);
         E.small.needsUpdate = true;
@@ -472,7 +472,7 @@
     snHelpPlace();
   }
   function snHelpPlace() {
-    var sn = !!LEAN && /^sn\d/.test(LEAN.key),
+    const sn = !!LEAN && /^sn\d/.test(LEAN.key),
       tr = LEAN === DEVS.tr,
       on = SNHELP && mode === 'tr' && (sn || tr);
     snHelpEl.hidden = !on;
@@ -483,7 +483,7 @@
     else snHelpV.set(lx(0), 0, lz(0));
     LEAN.g.localToWorld(snHelpV);
     snHelpV.project(camera); /* the plate's top left corner, on the screen */
-    var r = canvas.getBoundingClientRect(),
+    const r = canvas.getBoundingClientRect(),
       x = r.left + ((snHelpV.x + 1) / 2) * r.width,
       y = r.top + ((1 - snHelpV.y) / 2) * r.height,
       w = snHelpEl.offsetWidth;
@@ -491,7 +491,7 @@
     /* clear of the Serpent's frame, which is wider than its plate */ snHelpEl.style.top = Math.max(8, Math.round(y)) + 'px';
   }
   function trPose(eye, look) {
-    var d = LEAN.d * Math.max(1, LEAN.asp / camera.aspect);
+    const d = LEAN.d * Math.max(1, LEAN.asp / camera.aspect);
     eye.set(0, d, (LEAN.off * d) / 0.7);
     LEAN.g.localToWorld(eye);
     look.set(0, 0, LEAN.lookz);
@@ -501,7 +501,7 @@
     var best = null,
       bd = 1.5;
     Object.keys(DEVS).forEach(function (k) {
-      var D = DEVS[k],
+      const D = DEVS[k],
         d = Math.hypot(cam.x - D.stand.x, cam.z - D.stand.z);
       if (d < bd) {
         bd = d;
@@ -511,11 +511,11 @@
     return best;
   }
   function devOf(hit) {
-    var u = hit.object.userData;
+    const u = hit.object.userData;
     return DEVS[(u.ctl && u.ctl.dev) || u.dev || 'tr'];
   }
   function enterTR(dev) {
-    var D = typeof dev === 'string' ? DEVS[dev] : dev;
+    const D = typeof dev === 'string' ? DEVS[dev] : dev;
     if (mode !== 'walk' || !D) return;
     if (MP.guest) {
       MP.guestSay();
@@ -556,7 +556,7 @@
   }
   function switchLean(dev) {
     // hop straight from one instrument to another without stepping back
-    var D = typeof dev === 'string' ? DEVS[dev] : dev;
+    const D = typeof dev === 'string' ? DEVS[dev] : dev;
     if (!D) return false;
     if (mode !== 'tr') {
       enterTR(D);
@@ -623,10 +623,10 @@
   var LASTSN = {}; // per synth, the sequencer you last came from
   function swapLean() {
     // Q: between a synth and the sequencer that plays it
-    var i, S;
+    let i, S;
     if (LEAN.key.indexOf('sn') === 0) {
       for (i = 0; i < SNAKES.length; i++) if (SNAKES[i].key === LEAN.key) S = SNAKES[i];
-      var dk = S && SNDEV[S.SN.out];
+      const dk = S && SNDEV[S.SN.out];
       if (!dk) {
         toast('Set INST on this sequencer first');
         return;
@@ -636,7 +636,7 @@
       toast(DEVS[dk].name.charAt(0).toUpperCase() + DEVS[dk].name.slice(1) + ' · Q goes back to its sequencer');
       return;
     }
-    var want = LASTSN[LEAN.key],
+    let want = LASTSN[LEAN.key],
       pick = null;
     for (i = 0; i < SNAKES.length; i++) {
       S = SNAKES[i];
@@ -679,7 +679,7 @@
     refreshLockUi();
     if (relock && !lockFailed) {
       try {
-        var p = canvas.requestPointerLock();
+        const p = canvas.requestPointerLock();
         if (p && p.catch)
           p.catch(function () {
             relock = false;
@@ -706,14 +706,14 @@
   function aim(at) {
     ray.setFromCamera(at || CENTER, camera);
     ray.far = 30;
-    var hits = ray.intersectObjects(solids, false);
+    const hits = ray.intersectObjects(solids, false);
     return hits.length ? hits[0] : null;
   }
   function iaOf(hit) {
     return hit ? hit.object.userData.ia : null;
   }
   function ndcOf(e) {
-    var r = canvas.getBoundingClientRect();
+    const r = canvas.getBoundingClientRect();
     return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   }
   function centred() {
@@ -731,14 +731,14 @@
       : null;
   }
   function labelFor(hit) {
-    var ia = iaOf(hit);
+    const ia = iaOf(hit);
     if (!ia || SPEC.on) return null;
     if (ia === 'ctl' || ia === 'trbody') {
-      var c = ia === 'ctl' ? ctlOf(hit) : null;
+      const c = ia === 'ctl' ? ctlOf(hit) : null;
       if (c) return labelOf(c);
       if (hit.distance > REACH) return 'Get closer';
       if (mode === 'tr') return null;
-      var nm = devOf(hit).name;
+      let nm = devOf(hit).name;
       nm = nm.charAt(0).toUpperCase() + nm.slice(1);
       return touchOnly
         ? 'Tap to lean over the ' + devOf(hit).name
@@ -772,7 +772,7 @@
         SNLEARN(c);
         if (!SNLEARN) return;
       } // a sequencer is listening: clicking the control is enough to pick it
-      var tNow = performance.now(),
+      const tNow = performance.now(),
         dbl = e.detail >= 2 || (startCtl.last === c && tNow - startCtl.at < 400);
       startCtl.last = c;
       startCtl.at = tNow; /* a pointerdown carries no click count, so two presses on the same control within 0.4 s are counted here */
@@ -806,18 +806,18 @@
     }
   }
   function moveCtl(e) {
-    var c = drag.c;
+    const c = drag.c;
     if (c.scrub) {
-      var mv = locked ? e.movementY || 0 : e.clientY - drag.py;
+      const mv = locked ? e.movementY || 0 : e.clientY - drag.py;
       drag.py = e.clientY;
       if (Math.abs(e.clientY - drag.y) > 3 || Math.abs(mv) > 3) drag.moved = true;
       c.scrub(-mv);
       return;
     }
-    var dy = locked ? (drag.acc += e.movementY || 0) : e.clientY - drag.y;
+    const dy = locked ? (drag.acc += e.movementY || 0) : e.clientY - drag.y;
     if (Math.abs(dy) > 3) drag.moved = true;
     if (c.endless) {
-      var n = Math.trunc(-dy / 12);
+      const n = Math.trunc(-dy / 12);
       if (n !== drag.clicks) {
         turnCtl(c, n - drag.clicks);
         drag.clicks = n;
@@ -826,7 +826,7 @@
   }
   function endCtl(cancel) {
     if (drag) {
-      var d = drag;
+      const d = drag;
       drag = null;
       canvas.className = '';
       pointer.has = false;
@@ -850,7 +850,7 @@
   function requestLock() {
     if (!lockApi) return false;
     try {
-      var p = canvas.requestPointerLock();
+      const p = canvas.requestPointerLock();
       if (p && p.catch) p.catch(lockRefused);
       return true;
     } catch (e) {
@@ -890,7 +890,7 @@
       !started;
   }
   function act(hit, byTouch) {
-    var ia = iaOf(hit);
+    const ia = iaOf(hit);
     if (!ia) return;
     if (MP.guest && ia !== 'floor' && ia !== 'couch' && ia !== 'stickers' && ia !== 'wall') {
       if (ia === 'ctl' || ia === 'trbody') MP.guestSay();
@@ -945,13 +945,13 @@
       if (!SPEC.on) MP.ping();
       return;
     }
-    var isMouse = e.pointerType === 'mouse';
+    const isMouse = e.pointerType === 'mouse';
     pointer.mouse = isMouse;
-    var h = centred() ? aim() : aim(ndcOf(e)),
+    const h = centred() ? aim() : aim(ndcOf(e)),
       c = e.button === 0 ? ctlOf(h) : null;
     if (c && (e.ctrlKey || e.metaKey) && (c.cell != null || c.gate != null) && DEVH[c.dev] && DEVH[c.dev].noteGrab && !MP.guest) {
       /* Ctrl (or Cmd) and drag: carry a sequencer's note to another step */
-      var gi = c.cell != null ? c.cell : c.gate;
+      const gi = c.cell != null ? c.cell : c.gate;
       if (DEVH[c.dev].noteGrab(gi)) {
         noteDrag = { dev: c.dev, from: gi };
         try {
@@ -984,7 +984,7 @@
     look = { x: e.clientX, y: e.clientY, yaw: cam.ty, pitch: cam.tp, moved: false, hit: h };
   });
   canvas.addEventListener('pointermove', function (e) {
-    var r = canvas.getBoundingClientRect(),
+    const r = canvas.getBoundingClientRect(),
       isMouse = e.pointerType === 'mouse';
     pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
     pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
@@ -992,7 +992,7 @@
     pointer.cy = e.clientY;
     pointer.in = true;
     pointer.mouse = isMouse;
-    var dx = pointer.has ? e.clientX - pointer.lx : 0,
+    let dx = pointer.has ? e.clientX - pointer.lx : 0,
       dy = pointer.has ? e.clientY - pointer.ly : 0;
     pointer.lx = e.clientX;
     pointer.ly = e.clientY;
@@ -1003,7 +1003,7 @@
     }
     if (pressed && (pressed.kind === 'key' || pressed.touch) && mode === 'tr') {
       // slide across the keys or the touch pads
-      var kc = ctlOf(aim(new THREE.Vector2(pointer.x, pointer.y)));
+      const kc = ctlOf(aim(new THREE.Vector2(pointer.x, pointer.y)));
       if (kc && kc !== pressed && kc.kind === pressed.kind && kc.dev === pressed.dev && kc.sh == null) {
         release(pressed);
         pressed = kc;
@@ -1015,7 +1015,7 @@
     if (mode !== 'walk') return;
     if (locked) {
       // captured: moving the mouse turns your head
-      var k = 0.0023 * OPT.sens;
+      const k = 0.0023 * OPT.sens;
       dx = e.movementX || 0;
       dy = e.movementY || 0;
       cam.ty -= dx * k;
@@ -1027,7 +1027,7 @@
       return;
     }
     if (look) {
-      var kk = 2.6 / r.height,
+      const kk = 2.6 / r.height,
         ddx = e.clientX - look.x,
         ddy = e.clientY - look.y;
       if (Math.abs(ddx) + Math.abs(ddy) > 6) look.moved = true;
@@ -1042,7 +1042,7 @@
   });
   function pointerDone() {
     if (noteDrag) {
-      var nd = noteDrag,
+      const nd = noteDrag,
         tc = ctlOf(curAim());
       noteDrag = null;
       DEVH[nd.dev].noteMove(nd.from, tc && tc.dev === nd.dev ? (tc.cell != null ? tc.cell : tc.gate != null ? tc.gate : -1) : -1);
@@ -1077,7 +1077,7 @@
     'wheel',
     function (e) {
       if (MP.guest) return;
-      var c = ctlOf(curAim());
+      const c = ctlOf(curAim());
       if (c && c.wheel) {
         if (c.wheel(c, e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY)) e.preventDefault();
         return;
@@ -1085,14 +1085,14 @@
       if (!c || (c.kind !== 'knob' && c.kind !== 'fader')) return;
       e.preventDefault();
       unlock();
-      var dy0 = e.deltaY || e.deltaX,
+      const dy0 = e.deltaY || e.deltaX,
         dy = e.deltaMode === 1 ? dy0 * 33 : dy0; // with Shift held most browsers report the wheel sideways
       if (wheelOn !== c) {
         wheelOn = c;
         wheelAcc = 0;
       }
       if (c.endless || c.detents) {
-        var n;
+        let n;
         if (Math.abs(dy) >= 50 && c.dev !== 'mf') {
           n = dy > 0 ? 1 : -1;
           wheelAcc = 0;
@@ -1103,7 +1103,7 @@
           wheelAcc -= n * 50;
         } /* a trackpad's small movements add up */
         if (e.shiftKey && c.cell != null && c.detents === 83) {
-          var oc = Math.round(c.v * 83) - (n > 0 ? 12 : -12);
+          const oc = Math.round(c.v * 83) - (n > 0 ? 12 : -12);
           if (oc >= 0 && oc <= 83) setCtl(c, oc / 83);
           return;
         } /* a sequencer's note with Shift: an octave at a time */
@@ -1115,7 +1115,7 @@
   );
 
   document.addEventListener('keydown', function (e) {
-    var tag = (e.target && e.target.tagName) || '',
+    const tag = (e.target && e.target.tagName) || '',
       k = e.key.toLowerCase();
     if (e.key === 'Enter' && tag !== 'BUTTON') {
       e.preventDefault();
@@ -1182,7 +1182,7 @@
         return;
       }
       if (LEAN === DEVS.mx) {
-        var mi = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'].indexOf(e.code);
+        let mi = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0'].indexOf(e.code);
         if (mi < 0) mi = '1234567890'.indexOf(e.key);
         if (mi >= 0 && !e.repeat) {
           if (e.shiftKey) mxSolo(mi);
@@ -1194,13 +1194,13 @@
         // a Snake: 1-8 switch gates 1-8, with Shift gates 9-16
         if ((e.ctrlKey || e.metaKey) && k === 'z') {
           e.preventDefault();
-          if (!e.repeat) for (var ui = 0; ui < SNAKES.length; ui++) if (SNAKES[ui].key === LEAN.key) SNAKES[ui].undo();
+          if (!e.repeat) for (let ui = 0; ui < SNAKES.length; ui++) if (SNAKES[ui].key === LEAN.key) SNAKES[ui].undo();
           return;
         } // Ctrl+Z undoes, on this Snake only
         if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'c' || k === 'v')) {
           e.preventDefault();
           if (!e.repeat)
-            for (var ci = 0; ci < SNAKES.length; ci++)
+            for (let ci = 0; ci < SNAKES.length; ci++)
               if (SNAKES[ci].key === LEAN.key) {
                 if (k === 'c') SNAKES[ci].copyPage();
                 else SNAKES[ci].pastePage();
@@ -1208,10 +1208,10 @@
           return;
         } // Ctrl+C / Ctrl+V: copy the page being shown, paste it on the other page or on another Snake
         if (e.ctrlKey || e.metaKey || e.altKey) return; // every other shortcut is the browser's (Ctrl+R reloads, as usual)
-        var gi = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8'].indexOf(e.code);
+        let gi = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8'].indexOf(e.code);
         if (gi < 0 && !e.shiftKey) gi = '12345678'.indexOf(e.key);
         if (gi >= 0 && !e.repeat) {
-          var gc = CT[LEAN.key + '_g' + (gi + (e.shiftKey ? 8 : 0))];
+          const gc = CT[LEAN.key + '_g' + (gi + (e.shiftKey ? 8 : 0))];
           if (gc) {
             press(gc);
             release(gc);
@@ -1233,7 +1233,7 @@
           /* Ctrl+C copies the variation being edited; go to another (A-H, Shift+1-8, even another pattern) and Ctrl+V lays it in. The COPY button works as before */
           e.preventDefault();
           if (e.repeat) return;
-          var VL = 'ABCDEFGH';
+          const VL = 'ABCDEFGH';
           if (k === 'c') {
             M.clip = JSON.stringify(editV());
             M.clipFrom = M.fillEdit ? 'FILL' : VL[M.editVar];
@@ -1247,7 +1247,7 @@
           }
           return;
         }
-        var evi = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8'].indexOf(e.code);
+        const evi = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8'].indexOf(e.code);
         if (e.shiftKey && evi >= 0) {
           e.preventDefault();
           if (!e.repeat) {
@@ -1270,7 +1270,7 @@
           }
           return;
         } /* Shift + 1-8: pick which variation (A-H) the steps edit, without touching what is chained to play */
-        var ti = '1234567890-'.indexOf(e.key);
+        const ti = '1234567890-'.indexOf(e.key);
         if (ti < 0 || e.repeat) return;
         if (M.mode === 'instplay' || M.mode === 'instrec')
           hit(ti); // playing: each key is a drum
@@ -1278,10 +1278,10 @@
         return;
       }
       if (LEAN === DEVS.ec) {
-        var si = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+        let si = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
         if (si < 0 && !e.shiftKey) si = '1234'.indexOf(e.key);
         if (si >= 0 && !e.repeat && !(e.ctrlKey || e.metaKey || e.altKey)) {
-          var sb = CT['scslot' + si];
+          const sb = CT['scslot' + si];
           if (sb) {
             press(sb);
             release(sb);
@@ -1303,7 +1303,7 @@
       return;
     }
     if (k === 'e' && !e.repeat) {
-      var hp = curAim(),
+      const hp = curAim(),
         ia = iaOf(hp),
         nd = nearDev();
       if (hp && ia === 'couch' && hp.distance <= REACH) {
@@ -1311,7 +1311,7 @@
         return;
       }
       if (!(hp && (ia === 'ctl' || ia === 'trbody') && hp.distance <= REACH) && !nd) {
-        var sn = seatNear(null, 1.3);
+        const sn = seatNear(null, 1.3);
         if (sn >= 0) {
           sitDown(sn);
           return;
@@ -1349,7 +1349,7 @@
     }
   });
   document.addEventListener('keyup', function (e) {
-    var k = e.key.toLowerCase();
+    const k = e.key.toLowerCase();
     keys[k] = false;
     mfKbUp(k);
     bsKbUp(k);
@@ -1384,7 +1384,7 @@
     if (AU.out) AU.out.gain.value = muted ? 0 : OPT.vol;
     store('jambutek-muted', muted ? '1' : '0');
     paintMute();
-    var ma = MP.menuAudio && MP.menuAudio();
+    const ma = MP.menuAudio && MP.menuAudio();
     if (ma) ma.muted = muted;
   });
   paintMute();
@@ -1407,15 +1407,15 @@
   function hintBuild() {
     var g = new THREE.Group(),
       mat = new THREE.MeshBasicMaterial({ color: 0x4dff7a, depthTest: false, depthWrite: false, transparent: true, opacity: 0.95 });
-    var head = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.1, 4), mat);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.1, 4), mat);
     head.rotation.x = Math.PI;
     head.position.y = 0.05;
-    var shaft = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.11, 0.032), mat);
+    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.11, 0.032), mat);
     shaft.position.y = 0.155;
-    var c = document.createElement('canvas');
+    const c = document.createElement('canvas');
     c.width = 512;
     c.height = 160;
-    var x = c.getContext('2d');
+    const x = c.getContext('2d');
     x.fillStyle = 'rgba(6,10,8,.82)';
     x.fillRect(0, 0, 512, 160);
     x.strokeStyle = '#4DFF7A';
@@ -1426,16 +1426,16 @@
     x.textBaseline = 'middle';
     x.font = "bold 84px 'Anton', Impact, 'Arial Narrow', sans-serif";
     x.fillText('PRESS PLAY', 256, 86);
-    var tex = new THREE.CanvasTexture(c);
+    const tex = new THREE.CanvasTexture(c);
     tex.minFilter = THREE.LinearFilter;
-    var tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+    const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
     tag.scale.set(0.4, 0.125, 1);
     tag.position.y = 0.3;
     [head, shaft, tag].forEach(function (o) {
       o.renderOrder = 60;
       g.add(o);
     });
-    var ring = new THREE.Mesh(
+    const ring = new THREE.Mesh(
       new THREE.RingGeometry(0.03, 0.038, 24),
       new THREE.MeshBasicMaterial({ color: 0x4dff7a, depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide })
     );
@@ -1456,21 +1456,21 @@
       }
       return;
     }
-    var show = !MP.lobbyOpen && !SPEC.on && CT.start && CT.start.m && (mode !== 'tr' || (LEAN && LEAN.key === 'tr'));
+    const show = !MP.lobbyOpen && !SPEC.on && CT.start && CT.start.m && (mode !== 'tr' || (LEAN && LEAN.key === 'tr'));
     if (!show) {
       if (HINT.g) HINT.g.visible = HINT.ring.visible = false;
       return;
     }
     if (!HINT.g) hintBuild();
     CT.start.m.getWorldPosition(HINT.p);
-    var d = camera.position.distanceTo(HINT.p),
+    const d = camera.position.distanceTo(HINT.p),
       s = clamp(0.1 + d * 0.62, 0.32, 1.9), // sized by how far the eye is, so it stays modest when leaned over the drum machine
       b = Math.sin(now * 0.005);
     HINT.g.visible = HINT.ring.visible = true;
     HINT.g.position.set(HINT.p.x, HINT.p.y + 0.035 + (0.03 + b * 0.022) * s, HINT.p.z);
     HINT.g.scale.setScalar(s);
     HINT.g.children[0].rotation.y = HINT.g.children[1].rotation.y = now * 0.003;
-    var rp = (now * 0.0012) % 1;
+    const rp = (now * 0.0012) % 1;
     HINT.ring.position.set(HINT.p.x, HINT.p.y + 0.012, HINT.p.z);
     HINT.ring.scale.setScalar(0.7 + rp * 1.8);
     HINT.ring.material.opacity = 1 - rp;
@@ -1483,12 +1483,12 @@
       fpsN = 0;
       fpsAt = now;
     }
-    var dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    var tsec = now / 1000;
+    const tsec = now / 1000;
 
     if (mode === 'walk') {
-      var mv = 0,
+      let mv = 0,
         st = 0,
         turn = 0;
       if (keys.w || keys.arrowup) mv += 1;
@@ -1510,42 +1510,42 @@
         cam.z = SPEC.z;
       }
       if (mv || st) {
-        var sp = (crouch.on ? 1.0 : running ? 3.3 : 2.1) * dt,
+        const sp = (crouch.on ? 1.0 : running ? 3.3 : 2.1) * dt,
           fy = cam.yaw;
         cam.x += (-Math.sin(fy) * mv + Math.cos(fy) * st) * sp;
         cam.z += (-Math.cos(fy) * mv - Math.sin(fy) * st) * sp;
       } else if (cam.walkTo) {
-        var wx = cam.walkTo.x - cam.x,
+        const wx = cam.walkTo.x - cam.x,
           wz = cam.walkTo.z - cam.z,
           wd = Math.hypot(wx, wz);
         if (wd < 0.5) cam.walkTo = null;
         else {
-          var ws = Math.min(wd - 0.45, 2.1 * dt);
+          const ws = Math.min(wd - 0.45, 2.1 * dt);
           cam.x += (wx / wd) * ws;
           cam.z += (wz / wd) * ws;
-          var want = Math.atan2(-wx, -wz),
+          const want = Math.atan2(-wx, -wz),
             dy0 = ((((want - cam.ty + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
           cam.ty += dy0 * (1 - Math.exp(-dt * 4));
         }
       }
       if (cam.homing) {
-        var hk = 1 - Math.exp(-dt * 3.2);
+        const hk = 1 - Math.exp(-dt * 3.2);
         cam.x = lerp(cam.x, HOME.x, hk);
         cam.z = lerp(cam.z, HOME.z, hk);
-        var dyaw = ((((HOME.yaw - cam.ty + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
+        const dyaw = ((((HOME.yaw - cam.ty + Math.PI) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) - Math.PI;
         cam.ty += dyaw * hk;
         cam.tp = lerp(cam.tp, HOME.pitch, hk);
         if (Math.abs(cam.x - HOME.x) + Math.abs(cam.z - HOME.z) + Math.abs(dyaw) < 0.01) cam.homing = false;
       }
       if (!SPEC.on) collide();
-      var ck = locked ? 1 : 1 - Math.exp(-dt * 12);
+      const ck = locked ? 1 : 1 - Math.exp(-dt * 12);
       cam.yaw = lerp(cam.yaw, cam.ty, ck);
       cam.pitch = lerp(cam.pitch, cam.tp, ck);
     }
 
     sitTick(dt);
-    var moving = (keys.w || keys.s || keys.a || keys.d || cam.walkTo) && mode === 'walk' && !SIT.on;
-    var bob = reduce ? 0 : moving ? Math.sin(tsec * 9) * 0.018 : Math.sin(tsec * 1.1) * 0.006;
+    const moving = (keys.w || keys.s || keys.a || keys.d || cam.walkTo) && mode === 'walk' && !SIT.on;
+    const bob = reduce ? 0 : moving ? Math.sin(tsec * 9) * 0.018 : Math.sin(tsec * 1.1) * 0.006;
     crouch.k = lerp(crouch.k, crouch.on && mode === 'walk' ? 1 : 0, 1 - Math.exp(-dt * 10));
     if (JUMP.y > 0 || JUMP.v > 0) {
       JUMP.v -= 9.8 * dt;
@@ -1555,23 +1555,23 @@
         JUMP.v = 0;
       }
     }
-    var ex = cam.x,
+    let ex = cam.x,
       ey = EYE - crouch.k * 0.62 + JUMP.y + bob,
       ez = cam.z;
     if (SIT.k > 0.002) {
-      var sk = smooth(SIT.k),
+      const sk = smooth(SIT.k),
         SS = SEATS[SIT.seat];
       ey = lerp(ey, SITEYE, sk);
       ex += SS.dx * 0.1 * sk;
       ez += SS.dz * 0.1 * sk;
     } // seated: the eye drops to head height on the couch
-    var lx2 = ex - Math.sin(cam.yaw) * Math.cos(cam.pitch),
+    let lx2 = ex - Math.sin(cam.yaw) * Math.cos(cam.pitch),
       ly2 = ey + Math.sin(cam.pitch),
       lz2 = ez - Math.cos(cam.yaw) * Math.cos(cam.pitch);
     trBlend = lerp(trBlend, mode === 'tr' ? 1 : 0, 1 - Math.exp(-dt * 5));
     if (trBlend > 0.001) {
       trPose(eyeV, lookV);
-      var tk = smooth(trBlend);
+      const tk = smooth(trBlend);
       ex = lerp(ex, eyeV.x, tk);
       ey = lerp(ey, eyeV.y, tk);
       ez = lerp(ez, eyeV.z, tk);
@@ -1582,7 +1582,7 @@
     LOOKUP.k = lerp(LOOKUP.k, LOOKUP.on && mode === 'tr' ? 1 : 0, 1 - Math.exp(-dt * 7));
     if (mode !== 'tr') LOOKUP.on = false;
     if (LOOKUP.k > 0.002) {
-      var uy = LEAN.yaw + LOOKUP.yaw,
+      const uy = LEAN.yaw + LOOKUP.yaw,
         up = -0.05 + LOOKUP.pitch,
         uk = smooth(LOOKUP.k),
         ud = 0.8; // the eye stays over the machine; only where it looks changes
@@ -1591,12 +1591,12 @@
       lz2 = lerp(lz2, ez - Math.cos(uy) * Math.cos(up) * ud, uk);
     }
     if (SPEC.on) {
-      var sy = SPEC.y - ey;
+      const sy = SPEC.y - ey;
       ey += sy;
       ly2 += sy;
     }
     if (MP.lobbyOpen) {
-      var oa = now * 0.000045,
+      const oa = now * 0.000045,
         orr = 3.3;
       ex = RIG.x + Math.sin(oa) * orr;
       ez = RIG.z + Math.cos(oa) * orr;
@@ -1605,12 +1605,12 @@
       ly2 = 1.0;
       lz2 = RIG.z;
     } // behind the lobby the view circles the rig slowly      // a spectator camera: same look, fixed height
-    var k3 = MP.view3(dt); // an emote is playing: step back and look at yourself
-    var xh3 = k3 > 0.15 ? '0' : '';
+    const k3 = MP.view3(dt); // an emote is playing: step back and look at yourself
+    const xh3 = k3 > 0.15 ? '0' : '';
     if (xhEl3.style.opacity !== xh3) xhEl3.style.opacity = xh3; // no crosshair or labels over your own back
     if (k3 > 0) {
-      var yw3 = SIT.on ? SEATS[SIT.seat].yaw + Math.PI + 0.4 : cam.yaw; // seated, the view steps out in front of the couch (behind you is the wall) and looks back at you
-      var p3 = SIT.on ? -0.2 : clamp(cam.pitch - 0.22, -1.2, 0.45),
+      const yw3 = SIT.on ? SEATS[SIT.seat].yaw + Math.PI + 0.4 : cam.yaw; // seated, the view steps out in front of the couch (behind you is the wall) and looks back at you
+      let p3 = SIT.on ? -0.2 : clamp(cam.pitch - 0.22, -1.2, 0.45),
         tx3 = cam.x,
         ty3 = SIT.on ? 0.95 : 1.15 - crouch.k * 0.4 + JUMP.y,
         tz3 = cam.z,
@@ -1622,9 +1622,9 @@
       lookV.set(bx, by, bz).normalize();
       ray.set(eyeV, lookV);
       ray.far = d3 + 0.25;
-      var h3 = ray.intersectObjects(solids, false);
+      const h3 = ray.intersectObjects(solids, false);
       if (h3.length) d3 = clamp(h3[0].distance - 0.25, 0.7, d3);
-      var cx3 = clamp(tx3 + bx * d3, ROOM.x0 + 0.25, ROOM.x1 - 0.25),
+      const cx3 = clamp(tx3 + bx * d3, ROOM.x0 + 0.25, ROOM.x1 - 0.25),
         cy3 = clamp(ty3 + by * d3, 0.35, ROOM.h - 0.3),
         cz3 = clamp(tz3 + bz * d3, ROOM.z0 + 0.25, ROOM.z1 - 0.25),
         s3 = smooth(k3);
@@ -1636,7 +1636,7 @@
       lz2 = lerp(lz2, tz3, s3);
     }
     hintUpdate(now);
-    var wf = MP.specFov() || baseFov;
+    const wf = MP.specFov() || baseFov;
     if (Math.abs(camera.fov - wf) > 0.01) {
       camera.fov = Math.abs(camera.fov - wf) < 0.3 ? wf : lerp(camera.fov, wf, 1 - Math.exp(-dt * 12));
       camera.updateProjectionMatrix();
@@ -1650,17 +1650,17 @@
     if (SNHELP) snHelpPlace();
 
     /* what the crosshair (or mouse) is on */
-    var cen = centred(),
+    const cen = centred(),
       xs = cen && mode === 'walk';
     if (xh.hidden === xs) xh.hidden = !xs;
-    var ns = mode === 'walk' && Math.hypot(cam.x - RIG.x, cam.z - RIG.z) < 3.7;
+    const ns = mode === 'walk' && Math.hypot(cam.x - RIG.x, cam.z - RIG.z) < 3.7;
     if (ns !== nearSharp) {
       nearSharp = ns;
       resize();
     }
     if (!drag) {
-      var hit = cen ? aim() : pointer.in && !look ? aim(new THREE.Vector2(pointer.x, pointer.y)) : null;
-      var hc = touchOnly && mode === 'walk' ? null : ctlOf(hit),
+      const hit = cen ? aim() : pointer.in && !look ? aim(new THREE.Vector2(pointer.x, pointer.y)) : null;
+      const hc = touchOnly && mode === 'walk' ? null : ctlOf(hit),
         lab = hit ? labelFor(hit) : null,
         scrolly = hc && (hc.kind === 'knob' || hc.kind === 'fader');
       setHover(hc);
@@ -1669,7 +1669,7 @@
         xhLab.textContent = lab || '';
         tip.hidden = true;
       } else {
-        var cls = hc ? (scrolly ? 'grab' : 'point') : '';
+        const cls = hc ? (scrolly ? 'grab' : 'point') : '';
         if (canvas.className !== cls) canvas.className = cls;
         if (lab && !touchOnly && (hc || mode === 'walk')) {
           if (!hc && lab !== 'Get closer' && canvas.className !== 'point') canvas.className = 'point';
@@ -1680,7 +1680,7 @@
         } else tip.hidden = true;
       }
     } else {
-      var dl = labelOf(drag.c);
+      const dl = labelOf(drag.c);
       if (cen) xhLab.textContent = dl;
       else {
         tip.hidden = false;
@@ -1714,14 +1714,14 @@
     var kick = SEQ.kick;
     snLightUpdate(dt);
     monitors.forEach(function (m) {
-      var s = 1 + kick * 0.025;
+      const s = 1 + kick * 0.025;
       m.spk.scale.set(s, s, 1);
-      var q = 0.3 + clamp(kick, 0, 1) * 0.7;
+      const q = 0.3 + clamp(kick, 0, 1) * 0.7;
       m.mat.color.setRGB(q, q, q);
     });
     trLamp.light.intensity = trLamp.base * (1 + kick * 0.08);
-    var lp = reduce ? 1 : logoPower(now);
-    var kp = clamp(kick, 0, 1.2); // the neon jambu pumps with the kick, like the speaker cones
+    const lp = reduce ? 1 : logoPower(now);
+    const kp = clamp(kick, 0, 1.2); // the neon jambu pumps with the kick, like the speaker cones
     logo.face.emissiveIntensity = (0.12 + 0.48 * lp) * (1 + kp * 0.9);
     logo.side.emissiveIntensity = (0.1 + 1.2 * lp) * (1 + kp * 1.1);
     logoGlow.intensity = (0.15 + 1.1 * lp) * (1 + kp * 1.6);
@@ -1730,7 +1730,7 @@
     logo.mesh.scale.setScalar(0.82 * (1 + kp * 0.035));
 
     post.uniforms.time.value = tsec;
-    var dofN = MP.dofNow();
+    const dofN = MP.dofNow();
     post.uniforms.aper.value = lerp(post.uniforms.aper.value, dofN ? dofN.a : 0, 1 - Math.exp(-dt * 10));
     if (dofN) post.uniforms.focus.value = lerp(post.uniforms.focus.value, dofN.f, 1 - Math.exp(-dt * 12));
     post.uniforms.fxScale.value = lerp(1, Math.max(1, post.uniforms.res.value.y / 300), mode === 'tr' ? 1 : 0);
@@ -1746,18 +1746,18 @@
   function shadowEverything() {
     scene.traverse(function (m) {
       if (!m.isMesh || m.userData.noShadow) return;
-      var mats = Array.isArray(m.material) ? m.material : [m.material];
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
       if (
         mats.some(function (x) {
           return !x || x.visible === false || (x.transparent && x.opacity < 0.95 && !x.alphaTest);
         })
       )
         return;
-      var lit = mats.some(function (x) {
+      const lit = mats.some(function (x) {
         return x.isMeshLambertMaterial || x.isMeshPhongMaterial;
       });
       if (m.geometry.boundingSphere === null) m.geometry.computeBoundingSphere();
-      var huge = m.geometry.boundingSphere.radius * Math.max(m.scale.x, m.scale.y, m.scale.z) > 3.5;
+      const huge = m.geometry.boundingSphere.radius * Math.max(m.scale.x, m.scale.y, m.scale.z) > 3.5;
       if (!huge && lit) m.castShadow = true;
       if (lit) m.receiveShadow = true;
     });
@@ -1903,13 +1903,13 @@
       ac = real;
       AU.openHat = null;
       return off.startRendering().then(function (b) {
-        var d = b.getChannelData(0),
+        let d = b.getChannelData(0),
           pk = 0,
           sq = 0,
           bad = 0,
           lastLoud = 0;
-        for (var k = 0; k < d.length; k++) {
-          var a = Math.abs(d[k]);
+        for (let k = 0; k < d.length; k++) {
+          const a = Math.abs(d[k]);
           if (!(a >= 0)) bad++;
           if (a > pk) pk = a;
           sq += a * a;

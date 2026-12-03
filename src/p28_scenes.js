@@ -45,12 +45,12 @@
     store(SCSLOT + i, SCN.raw[i]);
   }
   function scSlotRead(i) {
-    var r = store(SCSLOT + i) || '';
+    const r = store(SCSLOT + i) || '';
     SCN.raw[i] = r;
     SCN.slots[i] = null;
     if (r) {
       try {
-        var o = JSON.parse(r);
+        const o = JSON.parse(r);
         if (o && typeof o === 'object') SCN.slots[i] = o;
       } catch (e) {
         swallow(e);
@@ -60,7 +60,7 @@
   }
   function scMetaRead() {
     try {
-      var s = JSON.parse(store(SCKEY) || 'null');
+      const s = JSON.parse(store(SCKEY) || 'null');
       if (!s || s.v !== 1) return;
       SCN.cur = s.cur >= 0 && s.cur < 4 ? s.cur | 0 : -1;
       SCN.bars = SCBARS.indexOf(s.bars) >= 0 ? s.bars : 4;
@@ -86,7 +86,7 @@
       if (k.indexOf('jambutek-studio-scene') === 0) return;
       if (k === SAVE_KEY) {
         try {
-          var s = JSON.parse(st[k]);
+          const s = JSON.parse(st[k]);
           delete s.PAT;
           delete s.bpm;
           out['tr:m'] = JSON.stringify(s);
@@ -101,7 +101,7 @@
   }
   function scTr(s) {
     // the drum machine's part of a scene: which pattern, the variation chain, mutes, knobs. Never the tempo.
-    var pt = clamp(s.pat | 0, 0, 15);
+    const pt = clamp(s.pat | 0, 0, 15);
     if (pt !== M.pat) {
       M.pat = pt;
       M.nextPat = -1;
@@ -109,13 +109,13 @@
       M.varIx = 0;
       M.editVar = 0;
     }
-    var ev = M.editVar;
+    const ev = M.editVar;
     if (trVars(s)) M.editVar = ev;
     if (Array.isArray(s.mutes) && s.mutes.length === 11) M.mutes = s.mutes.slice();
     M.fxOn = !!s.fxOn;
     M.fillOn = !!s.fillOn;
     Object.keys(s.kn || {}).forEach(function (id) {
-      var c = CT[id],
+      const c = CT[id],
         v = s.kn[id];
       if (c && !c.dev && typeof v === 'number' && Math.abs(c.v - v) > 0.0005) {
         c.v = clamp(v, 0, 1);
@@ -174,11 +174,11 @@
   }
   function scBar() {
     if (!M.playing || !ac) return -1;
-    var sd = stepDur();
+    const sd = stepDur();
     return Math.floor((SEQ.n16 - (SEQ.nextT - ac.currentTime) / sd + 0.3 / sd) / 16);
   } // the bar about to be scheduled
   function scDo(j, mine) {
-    var a = typeof MP !== 'undefined' && MP ? MP.applying : false;
+    const a = typeof MP !== 'undefined' && MP ? MP.applying : false;
     if (typeof MP !== 'undefined' && MP && !mine) MP.applying = true;
     try {
       scApply(SCN.slots[j], mine);
@@ -188,7 +188,7 @@
     /* the scene starts from its own top: the Serpents' patterns from the first one that is on, the drum machine's variation chain from its first variation */
     if (M.playing) {
       SCN.base = Math.round(SEQ.n16 / 16);
-      var half = Math.max(1, playV().last) / 2;
+      const half = Math.max(1, playV().last) / 2;
       if (SEQ.step >= half) SEQ.top = true;
       else {
         SEQ.top = false;
@@ -246,7 +246,7 @@
       SCN.hold = { c: c, t0: performance.now(), done: false };
       return;
     }
-    var j = c.slot,
+    const j = c.slot,
       has = !!SCN.slots[j];
     if (SCN.copy === 1) {
       if (!has) {
@@ -279,14 +279,14 @@
         toast('That scene is empty');
         return;
       }
-      var ix = SCN.chain.indexOf(j);
+      const ix = SCN.chain.indexOf(j);
       if (ix >= 0) SCN.chain.splice(ix, 1);
       else {
         if (!SCN.chain.length && SCN.cur >= 0 && SCN.cur !== j && SCN.slots[SCN.cur]) SCN.chain.push(SCN.cur);
         SCN.chain.push(j);
       }
       if (SCN.chain.length >= 2) {
-        var b = scBar(),
+        const b = scBar(),
           i0 = Math.max(0, SCN.chain.indexOf(SCN.cur));
         SCN.anchor = (b < 0 ? 0 : b + 1) - i0 * SCN.bars;
       }
@@ -338,7 +338,7 @@
       );
     if (c.id === 'sccopy') return c.name + ' · click, then two scenes';
     if (c.id === 'scclear') return c.name + ' · press and hold';
-    var j = c.slot;
+    const j = c.slot;
     return (
       'Scene ' +
       (j + 1) +
@@ -353,7 +353,7 @@
     scTex = null,
     scImg = new Image();
   function paintSC() {
-    var g = scC.getContext('2d');
+    const g = scC.getContext('2d');
     if (scImg.ok) g.drawImage(scImg, 0, 0);
     else {
       g.fillStyle = '#15B3AB';
@@ -369,9 +369,9 @@
   paintSC();
   scTex = smoothTex(scC);
   (function () {
-    var W2 = ECW * SC,
+    const W2 = ECW * SC,
       D2 = SCD * SC;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -386,7 +386,7 @@
     top.rotation.x = -Math.PI / 2;
     top.position.z = SCOFF;
     ECG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.012, ECTH, D2 + 0.012),
       new THREE.MeshPhongMaterial({ color: 0x14151b, shininess: 30, specular: 0x222222, flatShading: true })
     );
@@ -414,7 +414,7 @@
   };
   var SCBTN = [];
   [62.3, 220.3, 378.3, 536.3].forEach(function (x, j) {
-    var b = spButton('scslot' + j, [x, 188.5, 133, 209], 'Scene ' + (j + 1), { text: [String(j + 1)], size: 166 });
+    const b = spButton('scslot' + j, [x, 188.5, 133, 209], 'Scene ' + (j + 1), { text: [String(j + 1)], size: 166 });
     b.scn = true;
     b.slot = j;
     SCBTN.push(b);
@@ -494,21 +494,21 @@
   })();
 
   function scUpdate(now, dt) {
-    var b = scBar();
+    const b = scBar();
     if (SCN.next >= 0 && (b < 0 || b >= SCN.at))
       scDo(SCN.next, SCN.mine); // a waiting switch lands on the bar (or at once if the sequence stops)
     else if (SCN.next < 0 && SCN.chain.length >= 2 && b >= SCN.anchor && b >= 0) {
       // the chain: every browser works it out from the shared bar count
-      var want = SCN.chain[Math.floor((b - SCN.anchor) / SCN.bars) % SCN.chain.length];
+      const want = SCN.chain[Math.floor((b - SCN.anchor) / SCN.bars) % SCN.chain.length];
       if (want !== SCN.cur && SCN.slots[want]) scDo(want, false);
     }
     if (SCN.hold && !SCN.hold.done && now - SCN.hold.t0 >= SCHOLD) {
       SCN.hold.done = true;
-      var j = SCN.cur;
+      const j = SCN.cur;
       if (j >= 0) {
         SCN.slots[j] = null;
         scSlotSave(j);
-        var ix = SCN.chain.indexOf(j);
+        const ix = SCN.chain.indexOf(j);
         if (ix >= 0) SCN.chain.splice(ix, 1);
         SCN.cur = -1;
         SCN.next = -1;
@@ -520,7 +520,7 @@
       sl = 0.45 + Math.sin(now * 0.006) * 0.35;
     var beat = 1;
     if (M.playing && ac) {
-      var sdb = stepDur(),
+      const sdb = stepDur(),
         ph = ((((SEQ.n16 - (SEQ.nextT - ac.currentTime) / sdb) / 4) % 1) + 1) % 1;
       beat = ph < 0.5 ? 1 : 0;
     } // on for the first half of every beat
@@ -528,7 +528,7 @@
       GREEN = '#69C369',
       ORANGE = '#FFA83D'; /* (PALE: a stored scene is pink) */
     SCBTN.forEach(function (c) {
-      var j = c.slot,
+      let j = c.slot,
         has = !!SCN.slots[j],
         bg = has
           ? PALE
@@ -541,15 +541,15 @@
       else if (SCN.copy === 2) bg = j === SCN.src ? ORANGE : bl ? '#FFD49E' : '#FFFFFF';
       c.setBg(bg);
       c.paintLit();
-      var y = c.y0 - (c.down ? 0.003 : 0);
+      const y = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== y) c.m.position.y = y;
     });
     scCopyB.setBg(SCN.copy && !bl ? '#FFFFFF' : ORANGE);
-    var hk = SCN.hold ? clamp((now - SCN.hold.t0) / SCHOLD, 0, 1) : 0;
+    const hk = SCN.hold ? clamp((now - SCN.hold.t0) / SCHOLD, 0, 1) : 0;
     scClearB.repaintFace(null, Math.round(hk * 40) / 40);
     [scCopyB, scClearB, scBarsD].forEach(function (c) {
       c.paintLit();
-      var y = c.y0 - (c.down ? 0.003 : 0);
+      const y = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== y) c.m.position.y = y;
     });
   }
@@ -579,7 +579,7 @@
       scSlotRead(i);
       if (!SCN.slots[i]) {
         if (SCN.cur === i) SCN.cur = -1;
-        var ix = SCN.chain.indexOf(i);
+        const ix = SCN.chain.indexOf(i);
         if (ix >= 0) SCN.chain.splice(ix, 1);
       }
     };

@@ -36,7 +36,7 @@
     try {
       if (v === undefined) {
         if (k in REMOTE) return REMOTE[k];
-        var got = localStorage.getItem(k);
+        const got = localStorage.getItem(k);
         return got === null && DEF && DEF.state && typeof DEF.state[k] === 'string' ? DEF.state[k] : got;
       }
       /* nothing saved here yet: the starter jam's own sounds and settings */ if (storeHook) storeHook(k, v);
@@ -148,17 +148,17 @@
   var mode = 'walk'; // 'walk', or 'tr' while leaning over the drum machine
 
   function resize() {
-    var w = window.innerWidth || 800,
+    const w = window.innerWidth || 800,
       h = window.innerHeight || 600;
     renderer.setSize(w, h, false);
-    var lines = Math.min(mode === 'tr' ? 4000 : Math.max(LINES_OPTS[linesIdx], nearSharp && linesIdx === 1 ? 860 : 0), h); // sharper still when you are standing at the gear     // lean in and the panel renders sharp, like the pinball table
-    var rw = Math.max(64, Math.round((lines * w) / h)),
+    const lines = Math.min(mode === 'tr' ? 4000 : Math.max(LINES_OPTS[linesIdx], nearSharp && linesIdx === 1 ? 860 : 0), h); // sharper still when you are standing at the gear     // lean in and the panel renders sharp, like the pinball table
+    const rw = Math.max(64, Math.round((lines * w) / h)),
       rh = Math.max(48, Math.round(lines));
     rt.setSize(rw, rh);
     post.uniforms.res.value.set(rw, rh);
-    var aspect = w / h;
+    const aspect = w / h;
     camera.aspect = aspect;
-    var needH = (2 * Math.atan(Math.tan(Math.atan(1.0 / 2.7)) / aspect) * 180) / Math.PI;
+    const needH = (2 * Math.atan(Math.tan(Math.atan(1.0 / 2.7)) / aspect) * 180) / Math.PI;
     camera.fov = baseFov = Math.max(55, Math.min(84, needH));
     camera.updateProjectionMatrix();
   }
@@ -169,7 +169,7 @@
   var pending = 0;
   function tex(src) {
     pending++;
-    var t = loader.load(
+    const t = loader.load(
       src,
       function () {
         if (--pending === 0) ready();
@@ -184,7 +184,7 @@
     return t;
   }
   function canvasTex(c, repeat) {
-    var t = new THREE.CanvasTexture(c);
+    const t = new THREE.CanvasTexture(c);
     t.magFilter = THREE.NearestFilter;
     t.minFilter = THREE.NearestMipmapLinearFilter;
     if (repeat) {
@@ -194,14 +194,14 @@
     return t;
   }
   function smoothTex(c) {
-    var t = new THREE.CanvasTexture(c);
+    const t = new THREE.CanvasTexture(c);
     t.magFilter = THREE.LinearFilter;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     return t;
   }
   function mk(w, h) {
-    var c = document.createElement('canvas');
+    const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     return c;
@@ -218,16 +218,16 @@
   var FONT = 'Anton, Impact, "Arial Narrow", sans-serif';
 
   function concrete() {
-    var c = mk(128, 128),
+    const c = mk(128, 128),
       g = c.getContext('2d');
     g.fillStyle = '#161C26';
     g.fillRect(0, 0, 128, 128);
-    for (var i = 0; i < 2600; i++) {
+    for (let i = 0; i < 2600; i++) {
       g.fillStyle = Math.random() < 0.5 ? 'rgba(5,7,10,' + rnd(0.05, 0.25) + ')' : 'rgba(60,78,96,' + rnd(0.03, 0.12) + ')';
       g.fillRect((Math.random() * 128) | 0, (Math.random() * 128) | 0, 1 + ((Math.random() * 2) | 0), 1 + ((Math.random() * 2) | 0));
     }
-    for (var s = 0; s < 9; s++) {
-      var x = (Math.random() * 128) | 0,
+    for (let s = 0; s < 9; s++) {
+      const x = (Math.random() * 128) | 0,
         len = rnd(20, 90),
         gr = g.createLinearGradient(0, 0, 0, len);
       gr.addColorStop(0, 'rgba(4,6,9,.35)');
@@ -241,11 +241,11 @@
     return c;
   }
   function floorTex() {
-    var c = mk(64, 64),
+    const c = mk(64, 64),
       g = c.getContext('2d');
     g.fillStyle = '#0D1118';
     g.fillRect(0, 0, 64, 64);
-    for (var i = 0; i < 700; i++) {
+    for (let i = 0; i < 700; i++) {
       g.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '0,0,0' : '70,90,110') + ',' + rnd(0.04, 0.16) + ')';
       g.fillRect((Math.random() * 64) | 0, (Math.random() * 64) | 0, 1, 1);
     }
@@ -257,15 +257,15 @@
     return c;
   }
   function woodTex() {
-    var c = mk(64, 64),
+    const c = mk(64, 64),
       g = c.getContext('2d');
     g.fillStyle = '#3A2A20';
     g.fillRect(0, 0, 64, 64);
-    for (var y = 0; y < 64; y += 2) {
+    for (let y = 0; y < 64; y += 2) {
       g.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '20,12,8' : '90,62,42') + ',' + rnd(0.15, 0.4) + ')';
       g.fillRect(0, y, 64, 1);
     }
-    for (var k = 0; k < 4; k++) {
+    for (let k = 0; k < 4; k++) {
       g.fillStyle = 'rgba(15,9,6,.6)';
       g.fillRect(0, (Math.random() * 64) | 0, 64, 1);
     }
@@ -296,20 +296,20 @@
   function bakedGeo(d) {
     // geometry from a vendor/*.json model: 16-bit positions (and uvs) over a bounding box
     function u16(b64) {
-      var bin = atob(b64),
+      const bin = atob(b64),
         u8 = new Uint8Array(bin.length);
-      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       return new Uint16Array(u8.buffer);
     }
     function deq(q, lo, hi, n) {
-      var out = new Float32Array(q.length);
-      for (var i = 0; i < q.length; i++) {
-        var a = i % n;
+      const out = new Float32Array(q.length);
+      for (let i = 0; i < q.length; i++) {
+        const a = i % n;
         out[i] = lo[a] + ((hi[a] - lo[a]) * q[i]) / 65535;
       }
       return out;
     }
-    var g = new THREE.BufferGeometry();
+    const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(deq(u16(d.p), d.lo, d.hi, 3), 3));
     if (d.uv) g.setAttribute('uv', new THREE.BufferAttribute(deq(u16(d.uv), d.ulo, d.uhi, 2), 2));
     g.setIndex(new THREE.BufferAttribute(u16(d.i), 1));
@@ -336,7 +336,7 @@
   ceil.position.set(0, ROOM.h, cz);
   scene.add(ceil);
   function wall(w, h, mat, sx, sy, rotY, x, z, id) {
-    var m = plane(w, h, mat, sx, sy);
+    const m = plane(w, h, mat, sx, sy);
     m.rotation.y = rotY;
     m.position.set(x, h / 2, z);
     m.receiveShadow = true;
@@ -357,12 +357,12 @@
       [ROOM.x0 + 0.025, cz, D, 1],
       [ROOM.x1 - 0.025, cz, D, 1]
     ].forEach(function (s) {
-      var m = new THREE.Mesh(sk, trimMat);
+      const m = new THREE.Mesh(sk, trimMat);
       m.scale.x = s[2];
       m.position.set(s[0], 0.07, s[1]);
       if (s[3]) m.rotation.y = Math.PI / 2;
       scene.add(m);
-      var t = m.clone();
+      const t = m.clone();
       t.position.y = ROOM.h - 0.07;
       scene.add(t);
     });
@@ -370,23 +370,23 @@
 
   /* pendant lamps: one bare bulb per station */
   function pendant(x, z, drop, color, intensity, tx, ty, tz, angle, shadow, bare) {
-    var g = new THREE.Group();
+    const g = new THREE.Group();
     g.position.set(x, ROOM.h, z);
     scene.add(g);
-    var cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, drop, 4), new THREE.MeshLambertMaterial({ color: 0x111111 }));
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, drop, 4), new THREE.MeshLambertMaterial({ color: 0x111111 }));
     cord.position.y = -drop / 2;
     g.add(cord);
     if (bare) g.visible = false; // bare: just the light, the fitting is drawn elsewhere
-    var shade = new THREE.Mesh(
+    const shade = new THREE.Mesh(
       new THREE.ConeGeometry(0.26, 0.2, 7, 1, true),
       new THREE.MeshLambertMaterial({ color: 0x1878c0, side: THREE.DoubleSide })
     );
     shade.position.y = -drop - 0.08;
     g.add(shade);
-    var bulb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.055, 0), new THREE.MeshBasicMaterial({ color: 0xfff1d6 }));
+    const bulb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.055, 0), new THREE.MeshBasicMaterial({ color: 0xfff1d6 }));
     bulb.position.y = -drop - 0.16;
     g.add(bulb);
-    var l = new THREE.SpotLight(color, intensity, 7.5, angle, 0.55, 1.4);
+    const l = new THREE.SpotLight(color, intensity, 7.5, angle, 0.55, 1.4);
     l.position.set(x, ROOM.h - drop - 0.18, z);
     l.target.position.set(tx, ty, tz);
     if (shadow) {
@@ -464,7 +464,7 @@
     outline.forEach(function (p, i) {
       i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]);
     });
-    var geo = new THREE.ExtrudeGeometry(s, {
+    const geo = new THREE.ExtrudeGeometry(s, {
       depth: depth / size,
       bevelEnabled: true,
       bevelThickness: 0.012,
@@ -473,10 +473,10 @@
       curveSegments: 1
     });
     geo.translate(-0.5, 0, 0);
-    var t = tex(texSrc);
+    const t = tex(texSrc);
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.magFilter = THREE.LinearFilter;
-    var face = new THREE.MeshPhongMaterial({
+    const face = new THREE.MeshPhongMaterial({
       map: t,
       transparent: true,
       alphaTest: 0.3,
@@ -485,14 +485,14 @@
       emissiveIntensity: 0,
       shininess: 30
     });
-    var side = new THREE.MeshPhongMaterial({
+    const side = new THREE.MeshPhongMaterial({
       color: sideColor,
       emissive: sideGlow || 0x000000,
       emissiveIntensity: sideGlow ? 1 : 0,
       shininess: 20,
       flatShading: true
     });
-    var m = new THREE.Mesh(geo, [face, side]);
+    const m = new THREE.Mesh(geo, [face, side]);
     m.scale.set(size, size, size);
     m.castShadow = true;
     return { mesh: m, face: face, side: side };
@@ -565,7 +565,7 @@
       depthWrite: false,
       color: 0xff2a6a,
       map: (function () {
-        var c = mk(64, 64),
+        const c = mk(64, 64),
           g = c.getContext('2d'),
           gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
         gr.addColorStop(0, 'rgba(255,255,255,.75)');
@@ -587,17 +587,17 @@
     [ROOM.x1, (ROOM.z0 + ROOM.z1) / 2, -Math.PI / 2]
   ].forEach(function (w) {
     // the same sign on the other three walls, sharing its tubes so they all pump together
-    var g = new THREE.Group();
+    const g = new THREE.Group();
     g.position.set(w[0], 0, w[1]);
     g.rotation.y = w[2];
     scene.add(g);
-    var m = new THREE.Mesh(logo.mesh.geometry, logo.mesh.material);
+    const m = new THREE.Mesh(logo.mesh.geometry, logo.mesh.material);
     m.scale.copy(logo.mesh.scale);
     m.position.set(0, 1.8, 0.01);
     m.userData.noShadow = true;
     g.add(m);
     solid(m, 'sign');
-    var h = new THREE.Mesh(logoHalo.geometry, logoHalo.material);
+    const h = new THREE.Mesh(logoHalo.geometry, logoHalo.material);
     h.position.set(0, 2.21, 0.008);
     h.userData.noShadow = true;
     g.add(h);
@@ -610,17 +610,17 @@
       logoFx.next = now + rnd(4000, 12000);
     }
     if (now < logoFx.until) {
-      var f = Math.sin(now * 0.09) + Math.sin(now * 0.23);
+      const f = Math.sin(now * 0.09) + Math.sin(now * 0.23);
       return f > 0.4 ? 1 : f > -0.2 ? 0.35 : 0.05;
     }
     return 0.92 + 0.08 * Math.sin(now * 0.004);
   }
   // four wall speakers, one hung in each corner under its snare light and aimed at the rig (model by Elite Big Speakerman, CC BY 4.0, see vendor/MODELS-NOTICE.md)
   var monitors = (function () {
-    var F = window.JB_SPEAKER;
+    const F = window.JB_SPEAKER;
     if (!F) return [];
     function tx(src) {
-      var t = new THREE.TextureLoader().load(src);
+      const t = new THREE.TextureLoader().load(src);
       t.flipY = false;
       return t;
     }
@@ -645,13 +645,13 @@
       [ROOM.x0 + ins, ROOM.z1 - ins],
       [ROOM.x1 - ins, ROOM.z1 - ins]
     ].map(function (s) {
-      var g = new THREE.Group();
+      const g = new THREE.Group();
       g.position.set(s[0], y, s[1]);
       g.rotation.order = 'YXZ';
       g.rotation.y = Math.atan2(RIG.x - s[0], RIG.z - s[1]);
       g.rotation.x = 0.2;
       scene.add(g);
-      var mat = new THREE.MeshBasicMaterial({
+      const mat = new THREE.MeshBasicMaterial({
         map: emi,
         transparent: true,
         blending: THREE.AdditiveBlending,
@@ -661,7 +661,7 @@
         polygonOffsetFactor: -2,
         polygonOffsetUnits: -2
       }); // the cones, drawn again on top: they glow with the kick
-      var sup = new THREE.Mesh(gs, ms),
+      const sup = new THREE.Mesh(gs, ms),
         spk = new THREE.Mesh(gk, cab),
         glow = new THREE.Mesh(gk, mat);
       spk.add(glow);

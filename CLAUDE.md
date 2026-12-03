@@ -27,6 +27,8 @@ Talk to him in plain words: what changed, what to check, what you could not test
 - **Format after editing `src/`:** `node tools/format_src.js` (needs Prettier: `npm i -g prettier@3.8.1`). It formats the parts as one unit and
   refuses to write if the program would change. `--check` only reports. The build's text searches (creator page, test-room patches) are
   layout-tolerant, so formatted code is fine for them; a test-room patch that stops matching still fails the build loudly.
+- **`var` to `const`/`let`:** `node tools/modernize_vars.js` converts only declarations that provably cannot change behaviour (see its header for the
+  rules) and proves the program differs only in those keywords. New code should use `const`/`let` from the start. Run `--dry` to see what is left.
 - **Never leave a `catch` empty.** Write `catch (e) { swallow(e); }` (defined in `p1_room.js`): silent for players, printed to the console when the
   address has `?debug`.
 - **One command for everything:** `npm run check` builds, loads the room headless, runs the room-server guard tests (`tools/worker_test.mjs`) and the **jam test**

@@ -9,39 +9,39 @@
   var BOOTHUP = 0.14; /* the counter (and the jam panel on it) stands this much taller than it did, to bring the buttons nearer the eye; any more and it hides the video synth behind */
   function vidBooth(P) {
     // a counter across the corner, the unit behind it
-    var fx0 = P.x - Math.sin(P.r) * 0.5,
+    const fx0 = P.x - Math.sin(P.r) * 0.5,
       fz0 = P.z - Math.cos(P.r) * 0.5,
       blk = new THREE.MeshLambertMaterial({ color: 0x2a2d35 });
     pendant(P.x - Math.sin(P.r) * 0.9, P.z - Math.cos(P.r) * 0.9, 0.75, 0xffe7c8, 2.8, P.x, 0.9, P.z, 0.8, false, true);
-    var c = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.92 + BOOTHUP, 0.07), blk);
+    const c = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.92 + BOOTHUP, 0.07), blk);
     c.position.set(fx0, (0.92 + BOOTHUP) / 2, fz0);
     c.rotation.y = P.r;
     scene.add(c);
-    var t = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.035, 0.2), tableMat);
+    const t = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.035, 0.2), tableMat);
     t.position.set(fx0, 0.935 + BOOTHUP, fz0);
     t.rotation.y = P.r;
     scene.add(t);
     solid(c, 'booth');
     solid(t, 'booth');
     wallPanel(P);
-    for (var i = -2; i <= 2; i++) {
-      var bx = fx0 + Math.cos(P.r) * i * 0.32,
+    for (let i = -2; i <= 2; i++) {
+      const bx = fx0 + Math.cos(P.r) * i * 0.32,
         bz = fz0 - Math.sin(P.r) * i * 0.32;
       BLOCKS.push([bx - 0.17, bx + 0.17, bz - 0.17, bz + 0.17]);
     }
   }
   function vidSwitch(G, x0, z0) {
     // the switcher: a little box beside a video synth. Call with HOST / DEV set to that synth
-    var box = new THREE.Mesh(
+    const box = new THREE.Mesh(
       new THREE.BoxGeometry(0.16, 0.05, 0.25),
       new THREE.MeshPhongMaterial({ color: 0x15171c, shininess: 30, specular: 0x222222, flatShading: true })
     );
     box.position.set(x0, -0.026, z0);
     G.add(box);
-    var shelf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.024, 0.3), tableMat);
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.024, 0.3), tableMat);
     shelf.position.set(x0, -0.07 - 0.014, z0);
     G.add(shelf);
-    var c = mk(320, 500),
+    const c = mk(320, 500),
       g = c.getContext('2d');
     g.fillStyle = '#1A1B1F';
     g.fillRect(0, 0, 320, 500);
@@ -55,7 +55,7 @@
     g.fillText('PATTERN', 160, 172);
     g.fillText('FOSFORA', 160, 318);
     g.fillText('SCREENS OFF', 160, 464);
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(0.16, 0.25),
       new THREE.MeshPhongMaterial({
         color: 0x707070,
@@ -70,7 +70,7 @@
     top.rotation.x = -Math.PI / 2;
     top.position.set(x0, 0.0005, z0);
     G.add(top);
-    var oLX = LX,
+    const oLX = LX,
       oLZ = LZ;
     LX = function (u) {
       return x0 + (u - 40) * SC;
@@ -78,7 +78,7 @@
     LZ = function (u) {
       return z0 + (u - 62.5) * SC;
     };
-    var out = [
+    const out = [
       button(DEV + 'vsA', 40, 28, 44, 20, 'A', 'Roof video: synth A (patterns)', 0x56c6ff),
       button(DEV + 'vsB', 40, 64.5, 44, 20, 'B', 'Roof video: synth B (Fosfora)', 0xff4fd8),
       button(DEV + 'vsO', 40, 101, 44, 20, 'OFF', 'Roof video off', 0xffffff)
@@ -109,13 +109,13 @@
   } // synth A draws a strip, shown twice; synth B draws one square across the whole roof
   function vidSwitchTick() {
     VIDSW.forEach(function (c) {
-      var L = VID.src === c.vs ? 1 : 0.08;
+      let L = VID.src === c.vs ? 1 : 0.08;
       if (c.down) L = Math.max(L, 0.8);
       if (L !== c.lit) {
         c.lit = L;
         c.paintLit();
       }
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
   }
@@ -194,14 +194,14 @@
       height: PFLH,
       setPixel: function (x, y, r, g, b) {
         if (x < 0 || y < 0 || x >= PFLW || y >= PFLH) return;
-        var o = ((y | 0) * PFLW + (x | 0)) * 4;
+        const o = ((y | 0) * PFLW + (x | 0)) * 4;
         pfBuf[o] = r;
         pfBuf[o + 1] = g;
         pfBuf[o + 2] = b;
       }
     };
     function pfClear() {
-      for (var i = 0; i < pfBuf.length; i += 4) {
+      for (let i = 0; i < pfBuf.length; i += 4) {
         pfBuf[i] = pfBuf[i + 1] = pfBuf[i + 2] = 0;
         pfBuf[i + 3] = 255;
       }
@@ -232,7 +232,7 @@
       g.setTransform(5, 0, 0, 5, 0, 0);
       g.fillStyle = '#1A1B1F';
       g.fillRect(0, 0, PFW, PFD);
-      for (var i = 0; i < 2500; i++) {
+      for (let i = 0; i < 2500; i++) {
         g.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '0,0,0' : '255,255,255') + ',' + rnd(0.01, 0.04) + ')';
         g.fillRect(Math.random() * PFW, Math.random() * PFD, 0.5, 0.3);
       }
@@ -271,10 +271,10 @@
       T('patterns CC BY-SA 4.0', 8, 215.5, 2.4, '#8A8C92', 'left');
       g.setTransform(1, 0, 0, 1, 0, 0);
       pfPanT = smoothTex(pfPanC);
-      var W2 = PFW * SC,
+      const W2 = PFW * SC,
         D2 = PFD * SC,
         TH = 0.07;
-      var top = new THREE.Mesh(
+      const top = new THREE.Mesh(
         new THREE.PlaneGeometry(W2, D2),
         new THREE.MeshPhongMaterial({
           color: 0x707070,
@@ -288,7 +288,7 @@
       );
       top.rotation.x = -Math.PI / 2;
       PFG.add(top);
-      var body = new THREE.Mesh(
+      const body = new THREE.Mesh(
         new THREE.BoxGeometry(W2 + 0.006, TH, D2 + 0.006),
         new THREE.MeshPhongMaterial({ color: 0x121316, shininess: 30, specular: 0x222222, flatShading: true })
       );
@@ -297,7 +297,7 @@
       standFor(PFY, PFG, W2, D2, TH, PFH, PFTILT, 0.26, true);
       devBody(PFY, DK);
       BLOCKS.push(devBlock(PFPOS, 0.56));
-      var led = new THREE.Mesh(new THREE.PlaneGeometry(300 * SC, 150 * SC), new THREE.MeshBasicMaterial({ map: pfTex }));
+      const led = new THREE.Mesh(new THREE.PlaneGeometry(300 * SC, 150 * SC), new THREE.MeshBasicMaterial({ map: pfTex }));
       led.rotation.x = -Math.PI / 2;
       led.position.set(fx(170), 0.002, fz(84));
       led.userData.noShadow = true;
@@ -305,7 +305,7 @@
       led.userData.dev = DK;
       PFG.add(led);
       solids.push(led);
-      var d = new THREE.Mesh(new THREE.PlaneGeometry(220 * SC, 24 * SC * 0.72), new THREE.MeshBasicMaterial({ map: pfDispT }));
+      const d = new THREE.Mesh(new THREE.PlaneGeometry(220 * SC, 24 * SC * 0.72), new THREE.MeshBasicMaterial({ map: pfDispT }));
       d.rotation.x = -Math.PI / 2;
       d.position.set(fx(170), 0.002, fz(176));
       d.userData.noShadow = true;
@@ -320,7 +320,7 @@
     DEV = DK;
     FACE = { bg: '#C9C7C0', fg: '#0B0B0D' };
     PFKX.forEach(function (x, i) {
-      var c = knob(DK + 'k' + i, x, 210, 8, 'Knob ' + (i + 1), 0, { h: 11, endless: true, sides: 16, color: 0x3a3c42 });
+      const c = knob(DK + 'k' + i, x, 210, 8, 'Knob ' + (i + 1), 0, { h: 11, endless: true, sides: 16, color: 0x3a3c42 });
       c.ki = i;
       c.click = function () {
         PF.btn[i] = true;
@@ -339,7 +339,7 @@
     DEV = null;
 
     function pfFmt(v, r) {
-      var sp = r[1] - r[0];
+      const sp = r[1] - r[0];
       return sp >= 50 ? String(Math.round(v)) : sp >= 5 ? v.toFixed(1) : v.toFixed(2);
     }
     function pfLoad(i, vals) {
@@ -446,9 +446,9 @@
       pfSaveSoon();
     }
     function pfTurn(c, n) {
-      var i = c.ki;
+      const i = c.ki;
       if (i == null) return;
-      var r = PF.ranges[i],
+      const r = PF.ranges[i],
         sp = r[1] - r[0],
         v = PF.vals[i] + (n * sp) / 48;
       PF.vals[i] = PF.wrap[i] ? r[0] + ((((v - r[0]) % sp) + sp) % sp) : clamp(v, r[0], r[1]);
@@ -457,7 +457,7 @@
     }
     DEVH[DK] = { label: pfLabel, press: pfPress, release: NOP, ctl: NOP, turn: pfTurn };
     function pfPaintDisp() {
-      var g = pfDispC.getContext('2d'),
+      const g = pfDispC.getContext('2d'),
         P = PFLIST[PF.pat];
       g.fillStyle = '#020304';
       g.fillRect(0, 0, 880, 96);
@@ -473,7 +473,7 @@
       g.fillText(String(P.meta.desc || '').slice(0, 46), 866, 26);
       g.textAlign = 'left';
       g.font = 'bold 24px "Helvetica Neue", Helvetica, Arial, sans-serif';
-      for (var i = 0; i < 4; i++) {
+      for (let i = 0; i < 4; i++) {
         g.fillStyle = '#56C6FF';
         g.fillText(PF.names[i].slice(0, 9), 14 + i * 218, 70);
         g.fillStyle = '#F4F4F0';
@@ -482,13 +482,13 @@
       pfDispT.needsUpdate = true;
     }
     function pfStep(dt) {
-      var m = PF.mod;
+      const m = PF.mod;
       if (!m) return;
-      var feed = PF.boot > 1 ? PF.defs : PF.vals,
+      const feed = PF.boot > 1 ? PF.defs : PF.vals,
         prev = PF.fed || feed,
         deltas = [0, 0, 0, 0];
-      for (var i = 0; i < 4; i++) {
-        var r = PF.ranges[i],
+      for (let i = 0; i < 4; i++) {
+        let r = PF.ranges[i],
           sp = r[1] - r[0],
           d = feed[i] - prev[i];
         if (PF.wrap[i]) {
@@ -500,7 +500,7 @@
       if (PF.boot > 0) PF.boot--;
       PF.fed = feed.slice();
       PF.t += dt;
-      var input = {
+      const input = {
         knobDeltas: deltas,
         knobValues: feed.slice(),
         knobNormalized: feed.map(function (v, k) {
@@ -517,13 +517,13 @@
     }
     function flowTick(now, dt) {
       [DK + 'prev', DK + 'next', DK + 'pow'].forEach(function (id) {
-        var c = CT[id],
+        const c = CT[id],
           L = id === DK + 'pow' ? (PF.on ? 1 : 0.05) : c.down ? 1 : 0.1;
         if (L !== c.lit) {
           c.lit = L;
           c.paintLit();
         }
-        var ty = c.y0 - (c.down ? 0.003 : 0);
+        const ty = c.y0 - (c.down ? 0.003 : 0);
         if (c.m.position.y !== ty) c.m.position.y = ty;
       });
       if (M) {
@@ -535,7 +535,7 @@
         PF.dirty = false;
         pfPaintDisp();
       }
-      var k = 1 - Math.exp(-dt * 6);
+      const k = 1 - Math.exp(-dt * 6);
       if (!PF.on || !PF.mod || VID.src !== 1) {
         if (!PF.dark) {
           PF.dark = true;
@@ -549,7 +549,7 @@
       PF.dark = false;
       PF.acc += dt;
       if (PF.acc < 1 / PF.hz) return;
-      var step = Math.min(PF.acc, 0.05),
+      const step = Math.min(PF.acc, 0.05),
         t0 = performance.now();
       PF.acc = 0;
       try {
@@ -564,11 +564,11 @@
       pfTex.needsUpdate = true;
       PF.cost = lerp(PF.cost, performance.now() - t0, 0.1);
       PF.hz = PF.cost > 14 ? 15 : PF.cost < 7 ? 30 : PF.hz; // heavy patterns run at half rate so the room keeps its frame rate
-      var r = 0,
+      let r = 0,
         g = 0,
         b = 0,
         n = 0;
-      for (var o = 0; o < pfBuf.length; o += 4 * 37) {
+      for (let o = 0; o < pfBuf.length; o += 4 * 37) {
         r += pfBuf[o];
         g += pfBuf[o + 1];
         b += pfBuf[o + 2];
@@ -577,7 +577,7 @@
       PF.glow[0] = lerp(PF.glow[0], r / n / 255, 0.25);
       PF.glow[1] = lerp(PF.glow[1], g / n / 255, 0.25);
       PF.glow[2] = lerp(PF.glow[2], b / n / 255, 0.25);
-      var mx = Math.max(PF.glow[0], PF.glow[1], PF.glow[2], 0.001);
+      const mx = Math.max(PF.glow[0], PF.glow[1], PF.glow[2], 0.001);
       pfGlow.color.setRGB(PF.glow[0] / mx, PF.glow[1] / mx, PF.glow[2] / mx);
       pfGlow.intensity = Math.min(1.3, mx * 2.0);
     }
@@ -606,14 +606,14 @@
     [RIG.z - SCRW / 4, 0],
     [RIG.z + SCRW / 4, Math.PI]
   ].forEach(function (a) {
-    var frame = new THREE.Mesh(
+    const frame = new THREE.Mesh(
       new THREE.BoxGeometry(SCRW + 0.1, 0.06, SCRW / 2 + 0.06),
       new THREE.MeshLambertMaterial({ color: 0x08090b })
     );
     frame.position.set(RIG.x, ROOM.h - 0.035, a[0]);
     frame.userData.noShadow = true;
     scene.add(frame);
-    var scr = new THREE.Mesh(new THREE.PlaneGeometry(SCRW, SCRW / 2), VID.mats[0]);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(SCRW, SCRW / 2), VID.mats[0]);
     scr.position.set(RIG.x, ROOM.h - 0.068, a[0]);
     scr.rotation.x = Math.PI / 2;
     scr.rotation.z = a[1];

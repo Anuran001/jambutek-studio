@@ -310,7 +310,7 @@ var P = (function(){                                           // the same eleve
 })();
 function emote(P, id, t, k, now, half) {
       if (half) t *= 0.5;
-      var bt = (now / 1000) * (M.bpm / 60) * Math.PI * 2 * (half ? 0.5 : 1),
+      let bt = (now / 1000) * (M.bpm / 60) * Math.PI * 2 * (half ? 0.5 : 1),
         o = {
           tx: 0,
           ty: 0,

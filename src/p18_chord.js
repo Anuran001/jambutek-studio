@@ -110,7 +110,7 @@
   mcDispT.minFilter = THREE.LinearFilter;
   mcDispT.magFilter = THREE.LinearFilter;
   function paintMC() {
-    var g = mcC.getContext('2d');
+    const g = mcC.getContext('2d');
     if (mcImg.ok) g.drawImage(mcImg, 0, 0);
     else {
       g.fillStyle = '#262627';
@@ -128,10 +128,10 @@
   paintMC();
   mcTex = smoothTex(mcC);
   (function () {
-    var W2 = MCW * SC,
+    const W2 = MCW * SC,
       D2 = MCD * SC,
       TH = 0.055;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -145,7 +145,7 @@
     );
     top.rotation.x = -Math.PI / 2;
     MCG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.01, TH, D2 + 0.01),
       new THREE.MeshPhongMaterial({ color: 0x1a1a1b, shininess: 30, specular: 0x222222, flatShading: true })
     );
@@ -154,13 +154,13 @@
     standFor(MCY, MCG, W2, D2, TH, MCH, MCTILT, 0.2);
     devBody(MCY, 'mc');
     BLOCKS.push(devBlock(MCPOS, 0.4));
-    var d = new THREE.Mesh(new THREE.PlaneGeometry((571 / 8) * SC, (178 / 8) * SC), new THREE.MeshBasicMaterial({ map: mcDispT }));
+    const d = new THREE.Mesh(new THREE.PlaneGeometry((571 / 8) * SC, (178 / 8) * SC), new THREE.MeshBasicMaterial({ map: mcDispT }));
     d.rotation.x = -Math.PI / 2;
     d.position.set(mcx(1061.5 / 8), 0.0012, mcz(391 / 8));
     d.userData.noShadow = true;
     d.userData.dev = 'mc';
     MCG.add(d);
-    var lamp = new THREE.PointLight(0xecee4a, 0.5, 2.6, 1.6);
+    const lamp = new THREE.PointLight(0xecee4a, 0.5, 2.6, 1.6);
     lamp.position.set(0, 0.6, 0.25);
     MCY.add(lamp);
     MC.lamp = lamp;
@@ -171,7 +171,7 @@
   DEV = 'mc';
   for (var mch = 0; mch < 12; mch++)
     (function (i) {
-      var c = pad('mch' + i, (763.3 + i * 80.364) / 8, 132.6 / 8, 9, 19, 0xecee4a, 'Strum ' + (i + 1));
+      const c = pad('mch' + i, (763.3 + i * 80.364) / 8, 132.6 / 8, 9, 19, 0xecee4a, 'Strum ' + (i + 1));
       c.harp = i;
       c.touch = true;
     })(mch);
@@ -256,8 +256,8 @@
   DEV = null;
   FACE = { bg: '#C9C7C0', fg: '#0B0B0D' };
   function mcName() {
-    var e = '';
-    for (var k = 0; k < 4; k++) if (MC.ext & (1 << k)) e += (e || MCTN[MC.type] ? ' ' : '') + MCEN[k];
+    let e = '';
+    for (let k = 0; k < 4; k++) if (MC.ext & (1 << k)) e += (e || MCTN[MC.type] ? ' ' : '') + MCEN[k];
     return MCNOTE[MC.root % 12] + MCTN[MC.type] + e;
   }
   function mcPaintDisp() {
@@ -279,7 +279,7 @@
     });
     g.font = '106px "Pixel Game", monospace';
     g.fillStyle = '#FFFFFF';
-    var nm = MCNOTE[MC.root % 12],
+    const nm = MCNOTE[MC.root % 12],
       rest = mcName().slice(nm.length).replace(/\s+/g, '');
     g.fillText((nm + (rest ? ' ' + rest : '')).toUpperCase(), 296, 96, 258); /* as the design writes it: C SUS9 */
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -297,7 +297,7 @@
     if (!ac || !AU.ready) return false;
     var A = (MCA = {}),
       G = function (v) {
-        var g = ac.createGain();
+        const g = ac.createGain();
         g.gain.value = v;
         return g;
       };
@@ -314,7 +314,7 @@
     A.trem.connect(A.cvol);
     A.cvol.connect(A.out);
     A.osc = [0, 1, 2, 3, 4, 5, 6].map(function (i) {
-      var o = ac.createOscillator(),
+      const o = ac.createOscillator(),
         g = G(i === 6 ? 0.5 : 0.18);
       o.connect(g);
       g.connect(A.f);
@@ -375,20 +375,20 @@
       n = MCTRI[MC.type].map(function (s) {
         return root + s;
       });
-    for (var k = 0; k < 4; k++) if (MC.ext & (1 << k)) n.push(root + MCEXT[k]);
+    for (let k = 0; k < 4; k++) if (MC.ext & (1 << k)) n.push(root + MCEXT[k]);
     return n;
   }
   function mcVoiced() {
-    var n = mcNotes(),
+    const n = mcNotes(),
       inv = Math.min(3, Math.floor(MC.voice * 4));
-    for (var k = 0; k < inv; k++) n[k % n.length] += 12;
+    for (let k = 0; k < inv; k++) n[k % n.length] += 12;
     return n;
   } // the voicing dial: lift the lowest notes an octave, one at a time
   function mcTune(t, hard) {
     var A = MCA,
       n = mcVoiced();
     A.osc.forEach(function (q, i) {
-      var f =
+      const f =
         i === 6
           ? mtof(48 + (MC.oct - 1) * 12 + MC.root + [-24, -12, 0][Math.min(2, Math.floor(MC.bvoice * 3))])
           : mtof(n[i % n.length] + (i >= n.length ? 12 : 0));
@@ -400,7 +400,7 @@
     // c: the root, 0-12. r: the chord, its type in the low two bits and the added notes above
     unlock();
     if (!mcAudio()) return;
-    var A = MCA,
+    const A = MCA,
       P = MCPRE[MC.preset],
       t = ac.currentTime + 0.003,
       key = 'k' + c;
@@ -423,7 +423,7 @@
   function mcSeqAt(n, vel, t, dur) {
     // a Snake step: its note is the root, and the whole chord plays for the length of the gate
     if (!mcAudio()) return;
-    var A = MCA,
+    const A = MCA,
       P = MCPRE[MC.preset];
     MC.root = ((n % 12) + 12) % 12;
     MC.dirty = true;
@@ -442,7 +442,7 @@
   }
   function mcSilence() {
     if (!MCA) return;
-    var t = ac.currentTime + 0.003;
+    const t = ac.currentTime + 0.003;
     MCA.vca.gain.cancelScheduledValues(t);
     MCA.vca.gain.setTargetAtTime(0, t, MCPRE[MC.preset].cr / 3 + 0.01);
     MC.sounding = false;
@@ -484,7 +484,7 @@
     if (!on) return;
     unlock();
     if (!mcAudio()) return;
-    var n = mcNotes();
+    const n = mcNotes();
     mcPluckAt(n[i % n.length] + 12 * Math.floor(i / n.length) + 12, 0.85, ac.currentTime + 0.003);
     MC.pulse = Math.max(MC.pulse, 0.6);
   }
@@ -498,7 +498,7 @@
   }
   function mcKbDown(k) {
     if (k.length !== 1) return false;
-    var h = MCHK.indexOf(k);
+    const h = MCHK.indexOf(k);
     if (h >= 0) {
       if (!MC.kb[k]) {
         MC.kb[k] = 1;
@@ -506,7 +506,7 @@
       }
       return true;
     }
-    var ty = MCTK.indexOf(k);
+    const ty = MCTK.indexOf(k);
     if (ty >= 0) {
       if (!MC.kb[k]) {
         MC.kb[k] = 1;
@@ -515,7 +515,7 @@
       }
       return true;
     }
-    var ex = MCEK.indexOf(k);
+    const ex = MCEK.indexOf(k);
     if (ex >= 0) {
       if (!MC.kb[k]) {
         MC.kb[k] = 1;
@@ -524,7 +524,7 @@
       }
       return true;
     }
-    var i = MFKB.indexOf(k);
+    const i = MFKB.indexOf(k);
     if (i < 0 || i > 12) return false;
     if (!MC.kb[k]) {
       MC.kb[k] = [i];
@@ -533,14 +533,14 @@
     return true;
   }
   function mcKbUp(k) {
-    var v = MC.kb[k];
+    const v = MC.kb[k];
     if (!v) return;
     delete MC.kb[k];
     if (v !== 1) mcChord(v[0], 0, 0);
   }
   function mcSync() {
     MCKN.forEach(function (k) {
-      var c = CT['mck' + k];
+      const c = CT['mck' + k];
       c.v = MC[k];
       c.show();
     });
@@ -644,7 +644,7 @@
       MC.seqHeld = false;
       if (!Object.keys(MC.hold).length) mcSilence();
     } /* a chord the sequencer was holding ends when the sequence stops, or PERFORM goes off */
-    var P = MCPRE[MC.preset];
+    const P = MCPRE[MC.preset];
     MC.pulse = Math.max(0, MC.pulse - dt * 2.2);
     if (MC.dirty) {
       MC.dirty = false;
@@ -655,13 +655,13 @@
     CTLIST.forEach(function (c) {
       if (c.dev !== 'mc' || c.kind === 'knob') return;
       if (c.harp != null) {
-        var L = c.down ? 1 : 0.08;
+        const L = c.down ? 1 : 0.08;
         if (L !== c.lit) {
           c.lit = L;
           c.paintLit();
         }
       } else if (c.root != null) {
-        var on = (MC.root === c.root && MC.sounding) || c.down,
+        const on = (MC.root === c.root && MC.sounding) || c.down,
           blk = [1, 3, 6, 8, 10].indexOf(c.root) >= 0;
         c.setBg(on ? '#41E2A9' : blk ? '#000000' : '#FFFFFF', on ? '#000000' : blk ? '#FFFFFF' : '#000000');
       } /* the key that is sounding: turquoise */ else if (c.ty != null) c.setBg(MC.type === c.ty ? '#ECEE4A' : '#FFFFFF');
@@ -669,7 +669,7 @@
       else
         c.setBg((c.fn === 'perf' ? MC.cont : c.fn === 'fx' ? MC.fx : c.down) ? '#41E2A9' : '#ECEE4A'); /* HOLD and FX: turquoise while on */
       if (c.sp) c.paintLit();
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
   }

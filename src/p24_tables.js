@@ -6,11 +6,11 @@
   var TBL = { L: MXPOS.x + (MXW * SC) / 2 - (TRPOS.x - (PANEL.w * SC) / 2), D: MXD * SC, gap: 0.04 };
   (function () {
     function reg(Y) {
-      for (var i = 0; i < RIGREG.length; i++) if (RIGREG[i].Y === Y) return RIGREG[i];
+      for (let i = 0; i < RIGREG.length; i++) if (RIGREG[i].Y === Y) return RIGREG[i];
       return null;
     }
     function strut(a, b) {
-      var len = a.distanceTo(b),
+      const len = a.distanceTo(b),
         m = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.028, len), metalMat);
       m.position.copy(a).add(b).multiplyScalar(0.5);
       m.lookAt(b);
@@ -50,7 +50,7 @@
       var P = side.P,
         cx = Math.cos(P.r),
         sx = Math.sin(P.r);
-      var TY = new THREE.Group();
+      const TY = new THREE.Group();
       TY.position.set(P.x, MXH, P.z);
       TY.rotation.y = P.r;
       scene.add(TY);
@@ -77,7 +77,7 @@
         var mid = u + w[k] / 2,
           u0 = mid - s.w0 / 2;
         s.u.forEach(function (a) {
-          var R = reg(a[0]),
+          const R = reg(a[0]),
             uc = u0 + R.W2 / 2,
             d = NTTH - R.TH;
           u0 += R.W2 + TBL.gap;
@@ -100,13 +100,13 @@
         scene.updateMatrixWorld(true);
         var hw = (SNW * SC) / 2,
           sd = (SND * SC) / 2;
-        var edge = TG.localToWorld(new THREE.Vector3(mid, -NTTH - 0.002, -TBL.D / 2 - 0.02)),
+        const edge = TG.localToWorld(new THREE.Vector3(mid, -NTTH - 0.002, -TBL.D / 2 - 0.02)),
           low = SG.localToWorld(new THREE.Vector3(0, -0.066, sd + 0.025));
         SY.position.add(edge.sub(low));
         SY.position.y += 0.035;
         scene.updateMatrixWorld(true); // its lower edge sits just above the table's back edge
         [-1, 1].forEach(function (q) {
-          var a = TG.localToWorld(new THREE.Vector3(mid + q * (hw - 0.06), -NTTH - 0.014, -TBL.D / 2 - 0.02));
+          const a = TG.localToWorld(new THREE.Vector3(mid + q * (hw - 0.06), -NTTH - 0.014, -TBL.D / 2 - 0.02));
           strut(a, SG.localToWorld(new THREE.Vector3(q * (hw - 0.06), -0.062, sd))); // a short foot under the lower edge
           strut(a, SG.localToWorld(new THREE.Vector3(q * (hw - 0.06), -0.062, -sd * 0.55))); // and a prop up to the back
         });

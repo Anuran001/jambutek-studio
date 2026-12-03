@@ -16,10 +16,10 @@
   function parseVar(o) {
     var v = emptyVar();
     INST.forEach(function (n, i) {
-      var s = o[n];
+      const s = o[n];
       if (!s) return;
-      for (var k = 0; k < 16; k++) {
-        var ch = s[k];
+      for (let k = 0; k < 16; k++) {
+        const ch = s[k];
         if (ch === 'x') v.st[i][k] = 1;
         else if (ch === 'o') v.st[i][k] = 2;
         else if (ch === 'r') {
@@ -28,16 +28,16 @@
         }
       }
     });
-    if (o.acc) for (var k = 0; k < 16; k++) v.acc[k] = o.acc[k] === 'x' ? 1 : 0;
+    if (o.acc) for (let k = 0; k < 16; k++) v.acc[k] = o.acc[k] === 'x' ? 1 : 0;
     return v;
   }
   function mkPat(name, kit, vars) {
-    var p = { name: name, kit: kit, tones: KITS[kit].tones.slice(), vars: [] };
-    for (var i = 0; i < 8; i++) p.vars.push(vars && vars[i] ? parseVar(vars[i]) : emptyVar());
+    const p = { name: name, kit: kit, tones: KITS[kit].tones.slice(), vars: [] };
+    for (let i = 0; i < 8; i++) p.vars.push(vars && vars[i] ? parseVar(vars[i]) : emptyVar());
     return p;
   }
   function presets() {
-    var P = [
+    const P = [
       mkPat('HOUSE', 1, [
         {
           BD: 'x---x---x---x---',
@@ -249,14 +249,14 @@
         ['rsend', TRS.r],
         ['dsend', TRS.d]
       ].forEach(function (k) {
-        var c = CT[k[0] + i];
+        const c = CT[k[0] + i];
         c.v = k[1][i];
         c.show();
       });
     }
   }
   function trsLoad(s) {
-    var f = s && s.fx,
+    const f = s && s.fx,
       ok =
         f &&
         [f.r, f.d, f.t].every(function (x) {
@@ -265,7 +265,7 @@
       num = function (v, d) {
         return typeof v === 'number' && v === v ? clamp(v, 0, 1) : d;
       };
-    for (var i = 0; i < 11; i++) {
+    for (let i = 0; i < 11; i++) {
       if (ok) {
         TRS.r[i] = num(f.r[i], 0);
         TRS.d[i] = num(f.d[i], 0);
@@ -286,7 +286,7 @@
    Held here or by anyone in the room (they arrive as events and are kept alive while held, so a dropped player cannot leave one on). */
   var IFX = { r: { me: false, them: 0 }, w: { me: false, them: 0 }, a: -1, b: -1, k: 0, sentAt: 0 };
   function ifxOn(k) {
-    var f = IFX[k];
+    const f = IFX[k];
     return f.me || f.them > performance.now();
   }
   function ifxApply() {
@@ -318,7 +318,7 @@
       }
     }
     ['r', 'w'].forEach(function (k) {
-      var f = IFX[k];
+      const f = IFX[k];
       if (f.them && f.them < now) {
         f.them = 0;
         ifxApply();
@@ -340,7 +340,7 @@
     saveT = null;
   /* which variations (A to H) are chained to play, and which one is being edited: saved with the rest, so a jam comes back playing A B and not just A */
   function trVars(s) {
-    var a =
+    const a =
       s && Array.isArray(s.vars)
         ? s.vars
             .filter(function (x, i, l) {
@@ -388,7 +388,7 @@
     try {
       var s = JSON.parse(store(SAVE_KEY) || 'null');
       if (!s || s.v !== 1 || !Array.isArray(s.PAT) || s.PAT.length !== 16) return;
-      var ok = s.PAT.every(function (p) {
+      const ok = s.PAT.every(function (p) {
         return (
           p &&
           Array.isArray(p.vars) &&
@@ -408,7 +408,7 @@
       M.fillOn = !!s.fillOn;
       trVars(s);
       Object.keys(s.kn || {}).forEach(function (id) {
-        var c = CT[id];
+        const c = CT[id];
         if (c && typeof s.kn[id] === 'number') {
           c.v = clamp(s.kn[id], 0, 1);
           c.show();
@@ -430,7 +430,7 @@
     return PAT[M.pat];
   }
   function editV() {
-    var p = pat();
+    const p = pat();
     if (M.fillEdit) {
       if (fillOk(p.fill)) return p.fill;
       M.fillEdit = false;
@@ -454,16 +454,16 @@
     return clamp(Math.round(CT.dtime.v * (DIVS.length - 1)), 0, DIVS.length - 1);
   }
   function valText(c) {
-    var id = c.id,
+    const id = c.id,
       v = c.v;
     if (id.indexOf('tune') === 0) {
-      var s = Math.round((v - 0.5) * 2 * 64);
+      const s = Math.round((v - 0.5) * 2 * 64);
       return (s > 0 ? '+' : '') + s;
     }
     if (id === 'dtime') return DIVS[divIx()][1];
     if (id === 'fillknob') return 'every ' + fillEvery() + ' bars';
     if (id === 'shuffle') {
-      var sh = Math.round((v - 0.5) * 200);
+      const sh = Math.round((v - 0.5) * 200);
       return (sh > 0 ? '+' : '') + sh;
     }
     if (id === 'fxctrl')
@@ -511,17 +511,17 @@
     AU.dRet.gain.setTargetAtTime(CT.dlevel.v * 1.8, t, 0.03);
     AU.dfb.gain.setTargetAtTime(CT.dfb.v * 0.92, t, 0.03);
     AU.dly.delayTime.setTargetAtTime(Math.min(2.4, (DIVS[divIx()][0] * 60) / M.bpm), t, 0.05);
-    var c = CT.fxctrl.v,
+    let c = CT.fxctrl.v,
       lpF = 20000,
       hpF = 10,
       q = 0.7;
     if (M.fxOn) {
       if (c < 0.47) {
-        var a = (0.47 - c) / 0.47;
+        const a = (0.47 - c) / 0.47;
         lpF = 20000 * Math.pow(140 / 20000, a);
         q = 0.7 + a * 5;
       } else if (c > 0.53) {
-        var b = (c - 0.53) / 0.47;
+        const b = (c - 0.53) / 0.47;
         hpF = 20 * Math.pow(9000 / 20, b);
         q = 0.7 + b * 5;
       }
@@ -556,7 +556,7 @@
     if (i === 0) SEQ.kick = 1;
     if (i === 1 && !M.mutes[1]) SEQ.snare = vel || 0.95;
     if (M.mode === 'instrec' && M.playing) {
-      var v = playV(),
+      const v = playV(),
         pos = SEQ.step - (SEQ.nextT - ac.currentTime) / stepDur(),
         n = ((Math.round(pos) % v.last) + v.last) % v.last;
       v.st[i][n] = 1;
@@ -610,7 +610,7 @@
     return f;
   }
   function schedStep(t) {
-    var sd = stepDur();
+    const sd = stepDur();
     if (SEQ.step === 0) {
       if (M.nextPat >= 0) {
         M.pat = M.nextPat;
@@ -628,10 +628,10 @@
         trig(9, t, 0.9);
       }
     }
-    var cur = playV(),
+    let cur = playV(),
       v = cur;
     if (SEQ.fill) {
-      var cf = pat().fill; // this pattern's own fill-in if one has been written (EDIT under AUTO FILL IN), otherwise one made up from what is playing
+      const cf = pat().fill; // this pattern's own fill-in if one has been written (EDIT under AUTO FILL IN), otherwise one made up from what is playing
       if (
         fillOk(cf) &&
         cf.st.some(function (r) {
@@ -646,8 +646,8 @@
         v = SEQ.fillVar;
       }
     }
-    var s = SEQ.step;
-    var roll = 0;
+    let s = SEQ.step;
+    let roll = 0;
     if (ifxOn('w') && M.playing) {
       if (IFX.b < 0) IFX.b = s;
       s = IFX.b < v.last ? IFX.b : 0;
@@ -658,21 +658,21 @@
       s = IFX.a + ((((s - IFX.a) % 2) + 2) % 2);
       if (s >= v.last) s = 0;
     } // BEAT REPEAT: the drums go round the held eighth note
-    var sw = (CT.shuffle.v - 0.5) * 0.66,
+    let sw = (CT.shuffle.v - 0.5) * 0.66,
       tt = t + (s % 2 ? sw * sd : 0),
       acc = v.acc[s] ? 1 + CT.accent.v * 0.6 : 1,
       hits = [],
       sv = 0;
-    for (var i = 0; i < 11; i++) {
-      var st = v.st[i][s];
+    for (let i = 0; i < 11; i++) {
+      const st = v.st[i][s];
       if (!st) continue;
       if (SEQ.skip[i + '_' + s]) {
         delete SEQ.skip[i + '_' + s];
         continue;
       }
-      var vel = (st === 2 ? 0.4 : 0.8) * acc * (roll || 1),
+      const vel = (st === 2 ? 0.4 : 0.8) * acc * (roll || 1),
         n = roll ? Math.max(2, v.sb[i][s] || 1) : v.sb[i][s] || 1;
-      for (var k = 0; k < n; k++) trig(i, tt + (k * sd) / n, vel * (k ? 0.82 : 1));
+      for (let k = 0; k < n; k++) trig(i, tt + (k * sd) / n, vel * (k ? 0.82 : 1));
       if (!M.mutes[i]) {
         hits.push(i);
         if (i === 1) sv = vel;
@@ -703,7 +703,7 @@
   }
   function pump() {
     if (!M.playing || !ac) return;
-    var guard = 0;
+    let guard = 0;
     if (SEQ.nextT < ac.currentTime - 0.3) {
       if (!(MPON && MPNET.regrid && MPNET.regrid())) SEQ.nextT = ac.currentTime + 0.02;
     }
@@ -760,7 +760,7 @@
     else startSeq();
   }
   function setBpm(b, remote) {
-    var was = M.bpm;
+    const was = M.bpm;
     M.bpm = clamp(Math.round(b * 10) / 10, 40, 300);
     tempoDirty = true;
     applyMix();
@@ -781,7 +781,7 @@
     });
     M.taps.push(now);
     if (M.taps.length >= 3) {
-      var d = (M.taps[M.taps.length - 1] - M.taps[0]) / (M.taps.length - 1);
+      const d = (M.taps[M.taps.length - 1] - M.taps[0]) / (M.taps.length - 1);
       setBpm(60000 / d);
       say('TAP  ' + M.bpm.toFixed(1));
     } else say('TAP ' + '●'.repeat(M.taps.length));
@@ -802,7 +802,7 @@
     dispDirty = true;
   }
   function setKit(k) {
-    var p = pat();
+    const p = pat();
     p.kit = (k + KITS.length) % KITS.length;
     p.tones = KITS[p.kit].tones.slice();
     dispDirty = true;
@@ -818,12 +818,12 @@
     }
   }
   function pressPad(i) {
-    var v = editV();
+    const v = editV();
     if (M.mode === 'trrec') {
       if (M.accSel) {
         v.acc[i] = v.acc[i] ? 0 : 1;
       } else if (M.sub) {
-        var r = v.sb[M.sel];
+        const r = v.sb[M.sel];
         if (!v.st[M.sel][i]) {
           v.st[M.sel][i] = 1;
           r[i] = 2;
@@ -895,7 +895,7 @@
       DEVH[c.dev].press(c);
       return;
     }
-    var id = c.id;
+    const id = c.id;
     c.down = 1;
     dispDirty = true;
     if (c.mi != null) {
@@ -922,7 +922,7 @@
         return;
       }
       if (M.shift) {
-        var ix = M.varSel.indexOf(k);
+        const ix = M.varSel.indexOf(k);
         if (ix >= 0) {
           if (M.varSel.length > 1) M.varSel.splice(ix, 1);
         } else {
@@ -947,7 +947,7 @@
       return;
     }
     if (c.inst != null && id.indexOf('sel') === 0) {
-      var i = c.inst;
+      const i = c.inst;
       if (M.muteMode) {
         M.mutes[i] = M.mutes[i] ? 0 : 1;
         applyMix();
@@ -1134,7 +1134,7 @@
     var S = v && v.set;
     if (!S || !S.kn) return;
     Object.keys(S.kn).forEach(function (id) {
-      var c = CT[id],
+      const c = CT[id],
         x = S.kn[id];
       if (c && !c.dev && typeof x === 'number' && Math.abs(c.v - x) > 0.0005) {
         c.v = clamp(x, 0, 1);
@@ -1152,7 +1152,7 @@
   }
   function trVarTick(now) {
     // every frame: has the variation that is sounding changed?
-    var k = M.pat + ':' + trCurVar();
+    const k = M.pat + ':' + trCurVar();
     if (k !== TRVARKEY) {
       TRVARKEY = k;
       trVarApply(pat().vars[trCurVar()]);
@@ -1169,7 +1169,7 @@
       return;
     }
     if (c.inst != null && c.kind === 'knob') {
-      var sk = c.id.indexOf('ctrl') === 0 ? 't' : c.id.indexOf('rsend') === 0 ? 'r' : c.id.indexOf('dsend') === 0 ? 'd' : '';
+      const sk = c.id.indexOf('ctrl') === 0 ? 't' : c.id.indexOf('rsend') === 0 ? 'r' : c.id.indexOf('dsend') === 0 ? 'd' : '';
       if (sk) {
         TRS[sk][c.inst] = c.v;
         say(INST[c.inst] + (sk === 't' ? ' TONE  ' : sk === 'r' ? ' REVERB SEND  ' : ' DELAY SEND  ') + valText(c));
@@ -1213,7 +1213,7 @@
       return;
     }
     if (M.menu === 'inst') {
-      var p = pat();
+      const p = pat();
       p.tones[M.sel] = (((p.tones[M.sel] + n) % TONES.length) + TONES.length) % TONES.length;
       dispDirty = true;
       saveSoon();
@@ -1254,14 +1254,14 @@
       g.fillText(t, 0, 0, w / 0.82);
       g.restore();
     } /* the design sets its Courier narrowed to 82 % */
-    var l1 =
+    const l1 =
       M.menu === 'kit'
         ? 'KIT ' + (p.kit + 1)
         : M.menu === 'inst'
           ? 'INST ' + INST[M.sel]
           : '1-' + ('0' + (M.pat + 1)).slice(-2) + ' ' + p.name;
     sq(l1, 60, 56, 322);
-    var l2;
+    let l2;
     if (now < M.msgUntil) l2 = M.msg;
     else if (M.menu === 'kit') l2 = KITS[p.kit].name + '  turn SELECTAH';
     else if (M.menu === 'inst') l2 = 'TONE ' + TONES[p.tones[M.sel]] + '  turn SELECTAH';
@@ -1276,10 +1276,10 @@
     if (g.measureText(l2).width * 0.82 <= 365) sq(l2, 13, 180, 365);
     else {
       /* too long for one line: break it at the gap nearest the middle */
-      var cut = -1,
+      let cut = -1,
         mid = l2.length / 2;
-      for (var ci = 0; ci < l2.length; ci++) if (l2[ci] === ' ' && (cut < 0 || Math.abs(ci - mid) < Math.abs(cut - mid))) cut = ci;
-      var la = cut < 0 ? l2 : l2.slice(0, cut).trim(),
+      for (let ci = 0; ci < l2.length; ci++) if (l2[ci] === ' ' && (cut < 0 || Math.abs(ci - mid) < Math.abs(cut - mid))) cut = ci;
+      const la = cut < 0 ? l2 : l2.slice(0, cut).trim(),
         lb = cut < 0 ? '' : l2.slice(cut + 1).trim();
       g.font = 'bold 38px "Courier New", monospace';
       sq(la, 13, 150, 365);
@@ -1302,19 +1302,19 @@
     };
     Object.keys(S).forEach(function (k) {
       g.fillStyle = on.indexOf(k) >= 0 ? '#FF4A3D' : '#3B0F12';
-      var r = S[k];
+      const r = S[k];
       g.fillRect(x + r[0], y + r[1], r[2], r[3]);
     });
   }
   function paintTempo() {
     /* the window is 204.7 x 109.4 design px; the mesh shows its inner 196 x 101 */
-    var g = tempoC.getContext('2d');
+    const g = tempoC.getContext('2d');
     g.setTransform(410 / 196, 0, 0, 220 / 101, (-4.35 * 410) / 196, (-4.2 * 220) / 101);
     g.fillStyle = '#0A0A0D';
     g.fillRect(0, 0, 205, 110);
-    var s = M.bpm.toFixed(1).replace('.', '');
+    let s = M.bpm.toFixed(1).replace('.', '');
     while (s.length < 4) s = ' ' + s;
-    for (var i = 0; i < 4; i++) seg7(g, 19.3 + i * 43.8, 21.9, s[i] === ' ' ? '' : SEG[s[i]]);
+    for (let i = 0; i < 4; i++) seg7(g, 19.3 + i * 43.8, 21.9, s[i] === ' ' ? '' : SEG[s[i]]);
     g.fillStyle = '#FF4A3D';
     g.fillRect(144.2, 81.1, 6.4, 6.4);
     g.setTransform(1, 0, 0, 1, 0, 0);
@@ -1329,11 +1329,11 @@
       CT.trhelp.setBg(SNHELP ? '#FFFF67' : '#FFFFFF');
       CT.trhelp.paintLit();
     }
-    for (var hb = 0; hb < 2; hb++) HALFBAR[hb].material.color.setHex((M.kbHalf ? 1 : 0) === hb ? 0x2dff2d : 0xffffff);
+    for (let hb = 0; hb < 2; hb++) HALFBAR[hb].material.color.setHex((M.kbHalf ? 1 : 0) === hb ? 0x2dff2d : 0xffffff);
     if (ac && M.playing) {
-      var ct = ac.currentTime;
+      const ct = ac.currentTime;
       while (SEQ.vis.length && SEQ.vis[0].t <= ct) {
-        var e = SEQ.vis.shift();
+        const e = SEQ.vis.shift();
         SEQ.visStep = e.step;
         SEQ.visN = e.n;
         e.hits.forEach(function (i) {
@@ -1348,7 +1348,7 @@
       v = editV(),
       pv = playV(),
       vs = M.playing ? SEQ.visStep : -1;
-    for (var i = 0; i < 11; i++) SEQ.flash[i] = Math.max(0, SEQ.flash[i] - dt * 7);
+    for (let i = 0; i < 11; i++) SEQ.flash[i] = Math.max(0, SEQ.flash[i] - dt * 7);
     SEQ.kick = Math.max(0, SEQ.kick - dt * 5);
     if (vs !== SEQ.beatAt) {
       SEQ.beatAt = vs;
@@ -1379,25 +1379,25 @@
     ifxTick(now);
     CTLIST.forEach(function (c) {
       if (c.dev || (c.kind !== 'btn' && c.kind !== 'pad')) return;
-      var L = 0;
+      let L = 0;
       if (c.vi != null) {
-        var inChain = M.varSel.indexOf(c.vi) >= 0,
+        const inChain = M.varSel.indexOf(c.vi) >= 0,
           cur = M.playing && M.varSel[M.varIx % M.varSel.length] === c.vi;
         L = cur ? (blink ? 1 : 0.25) : inChain ? 1 : c.vi === M.editVar ? 0.4 : 0;
         c.col.setHex(M.mode === 'trrec' && c.vi === M.editVar && M.playing ? RED : GRN);
       } else if (c.inst != null && c.kind === 'btn') {
-        var i = c.inst;
+        const i = c.inst;
         L = M.muteMode ? (M.mutes[i] ? 0 : 0.7) : i === M.sel ? 0.85 : 0;
         L = Math.max(L, SEQ.flash[i]);
         if (M.mutes[i] && !M.muteMode) L *= 0.3;
       } else if (c.mi != null) L = M.mutes[c.mi] ? 1 : 0;
       else if (c.pi != null) {
         /* step pads: grey, a lighter grey on each beat, red where a step is written; the playhead white */
-        var k = c.pi,
+        let k = c.pi,
           hx = k % 4 === 0 ? 0x78757a : 0x525257;
         L = 0;
         if (M.mode === 'trrec') {
-          var s = M.accSel ? v.acc[k] : v.st[M.sel][k];
+          const s = M.accSel ? v.acc[k] : v.st[M.sel][k];
           if (k >= v.last) hx = s ? 0x5a2a31 : 0x2e2e31;
           else if (s) {
             hx = s === 2 ? 0x8f3845 : v.sb[M.sel][k] && !M.accSel && fast ? 0x8f3845 : 0xff4f66;
@@ -1435,7 +1435,7 @@
         c.lit = L;
         c.paintLit();
       }
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
     TRRING.mat.color

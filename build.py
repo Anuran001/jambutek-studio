@@ -41,16 +41,17 @@ print('built public/creator.html', len(page) // 1024, 'KB')
 def flex(old):
     # the same code however it is laid out: spaces and line breaks may differ (the source is run through Prettier), the tokens may not
     toks = re.findall(r'\w+|[^\w\s]', old)
-    pat = re.escape(toks[0])
+    tp = lambda t: '(?:var|let|const)' if t == 'var' else re.escape(t)      # `var` in a patch also matches let/const: the source is modernised by tools/modernize_vars.js
+    pat = tp(toks[0])
     for a, b in zip(toks, toks[1:]):
-        pat += (r'\s+' if (a[-1].isalnum() or a[-1] == '_') and (b[0].isalnum() or b[0] == '_') else r'\s*') + re.escape(b)
+        pat += (r'\s+' if (a[-1].isalnum() or a[-1] == '_') and (b[0].isalnum() or b[0] == '_') else r'\s*') + tp(b)
     return re.compile(pat)
 def patch(text, old, new, count=1):
     found = flex(old).findall(text)
     assert len(found) == count, (len(found), old[:80])
     return flex(old).sub(lambda m: new, text)
 T = {f: rd('src', f) for f in PARTS}
-T['p1_room.js'] = patch(patch(T['p1_room.js'], 'var got = localStorage.getItem(k);', "var got = localStorage.getItem('test:' + k);"), 'localStorage.setItem(k, v);', "localStorage.setItem('test:' + k, v);")      # its own saved state
+T['p1_room.js'] = patch(patch(T['p1_room.js'], 'got = localStorage.getItem(k);', "got = localStorage.getItem('test:' + k);"), 'localStorage.setItem(k, v);', "localStorage.setItem('test:' + k, v);")      # its own saved state
 T['p6a_synth_model.js'] = patch(T['p6a_synth_model.js'], "K('mftype', 762, 135, 38, 's', 'Type', 0).detents = 7;", "K('mftype', 762, 135, 38, 's', 'Type', 0).detents = 17;")
 T['p6b_synth_engine.js'] = patch(patch(T['p6b_synth_engine.js'], 'mftype:o.t / 7,', 'mftype:o.t / 17,'), "case 'mftype': var nt = Math.round(v * 7);", "case 'mftype': var nt = Math.round(v * 17);")      # eighteen types on the TYPE knob
 T['p11_ambika.js'] = patch(T['p11_ambika.js'], 'MFENG[', 'MFENG0[', 4)

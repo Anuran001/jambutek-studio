@@ -2,7 +2,7 @@
   // the owner's own browser: open the page once with ?owner=1 and your own joins stop sending the Discord notification (?owner=0 undoes it)
   var MPME = (function () {
     try {
-      var q = /[?&]owner=([01])/.exec(location.search);
+      const q = /[?&]owner=([01])/.exec(location.search);
       if (q) localStorage.setItem('jambutek-studio-owner', q[1]);
       return localStorage.getItem('jambutek-studio-owner') === '1';
     } catch (e) {
@@ -178,25 +178,25 @@
     var PV = null;
     function pvInit() {
       if (PV) return PV;
-      var r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
       r.setPixelRatio(1);
       r.setSize(192, 300);
-      var sc = new THREE.Scene();
+      const sc = new THREE.Scene();
       sc.add(new THREE.AmbientLight(0xffffff, 0.62));
-      var d = new THREE.DirectionalLight(0xffffff, 0.55);
+      const d = new THREE.DirectionalLight(0xffffff, 0.55);
       d.position.set(1.2, 2, 2.4);
       sc.add(d);
-      var d2 = new THREE.DirectionalLight(0xbfd8ff, 0.25);
+      const d2 = new THREE.DirectionalLight(0xbfd8ff, 0.25);
       d2.position.set(-2, 1, -2);
       sc.add(d2);
-      var cam2 = new THREE.PerspectiveCamera(24, 192 / 300, 0.1, 20);
+      const cam2 = new THREE.PerspectiveCamera(24, 192 / 300, 0.1, 20);
       cam2.position.set(0, 0.98, 4.6);
       cam2.lookAt(0, 0.88, 0);
       PV = { r: r, sc: sc, cam: cam2, figs: [], mats: [] };
       return PV;
     }
     function pvFig(i) {
-      var P = pvInit();
+      const P = pvInit();
       if (P.figs[i]) return P.figs[i];
       var img = new Image(),
         t = new THREE.Texture(img);
@@ -206,7 +206,7 @@
       g.visible = false;
       P.sc.add(g);
       function b(w, h, d, key, x, y, z) {
-        var o = new THREE.Mesh(skinGeo(w, h, d, key), m);
+        const o = new THREE.Mesh(skinGeo(w, h, d, key), m);
         o.position.set(x, y, z);
         g.add(o);
       }
@@ -220,7 +220,7 @@
       b(0.1, 0.52, 0.12, 'armL', -0.25, 1.04, 0);
       b(0.1, 0.52, 0.12, 'armR', 0.25, 1.04, 0);
       b(0.27, 0.27, 0.27, 'head', 0, 1.515, 0);
-      var hat = hatFor(i, true);
+      const hat = hatFor(i, true);
       if (hat) {
         hat.position.y = 1.38;
         g.add(hat);
@@ -235,7 +235,7 @@
       return F;
     }
     function pvDraw(i) {
-      var P = pvInit(),
+      const P = pvInit(),
         F = pvFig(i),
         btn = skinBox.children[i];
       if (!F.ready || !btn) return;
@@ -245,7 +245,7 @@
       F.g.visible = true;
       F.g.rotation.y = F.ang;
       P.r.render(P.sc, P.cam);
-      var c = btn.querySelector('canvas').getContext('2d');
+      const c = btn.querySelector('canvas').getContext('2d');
       c.clearRect(0, 0, 192, 300);
       c.drawImage(P.r.domElement, 0, 0);
     }
@@ -253,7 +253,7 @@
       pvLast = 0;
     function pvLoop(now) {
       if (pvSpin < 0) return;
-      var F = PV && PV.figs[pvSpin];
+      const F = PV && PV.figs[pvSpin];
       if (F) {
         F.ang += Math.min(0.05, (now - (pvLast || now)) / 1000) * 1.3;
         pvDraw(pvSpin);
@@ -262,7 +262,7 @@
       requestAnimationFrame(pvLoop);
     }
     function pvHover(i, on) {
-      var prev = pvSpin;
+      const prev = pvSpin;
       if (on) {
         if (pvSpin === i) return;
         pvSpin = i;
@@ -270,7 +270,7 @@
         if (prev < 0) requestAnimationFrame(pvLoop);
       } else if (pvSpin === i) pvSpin = -1;
       if (!on || (prev >= 0 && prev !== i)) {
-        var k = on ? prev : i,
+        const k = on ? prev : i,
           F = PV && PV.figs[k];
         if (F) {
           F.ang = 0;
@@ -288,12 +288,12 @@
       bigAng = 0,
       bigCv = document.getElementById('mpBig');
     function bigLoop(now) {
-      var s2 = document.getElementById('mpS2');
+      const s2 = document.getElementById('mpS2');
       if (!Q.lobbyOpen || !s2 || s2.hidden) {
         bigOn = false;
         return;
       }
-      var i = bigHover >= 0 ? bigHover : Q.skin,
+      const i = bigHover >= 0 ? bigHover : Q.skin,
         P = pvInit(),
         F = pvFig(i);
       bigAng += Math.min(0.05, (now - (bigLast || now)) / 1000) * 0.9;
@@ -306,7 +306,7 @@
         F.g.rotation.y = bigAng;
         P.r.render(P.sc, P.cam);
         F.g.rotation.y = F.ang;
-        var c = bigCv.getContext('2d');
+        const c = bigCv.getContext('2d');
         c.imageSmoothingEnabled = false;
         c.clearRect(0, 0, 245, 426);
         c.drawImage(P.r.domElement, 2, 24, 241, 377);
@@ -322,13 +322,13 @@
     }
     Q.taken = [];
     function freeSkin() {
-      for (var i = 0; i < LOOKS; i++) if (Q.taken.indexOf(i) < 0) return i;
+      for (let i = 0; i < LOOKS; i++) if (Q.taken.indexOf(i) < 0) return i;
       return 0;
     }
     function paintSkins() {
       if (Q.taken.indexOf(Q.skin) >= 0) Q.skin = freeSkin();
       [].forEach.call(skinBox.children, function (b, i) {
-        var tk = Q.taken.indexOf(i) >= 0;
+        const tk = Q.taken.indexOf(i) >= 0;
         b.classList.toggle('on', i === Q.skin);
         b.classList.toggle('taken', tk);
         b.disabled = tk;
@@ -377,7 +377,7 @@
         if (sk.code) return;
         var b = document.createElement('button');
         b.type = 'button';
-        var cv = document.createElement('canvas');
+        const cv = document.createElement('canvas');
         cv.width = 192;
         cv.height = 300;
         b.appendChild(cv);
@@ -404,7 +404,7 @@
             swallow(e);
           }
           paintSkins();
-          var e2 = document.getElementById('mpErr2');
+          const e2 = document.getElementById('mpErr2');
           if (e2) {
             e2.textContent = '';
             e2.classList.remove('ok');
@@ -420,16 +420,16 @@
       });
     }
     function newCode() {
-      var AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
+      let AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
         s = '';
-      for (var i = 0; i < 4; i++) s += AB[(Math.random() * AB.length) | 0];
+      for (let i = 0; i < 4; i++) s += AB[(Math.random() * AB.length) | 0];
       return s;
     }
     // ---- avatars: the arcade's characters ----
     function skinM(i) {
       i = SKINS[i] ? i : 0;
       if (!skinMats[i]) {
-        var t = tex(A[SKINS[i].a]);
+        const t = tex(A[SKINS[i].a]);
         t.magFilter = THREE.LinearFilter;
         t.anisotropy = 4;
         skinMats[i] = new THREE.MeshLambertMaterial({ map: t });
@@ -444,11 +444,11 @@
         F = S && S.hat && window.JB_HATS && window.JB_HATS[S.hat];
       if (!F) return null;
       function mat() {
-        var t = new THREE.TextureLoader().load(F.map);
+        const t = new THREE.TextureLoader().load(F.map);
         t.flipY = false;
         return new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide });
       }
-      var o = new THREE.Mesh(
+      const o = new THREE.Mesh(
         hatGeos[S.hat] || (hatGeos[S.hat] = bakedGeo(F.geo)),
         own ? mat() : hatMats[S.hat] || (hatMats[S.hat] = mat())
       );
@@ -456,13 +456,13 @@
       return o;
     }
     function skinGeo(w, h, d, key) {
-      var geo = new THREE.BoxGeometry(w, h, d),
+      const geo = new THREE.BoxGeometry(w, h, d),
         uv = geo.attributes.uv,
         rr = SKINR[key];
-      for (var f = 0; f < 6; f++) {
-        var r = rr[f];
-        for (var k = 0; k < 4; k++) {
-          var i = f * 4 + k,
+      for (let f = 0; f < 6; f++) {
+        const r = rr[f];
+        for (let k = 0; k < 4; k++) {
+          const i = f * 4 + k,
             u = uv.getX(i),
             v = uv.getY(i);
           uv.setXY(i, r[0] + u * (r[2] - r[0]), 1 - (r[1] + (1 - v) * (r[3] - r[1])));
@@ -475,18 +475,18 @@
       skinI = +skinI || 0;
       var g = new THREE.Group();
       function sbox(w, h, d, key, x, y, z, par) {
-        var b = new THREE.Mesh(skinGeo(w, h, d, key), skinM(skinI));
+        const b = new THREE.Mesh(skinGeo(w, h, d, key), skinM(skinI));
         b.position.set(x, y, z);
         (par || g).add(b);
         return b;
       }
       function leg(x) {
-        var sd = x < 0 ? 'L' : 'R',
+        const sd = x < 0 ? 'L' : 'R',
           hip = new THREE.Group();
         hip.position.set(x, 0.78, 0);
         g.add(hip);
         sbox(0.13, 0.39, 0.15, 'leg' + sd, 0, -0.195, 0, hip);
-        var knee = new THREE.Group();
+        const knee = new THREE.Group();
         knee.position.y = -0.39;
         hip.add(knee);
         sbox(0.13, 0.39, 0.15, 'shin' + sd, 0, -0.195, 0, knee);
@@ -501,32 +501,32 @@
       g.add(torso);
       sbox(0.38, 0.56, 0.22, 'torso', 0, 0.28, 0, torso);
       function arm(x) {
-        var sh = new THREE.Group();
+        const sh = new THREE.Group();
         sh.position.set(x, 0.52, 0);
         torso.add(sh);
         sbox(0.1, 0.52, 0.12, x < 0 ? 'armL' : 'armR', 0, -0.26, 0, sh);
         return sh;
       }
-      var armL = arm(-0.25),
+      const armL = arm(-0.25),
         armR = arm(0.25),
         head = new THREE.Group();
       head.position.y = 0.6;
       torso.add(head);
       sbox(0.27, 0.27, 0.27, 'head', 0, 0.135, 0, head); // the head is one solid cube: hair and headgear are drawn on it (the old separate hat box is gone; its patch of the sheet is unused)
-      var hat = hatFor(skinI);
+      const hat = hatFor(skinI);
       if (hat) head.add(hat);
-      var tc = mk(256, 96),
+      const tc = mk(256, 96),
         tg = tc.getContext('2d'),
         tt = canvasTex(tc);
       tt.minFilter = THREE.LinearFilter;
-      var tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tt, transparent: true, depthTest: true, depthWrite: false }));
+      const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: tt, transparent: true, depthTest: true, depthWrite: false }));
       tag.scale.set(0.62, 0.23, 1);
       tag.position.y = 1.95;
       g.add(tag);
       g.traverse(function (o) {
         o.userData.noShadow = true;
       });
-      var P = {
+      const P = {
         skin: skinI,
         g: g,
         torso: torso,
@@ -568,12 +568,12 @@
     };
     JAMBUIMG.src = 'jambu.png';
     function paintTag(P) {
-      var g2 = P.tg;
+      const g2 = P.tg;
       g2.clearRect(0, 0, 256, 96);
       g2.font = '600 26px ui-monospace, Menlo, Consolas, monospace';
       g2.textAlign = 'center';
       g2.textBaseline = 'middle';
-      var w = Math.min(240, g2.measureText(P.name).width + 26);
+      const w = Math.min(240, g2.measureText(P.name).width + 26);
       g2.fillStyle = 'rgba(8,10,14,.78)';
       g2.fillRect(128 - w / 2, 54, w, 36);
       g2.fillStyle = P.color;
@@ -582,7 +582,7 @@
       g2.fillText(P.name, 128, 73);
       if (P.say) {
         /* a speech bubble with a tail; a lone emoji (the chat bar's quick ones) is drawn large */
-        var jb = P.say === ':jambu:',
+        const jb = P.say === ':jambu:',
           emo = jb || (!/[A-Za-z0-9]/.test(P.say) && Array.from(P.say).length <= 3),
           s = jb
             ? ''
@@ -594,7 +594,7 @@
         g2.font = emo
           ? '30px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'
           : '20px ui-monospace, Menlo, Consolas, monospace';
-        var w2 = jb ? 62 : Math.min(250, g2.measureText(s).width + (emo ? 26 : 20)),
+        const w2 = jb ? 62 : Math.min(250, g2.measureText(s).width + (emo ? 26 : 20)),
           x0 = 128 - w2 / 2,
           y0 = 4,
           hb = 40,
@@ -623,10 +623,10 @@
       P.tt.needsUpdate = true;
     }
     function removePeer(id) {
-      var P = Q.peers[id];
+      const P = Q.peers[id];
       if (!P) return;
       Object.keys(P.held).forEach(function (k) {
-        var a = k.split(':');
+        const a = k.split(':');
         try {
           NOTE[a[0]][1](+a[1]);
         } catch (e) {
@@ -638,7 +638,7 @@
       paintHud();
     }
     function paintHud() {
-      var real = Object.keys(Q.peers).filter(function (id) {
+      const real = Object.keys(Q.peers).filter(function (id) {
           return id.indexOf('dbg') !== 0 && id.indexOf('sit') !== 0 && id.indexOf('shr') !== 0;
         }),
         g =
@@ -654,7 +654,7 @@
         ? '<li><i style="background:#888"></i>you are watching</li>'
         : '<li><i style="background:' + esc(Q.color || '#fff') + '"></i>' + esc(Q.name) + (Q.guest ? ' (you · guest)' : ' (you)') + '</li>';
       Object.keys(Q.peers).forEach(function (id) {
-        var P = Q.peers[id];
+        const P = Q.peers[id];
         list += '<li><i style="background:' + esc(P.color) + '"></i>' + esc(P.name) + (P.guest ? ' · guest' : '') + '</li>';
       });
       document.getElementById('mpList').innerHTML = list;
@@ -702,7 +702,7 @@
         setKey(k, v);
         return;
       }
-      var s = JSON.parse(v),
+      const s = JSON.parse(v),
         pats = s.PAT;
       delete s.PAT;
       setKey('tr:m', JSON.stringify(s)); // the drum machine goes pattern by pattern, it is big
@@ -713,7 +713,7 @@
     function trMeta(s) {
       if (!s) return;
       if (typeof s.bpm === 'number' && Math.abs(s.bpm - M.bpm) > 0.01) setBpm(s.bpm, true);
-      var pt = clamp(s.pat | 0, 0, 15);
+      const pt = clamp(s.pat | 0, 0, 15);
       if (pt !== M.pat) {
         M.pat = pt;
         M.nextPat = -1;
@@ -731,7 +731,7 @@
       M.fxOn = !!s.fxOn;
       M.fillOn = !!s.fillOn;
       Object.keys(s.kn || {}).forEach(function (id) {
-        var c = CT[id],
+        const c = CT[id],
           v = s.kn[id];
         if (c && !c.dev && typeof v === 'number' && Math.abs(c.v - v) > 0.0005) {
           c.v = clamp(v, 0, 1);
@@ -807,27 +807,27 @@
         return;
       } // no sound yet in this browser: join in once there is
       if (typeof v.bpm === 'number' && Math.abs(v.bpm - M.bpm) > 0.01) setBpm(v.bpm, true);
-      var sd = stepDur(),
+      const sd = stepDur(),
         t0 = ac.currentTime + (v.t0 - serverNow()) / 1000,
         n0 = v.n0 | 0;
       if (!M.playing) {
-        var k = Math.max(0, Math.ceil((ac.currentTime + 0.04 - t0) / sd));
+        const k = Math.max(0, Math.ceil((ac.currentTime + 0.04 - t0) / sd));
         startSeq(t0 + k * sd, true, n0 + k);
         return;
       }
-      var want = t0 + (SEQ.n16 - n0) * sd,
+      const want = t0 + (SEQ.n16 - n0) * sd,
         d = Math.round((want - SEQ.nextT) / sd); // already running: slide onto the room's grid
       if (d) {
-        var last = Math.max(1, playV().last);
+        const last = Math.max(1, playV().last);
         SEQ.n16 = Math.max(0, SEQ.n16 - d);
         SEQ.step = (((SEQ.step - d) % last) + last) % last;
       }
       SEQ.nextT = t0 + (SEQ.n16 - n0) * sd;
     }
     MPNET.regrid = function () {
-      var v = Q.anchor;
+      const v = Q.anchor;
       if (!v || !Q.ws || Math.abs(v.bpm - M.bpm) > 0.01) return false;
-      var sd = stepDur(),
+      const sd = stepDur(),
         t0 = ac.currentTime + (v.t0 - serverNow()) / 1000,
         k = Math.max(0, Math.ceil((ac.currentTime + 0.03 - t0) / sd));
       SEQ.n16 = (v.n0 | 0) + k;
@@ -842,7 +842,7 @@
       send({ t: 'ev', e: ['fx', k, on ? 1 : 0] });
     }; // BEAT REPEAT and ROLL, held by this player
     MPNET.start = function () {
-      var v = { on: 1, t0: Math.round(serverNow() + 350), n0: 0, bpm: M.bpm };
+      const v = { on: 1, t0: Math.round(serverNow() + 350), n0: 0, bpm: M.bpm };
       if (!send({ t: 'set', k: 'transport', v: v })) {
         startSeq(null, true);
         return;
@@ -857,7 +857,7 @@
       clearTimeout(Q.tempoT);
       Q.tempoT = setTimeout(function () {
         if (M.playing && ac) {
-          var v = anchor();
+          const v = anchor();
           Q.anchor = v;
           send({ t: 'set', k: 'transport', v: v });
         }
@@ -925,7 +925,7 @@
       return /^(shpot|amp\d|tpe)/.test(c.id) || (c.dev && c.dev.indexOf('sn') === 0);
     } // these knobs mean different things per page: their machine's state carries them instead
     setCtl = function (c, v) {
-      var was = c.v;
+      const was = c.v;
       setCtl0(c, v);
       if (Q.ws && !Q.applying && !MPQUIET && c.v !== was && !paged(c)) Q.cq[c.id] = +c.v.toFixed(4);
     };
@@ -941,7 +941,7 @@
       V3 = new THREE.Vector3();
     function ringTex() {
       if (RINGT) return RINGT;
-      var c = mk(64, 64),
+      const c = mk(64, 64),
         g2 = c.getContext('2d'),
         gr = g2.createRadialGradient(32, 32, 8, 32, 32, 32);
       gr.addColorStop(0, 'rgba(255,255,255,0.22)');
@@ -957,7 +957,7 @@
       return RINGT;
     }
     function ringSprite() {
-      var sp = new THREE.Sprite(
+      const sp = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: ringTex(),
           transparent: true,
@@ -975,7 +975,7 @@
     function ctlMesh(c) {
       if (c._hm === undefined) {
         c._hm = null;
-        for (var i = 0; i < solids.length; i++)
+        for (let i = 0; i < solids.length; i++)
           if (solids[i].userData.ctl === c) {
             c._hm = solids[i];
             break;
@@ -984,9 +984,9 @@
       return c._hm;
     }
     function glow(c, color) {
-      var m = ctlMesh(c);
+      const m = ctlMesh(c);
       if (!m || !color) return;
-      var now = performance.now(),
+      let now = performance.now(),
         G = null,
         i;
       for (i = 0; i < GLOW.length; i++)
@@ -1010,7 +1010,7 @@
         m.updateWorldMatrix(true, false);
         m.getWorldPosition(V3);
         if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
-        var r = clamp(m.geometry.boundingSphere.radius * 3.4, 0.045, 0.18);
+        const r = clamp(m.geometry.boundingSphere.radius * 3.4, 0.045, 0.18);
         G.sp.position.copy(V3);
         G.sp.scale.set(r, r, 1);
       }
@@ -1019,10 +1019,10 @@
       G.sp.visible = true;
     }
     function glowTick(now) {
-      for (var i = 0; i < GLOW.length; i++) {
-        var G = GLOW[i];
+      for (let i = 0; i < GLOW.length; i++) {
+        const G = GLOW[i];
         if (!G.sp.visible) continue;
-        var left = G.until - now;
+        const left = G.until - now;
         if (left <= 0) {
           G.sp.visible = false;
           G.c = null;
@@ -1047,7 +1047,7 @@
       }; /* half: Shift held, the move plays at half time */
     function emote(P, id, t, k, now, half) {
       if (half) t *= 0.5;
-      var bt = (now / 1000) * (M.bpm / 60) * Math.PI * 2 * (half ? 0.5 : 1),
+      let bt = (now / 1000) * (M.bpm / 60) * Math.PI * 2 * (half ? 0.5 : 1),
         o = {
           tx: 0,
           ty: 0,
@@ -1160,9 +1160,9 @@
       'keydown',
       function (e) {
         if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || mode !== 'walk' || Q.chatOpen || Q.lobbyOpen) return;
-        var tg = (e.target && e.target.tagName) || '';
+        const tg = (e.target && e.target.tagName) || '';
         if (tg === 'INPUT' || tg === 'TEXTAREA') return;
-        var i = emKey(e);
+        const i = emKey(e);
         if (i >= 0 && !SPEC.on) {
           EM.half = !!e.shiftKey;
           emoteSet(i + 1);
@@ -1171,7 +1171,7 @@
       true
     );
     function emKey(e) {
-      var m = /^Digit([1-6])$/.exec(e.code || '');
+      const m = /^Digit([1-6])$/.exec(e.code || '');
       return m ? +m[1] - 1 : '123456'.indexOf(e.key);
     } /* by the key's place, so Shift + 1 (which types "!") still counts as 1 */
     document.addEventListener(
@@ -1185,7 +1185,7 @@
       'keyup',
       function (e) {
         if (e.key === 'Shift') EM.half = false;
-        var i = emKey(e);
+        const i = emKey(e);
         if (i >= 0 && EM.id === i + 1) emoteSet(0);
       },
       true
@@ -1205,7 +1205,7 @@
         if (EM.me) EM.me.g.visible = false;
         return 0;
       }
-      var skin = Q.skin | 0;
+      const skin = Q.skin | 0;
       if (EM.me && EM.me.skin !== skin) {
         scene.remove(EM.me.g);
         EM.me = null;
@@ -1214,7 +1214,7 @@
         EM.me = avatar(Q.color || '#ffffff', Q.name || '', skin);
         EM.me.tag.visible = false;
       }
-      var P = EM.me,
+      const P = EM.me,
         now = performance.now();
       EM.et += dt;
       P.pitch = EM.pitch;
@@ -1229,7 +1229,7 @@
       });
       emote(P, EM.show, EM.et, Math.min(1, EM.k * 1.15), now, EM.half);
       if (SIT.on) {
-        var SS = SEATS[SIT.seat];
+        const SS = SEATS[SIT.seat];
         P.g.position.set(SS.x, 0, SS.z);
         sitPose(P, SIT.pose, 0, 1, Math.min(1, EM.k * 1.15));
       } // emoting from the couch: seated, legs still
@@ -1244,16 +1244,16 @@
       pingAt = 0;
     function pingWords(kind, key, who) {
       if (kind === 'p') return null;
-      var D = kind === 'd' ? DEVS[key] : null;
+      const D = kind === 'd' ? DEVS[key] : null;
       if (!D) return 'Over here';
       if (String(key).indexOf('sn') === 0) return "Let's add a sequence";
       if (/^Video synth/.test(D.name)) return "Let's add some visuals";
       return "Let's use the " + D.name;
     }
     function pingMark(x, y, z, color) {
-      var now = performance.now(),
+      let now = performance.now(),
         G = null;
-      for (var i = 0; i < PINGS.length; i++)
+      for (let i = 0; i < PINGS.length; i++)
         if (now > PINGS[i].until) {
           G = PINGS[i];
           break;
@@ -1272,7 +1272,7 @@
       G.sp.visible = true;
       if (ac && AU.ready && !muted) {
         try {
-          var o = ac.createOscillator(),
+          const o = ac.createOscillator(),
             g2 = ac.createGain(),
             t = ac.currentTime;
           o.type = 'sine';
@@ -1291,14 +1291,14 @@
       }
     }
     function pingTick(now) {
-      for (var i = 0; i < PINGS.length; i++) {
-        var G = PINGS[i];
+      for (let i = 0; i < PINGS.length; i++) {
+        const G = PINGS[i];
         if (!G.sp.visible) continue;
         if (now > G.until) {
           G.sp.visible = false;
           continue;
         }
-        var a = (now - G.t0) / 1000,
+        const a = (now - G.t0) / 1000,
           ph = (a * 1.3) % 1,
           r = 0.14 + ph * 0.5;
         G.sp.scale.set(r, r, 1);
@@ -1307,14 +1307,14 @@
     }
     function pingShow(id, kind, key, x, y, z) {
       // id: who pinged (null = this player)
-      var me = id == null,
+      const me = id == null,
         P = me ? null : Q.peers[id];
       if (!me && !P) return;
-      var who = me ? Q.name || 'You' : P.name,
+      let who = me ? Q.name || 'You' : P.name,
         col = me ? Q.color || '#ffffff' : P.color,
         txt;
       if (kind === 'p') {
-        var T = key === Q.id ? null : Q.peers[key],
+        const T = key === Q.id ? null : Q.peers[key],
           tn = key === Q.id ? Q.name || 'you' : T ? T.name : null;
         if (!tn) return;
         txt = who + ' pinged ' + tn;
@@ -1346,7 +1346,7 @@
         pingMark(clamp(x, ROOM.x0, ROOM.x1), clamp(y, 0, ROOM.h), clamp(z, ROOM.z0, ROOM.z1), col);
     }
     Q.ping = function () {
-      var now = performance.now();
+      const now = performance.now();
       if (now - pingAt < 450 || Q.chatOpen || Q.lobbyOpen) return;
       pingAt = now;
       var h = curAim(),
@@ -1354,9 +1354,9 @@
         who = null,
         pt = h ? h.point : null; // curAim leaves the ray pointing where the player is looking
       Object.keys(Q.peers).forEach(function (id) {
-        var P = Q.peers[id];
+        const P = Q.peers[id];
         if (!P.g.visible) return;
-        var hs = ray.intersectObject(P.g, true);
+        const hs = ray.intersectObject(P.g, true);
         if (hs.length && hs[0].distance < best) {
           best = hs[0].distance;
           who = id;
@@ -1364,7 +1364,7 @@
         }
       });
       if (!pt) return;
-      var kind = 'w',
+      let kind = 'w',
         key = 0,
         x = pt.x,
         y = pt.y,
@@ -1372,14 +1372,14 @@
       if (who) {
         kind = 'p';
         key = who;
-        var T = Q.peers[who];
+        const T = Q.peers[who];
         x = T.x;
         y = 2.1 - T.c * 0.45;
         z = T.z;
       } else {
-        var ia = iaOf(h);
+        const ia = iaOf(h);
         if (ia === 'ctl' || ia === 'trbody') {
-          var D = devOf(h);
+          const D = devOf(h);
           if (D && D.key && DEVS[D.key] === D) {
             kind = 'd';
             key = D.key;
@@ -1399,12 +1399,12 @@
     var SNAPON = {};
     function snapWait() {
       if (!OPT.snap || !M.playing || !ac || !AU.ready) return 0;
-      var sd = stepDur(),
+      const sd = stepDur(),
         d = (((SEQ.nextT - ac.currentTime) % sd) + sd) % sd;
       return sd - d < 0.028 ? 0 : d * 1000;
     }
     function snapRun(key, on, fn) {
-      var now = performance.now(),
+      const now = performance.now(),
         w = snapWait();
       if (on) {
         if (key) SNAPON[key] = now + w;
@@ -1421,7 +1421,7 @@
           }, w);
         return;
       }
-      var at = key && SNAPON[key] ? SNAPON[key] + 70 : 0,
+      const at = key && SNAPON[key] ? SNAPON[key] + 70 : 0,
         w2 = Math.max(w, at - now);
       if (key) delete SNAPON[key];
       if (w2 < 3) fn();
@@ -1443,7 +1443,7 @@
       try {
         if (e[0] === 'c' && Array.isArray(e[1]))
           e[1].forEach(function (a) {
-            var c = CT[a[0]];
+            const c = CT[a[0]];
             if (c && (c.kind === 'knob' || c.kind === 'fader') && !c.endless && typeof a[1] === 'number') {
               setCtl0(c, a[1]);
               if (c.show) c.show();
@@ -1510,8 +1510,8 @@
     // ---- connection ----
     Q.cid = '';
     (function () {
-      var ch = 'abcdefghijklmnopqrstuvwxyz0123456789';
-      for (var i = 0; i < 16; i++) Q.cid += ch[Math.floor(Math.random() * 36)];
+      const ch = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      for (let i = 0; i < 16; i++) Q.cid += ch[Math.floor(Math.random() * 36)];
     })();
     function ping() {
       Q.pingAt = performance.now();
@@ -1519,7 +1519,7 @@
     }
     /* keep saying we are here even when the tab is in the background (the room takes out anyone silent for a long while), and notice a dead line ourselves: four pings in a row with no answer and we reconnect */
     setInterval(function () {
-      var ws = Q.ws;
+      const ws = Q.ws;
       if (!Q.on || !ws || ws.readyState !== 1) return;
       if (Q.pingOut >= 4 && !document.hidden) {
         Q.pingOut = 0;
@@ -1534,7 +1534,7 @@
       if (performance.now() - Q.pingAt > 15000) ping();
     }, 20000);
     function connect() {
-      var proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+      const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
       var ws = new WebSocket(
         proto +
           location.host +
@@ -1548,7 +1548,7 @@
       Q.closedByUs = false;
       Q.pingOut = 0;
       ws.onmessage = function (ev) {
-        var m;
+        let m;
         try {
           m = JSON.parse(ev.data);
         } catch (e) {
@@ -1564,11 +1564,11 @@
           Q.rtt = 1e9;
           Q.watch = m.watching | 0;
           if (typeof m.now === 'number') Q.off = m.now - Date.now();
-          var hadDbg = Q.dbg;
+          const hadDbg = Q.dbg;
           Object.keys(Q.peers).forEach(removePeer);
           Q.dbg = false;
           m.players.forEach(function (p) {
-            var P = (Q.peers[p.id] = avatar(p.color, p.name, p.skin));
+            const P = (Q.peers[p.id] = avatar(p.color, p.name, p.skin));
             P.guest = !!p.guest;
             if (p.s) {
               P.s = p.s;
@@ -1604,9 +1604,9 @@
           line('Watching room <b>' + esc(Q.code) + '</b> · click once for sound', true);
         } else if (m.t === 'welcome') {
           Q.watch = m.watching | 0;
-          var hadDbg2 = Q.dbg;
+          const hadDbg2 = Q.dbg;
           Q.dbg = false;
-          var first = !Q.id;
+          const first = !Q.id;
           Q.id = m.id;
           Q.color = m.color;
           Q.guest = !!m.guest;
@@ -1622,13 +1622,13 @@
             cam.z += 0.2 + Math.random() * 0.5;
           } // guests come in scattered behind the line
           else if (first && m.players.length) {
-            var ci = Math.max(0, ['#FF2A6A', '#30A8F0', '#90F0A8', '#F5D547', '#B05AFF', '#FF8A3A'].indexOf(m.color));
+            const ci = Math.max(0, ['#FF2A6A', '#30A8F0', '#90F0A8', '#F5D547', '#B05AFF', '#FF8A3A'].indexOf(m.color));
             cam.x = clamp(cam.x + [0, 0.8, -0.8, 1.6, -1.6, 0][ci], ROOM.x0 + 0.5, ROOM.x1 - 0.5);
             cam.z += ci === 5 ? 0.55 : 0;
           }
           Object.keys(Q.peers).forEach(removePeer);
           m.players.forEach(function (p) {
-            var P = (Q.peers[p.id] = avatar(p.color, p.name, p.skin));
+            const P = (Q.peers[p.id] = avatar(p.color, p.name, p.skin));
             P.guest = !!p.guest;
             if (p.s) {
               P.s = p.s;
@@ -1693,7 +1693,7 @@
         } else if (m.t === 'full') {
           Q.closedByUs = true;
           MPON = false;
-          var wasSpec = Q.spec;
+          const wasSpec = Q.spec;
           Q.spec = false;
           showLobby(wasSpec ? 'Room ' + Q.code + ' has no room left for spectators.' : 'Room ' + Q.code + ' is full (players and guests).');
         } else if (m.t === 'role') {
@@ -1705,13 +1705,13 @@
             toast('A place opened: you can play now', 4200);
             line('A place opened: you are one of the six now and can use everything in the room.', true);
           } else {
-            var G = Q.peers[m.id];
+            const G = Q.peers[m.id];
             if (G) {
-              var gs = G.s,
+              const gs = G.s,
                 gn = G.name,
                 gk = G.skinI != null ? G.skinI : G.skin;
               removePeer(m.id);
-              var N = (Q.peers[m.id] = avatar(m.color, gn, gk | 0));
+              const N = (Q.peers[m.id] = avatar(m.color, gn, gk | 0));
               N.guest = !!m.guest;
               if (gs) {
                 N.s = gs;
@@ -1732,11 +1732,11 @@
           line('<b style="color:' + esc(m.color) + '">' + esc(m.name) + '</b> joined' + (m.guest ? ' as a guest' : ''), true);
           toast(m.name + ' joined' + (m.guest ? ' as a guest' : ''));
         } else if (m.t === 'leave') {
-          var P = Q.peers[m.id];
+          const P = Q.peers[m.id];
           if (P && !m.back) line('<b style="color:' + esc(P.color) + '">' + esc(P.name) + '</b> left', true);
           removePeer(m.id);
         } else if (m.t === 's') {
-          var R = Q.peers[m.id];
+          const R = Q.peers[m.id];
           if (R) {
             if (!R.s) {
               R.x = m.s[0];
@@ -1753,7 +1753,7 @@
               ':</b> ' +
               esc(m.text).split(':jambu:').join('<img class="jb" src="jambu.png" alt="jambu">')
           );
-          var S = Q.peers[m.id];
+          const S = Q.peers[m.id];
           if (S) {
             S.say = m.text;
             S.sayUntil = performance.now() + 6000;
@@ -1763,7 +1763,7 @@
         else if (m.t === 'ev') onEv(m.id, m.e);
         else if (m.t === 'pong') {
           Q.pingOut = 0;
-          var rtt = performance.now() - m.at;
+          const rtt = performance.now() - m.at;
           if (rtt <= Q.rtt) {
             Q.rtt = rtt;
             Q.off = m.now + rtt / 2 - Date.now();
@@ -1784,7 +1784,7 @@
       };
     }
     function start(code, spec) {
-      var nm = nameIn.value.trim().slice(0, 10);
+      let nm = nameIn.value.trim().slice(0, 10);
       Q.spec = !!spec;
       if (spec && !nm) nm = 'Spectator';
       if (!nm) {
@@ -1815,7 +1815,7 @@
       connect();
     }
     (function () {
-      var a = document.getElementById('mpLogoA'),
+      const a = document.getElementById('mpLogoA'),
         b = document.getElementById('mpLogoB');
       if (a && A.lobbyLogo) {
         a.src = A.lobbyLogo;
@@ -1830,7 +1830,7 @@
       if (!menuA || !Q.lobbyOpen) return;
       menuA.muted = muted;
       if (!menuA.paused) return;
-      var p = menuA.play();
+      const p = menuA.play();
       if (p && p.catch) p.catch(function () {});
     }
     function menuOn() {
@@ -1848,7 +1848,7 @@
       if (!menuA) return;
       clearInterval(menuFade);
       menuFade = setInterval(function () {
-        var v = menuA.volume - 0.04;
+        const v = menuA.volume - 0.04;
         if (v <= 0.02) {
           clearInterval(menuFade);
           menuA.pause();
@@ -1907,7 +1907,7 @@
       menuTry();
     }
     function uiPlay(buf, vol) {
-      var n = uiAC.createBufferSource(),
+      const n = uiAC.createBufferSource(),
         g = uiAC.createGain();
       n.buffer = buf;
       g.gain.value = vol * OPT.vol;
@@ -1933,7 +1933,7 @@
     }
     function uiBlip(f0, f1, dur, vol, type) {
       if (!uiAC || muted || uiAC.state !== 'running') return;
-      var t = uiAC.currentTime,
+      const t = uiAC.currentTime,
         o = uiAC.createOscillator(),
         g = uiAC.createGain();
       o.type = type;
@@ -1948,7 +1948,7 @@
       o.stop(t + dur + 0.02);
     }
     function uiBtn(e) {
-      var b = e.target && e.target.closest ? e.target.closest('button') : null;
+      const b = e.target && e.target.closest ? e.target.closest('button') : null;
       return b && !b.classList.contains('taken') && (lobby.contains(b) || cred.contains(b)) ? b : null;
     }
     ['pointerdown', 'pointerup', 'mousedown', 'touchend', 'click', 'keydown'].forEach(function (ev) {
@@ -1956,7 +1956,7 @@
     });
     document.addEventListener('mouseover', function (e) {
       if (!Q.lobbyOpen) return;
-      var b = uiBtn(e);
+      const b = uiBtn(e);
       if (b === uiLast) return;
       uiLast = b;
       if (b) uiOver();
@@ -1965,7 +1965,7 @@
       'click',
       function (e) {
         if (!Q.lobbyOpen) return;
-        var b = uiBtn(e);
+        const b = uiBtn(e);
         if (!b) return;
         if (b.id === 'mpCreate' || b.id === 'mpJoin' || b.id === 'mpSpec')
           setTimeout(function () {
@@ -2015,7 +2015,7 @@
       wrapEl = document.getElementById('mpWrap');
     function lobbyFit() {
       if (!wrapEl) return;
-      var z = Math.min(1, (window.innerHeight - 20) / 800, (window.innerWidth - 12) / 672);
+      const z = Math.min(1, (window.innerHeight - 20) / 800, (window.innerWidth - 12) / 672);
       wrapEl.style.zoom = z < 1 ? z.toFixed(3) : '';
     } // the design is drawn for 1920 x 1080: shrink the whole thing to fit anything smaller
     window.addEventListener('resize', lobbyFit);
@@ -2034,7 +2034,7 @@
       paintSkins();
       bigStart();
       setTimeout(function () {
-        var g = document.getElementById('mpGo');
+        const g = document.getElementById('mpGo');
         if (g) g.focus();
       }, 30);
     }
@@ -2045,7 +2045,7 @@
       return false;
     }
     function codeOk() {
-      var c = (codeIn.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const c = (codeIn.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (c.length >= 4) return true;
       err.textContent = 'Room codes are 4 letters or numbers.';
       codeIn.focus();
@@ -2110,7 +2110,7 @@
       });
     });
     document.getElementById('mpGo').addEventListener('click', function () {
-      var f = fitNext;
+      const f = fitNext;
       toMain();
       if (f) f();
     });
@@ -2213,7 +2213,7 @@
     input.addEventListener('keydown', function (e) {
       e.stopPropagation();
       if (e.key === 'Enter') {
-        var t2 = input.value.trim();
+        const t2 = input.value.trim();
         if (t2) send({ t: 'chat', text: t2 });
         closeChat();
         e.preventDefault();
@@ -2229,7 +2229,7 @@
     function emoClick() {
       try {
         if (!AU.ready) return;
-        var t = ac.currentTime,
+        const t = ac.currentTime,
           o = ac.createOscillator(),
           g = ac.createGain(),
           f = ac.createBiquadFilter();
@@ -2288,7 +2288,7 @@
     );
     /* where a player stands at a machine: place 0 is the middle, 1 and 2 are 64 cm to its right and left, turned in toward it */
     function leanSpot(D, slot) {
-      var y = D.yaw || 0,
+      let y = D.yaw || 0,
         fx = -Math.sin(y),
         fz = -Math.cos(y),
         rx = Math.cos(y),
@@ -2296,7 +2296,7 @@
         x = D.stand.x + 0.25 * fx,
         z = D.stand.z + 0.25 * fz;
       if (slot) {
-        var sd = slot === 1 ? 1 : -1;
+        const sd = slot === 1 ? 1 : -1;
         x += rx * 0.64 * sd - fx * 0.08;
         z += rz * 0.64 * sd - fz * 0.08;
         y = Math.atan2(-(D.stand.x + fx * 0.75 - x), -(D.stand.z + fz * 0.75 - z));
@@ -2311,7 +2311,7 @@
           var lean = mode === 'tr' && LEAN,
             px = lean ? LEAN.stand.x - 0.25 * Math.sin(LEAN.yaw || 0) : cam.x,
             pz = lean ? LEAN.stand.z - 0.25 * Math.cos(LEAN.yaw || 0) : cam.z;
-          var lyaw = lean ? LEAN.yaw || 0 : 0,
+          let lyaw = lean ? LEAN.yaw || 0 : 0,
             lix = lean ? 1 + Math.max(0, Object.keys(DEVS).indexOf(LEAN.key)) : 0;
           if (lean) {
             /* sharing a machine: whoever is already at it keeps the middle, and to everyone else we lean in from its side. Our own view does not change. */
@@ -2322,13 +2322,13 @@
               taken = {},
               clash = false;
             Object.keys(Q.peers).forEach(function (id) {
-              var o = Q.peers[id].s;
+              const o = Q.peers[id].s;
               if (!o || !o[6]) return;
-              var off = (o[0] - px) * rx + (o[1] - pz) * rz,
+              const off = (o[0] - px) * rx + (o[1] - pz) * rz,
                 fwd = (o[0] - px) * fx + (o[1] - pz) * fz;
               if (Math.abs(off) > 0.95 || Math.abs(fwd) > 0.5)
                 return; /* anyone leaning at this spot counts, whichever machine they are on: a Snake and its synth share one standing place */
-              var sl = off > 0.2 ? 1 : off < -0.2 ? 2 : 0;
+              const sl = off > 0.2 ? 1 : off < -0.2 ? 2 : 0;
               taken[sl] = 1;
               if (sl === Q.leanSlot && String(id) < String(Q.id)) clash = true;
             });
@@ -2337,7 +2337,7 @@
               Q.leanSlot = !taken[0] ? 0 : !taken[1] ? 1 : !taken[2] ? 2 : 1;
             }
             if (Q.leanSlot) {
-              var ls = leanSpot(LEAN, Q.leanSlot);
+              const ls = leanSpot(LEAN, Q.leanSlot);
               px = ls[0];
               pz = ls[1];
               lyaw = ls[2];
@@ -2346,11 +2346,11 @@
             Q.leanKey = null;
             Q.leanSlot = null;
           }
-          var em = !lean && EM.id ? EM.id + (EM.half ? 8 : 0) : 0,
+          let em = !lean && EM.id ? EM.id + (EM.half ? 8 : 0) : 0,
             st8 = 0,
             st9 = 0; /* (8 more: at half time) */
           if (SIT.on && !lean) {
-            var SS = SEATS[SIT.seat],
+            const SS = SEATS[SIT.seat],
               hd = cam.yaw - SS.yaw;
             st8 = 1 + SIT.seat * 3 + SIT.pose;
             st9 = +Math.atan2(Math.sin(hd), Math.cos(hd)).toFixed(3);
@@ -2374,7 +2374,7 @@
           }); // the seventh number is 0 when walking, else which machine (so the room can show who is where)
         }
         if (now - Q.cqAt > 50) {
-          var ids = Object.keys(Q.cq);
+          const ids = Object.keys(Q.cq);
           if (ids.length) {
             Q.cqAt = now;
             send({
@@ -2396,7 +2396,7 @@
       pingTick(now);
       var k = 1 - Math.exp(-dt * 12);
       Object.keys(Q.peers).forEach(function (id) {
-        var P = Q.peers[id],
+        const P = Q.peers[id],
           s = P.s;
         if (!s) {
           P.g.visible = false;
@@ -2410,24 +2410,24 @@
         ); /* leaning over a machine someone else is on: they are not drawn for us, or they would stand in our view */
         P.x = lerp(P.x, s[0], k);
         P.z = lerp(P.z, s[1], k);
-        var dy = s[2] - P.yaw;
+        let dy = s[2] - P.yaw;
         dy = Math.atan2(Math.sin(dy), Math.cos(dy));
         P.yaw += dy * k;
         P.pitch = lerp(P.pitch, s[3], k);
         P.c = lerp(P.c, s[4], k);
         P.j = lerp(P.j, s[5], 0.5);
         P.lean = lerp(P.lean, s[6] ? 1 : 0, k);
-        var sp = Math.hypot(P.x - P.lastX, P.z - P.lastZ) / Math.max(dt, 0.001);
+        const sp = Math.hypot(P.x - P.lastX, P.z - P.lastZ) / Math.max(dt, 0.001);
         P.lastX = P.x;
         P.lastZ = P.z;
         P.walk += dt * Math.min(sp, 4) * 5.5;
-        var sw = Math.sin(P.walk) * Math.min(1, sp * 0.8) * 0.6;
+        const sw = Math.sin(P.walk) * Math.min(1, sp * 0.8) * 0.6;
         P.g.position.set(P.x, P.j, P.z);
         P.g.rotation.y = P.yaw + Math.PI;
         P.legL.rotation.x = sw;
         P.legR.rotation.x = -sw;
         P.legL.userData.knee.rotation.x = P.legR.userData.knee.rotation.x = Math.max(0, -sw) * 0.6;
-        var reach = P.lean * (1.15 + Math.sin(now / 170 + P.x * 9) * 0.08); // hands on the gear while they play it
+        const reach = P.lean * (1.15 + Math.sin(now / 170 + P.x * 9) * 0.08); // hands on the gear while they play it
         P.armL.rotation.x = -sw * 0.8 * (1 - P.lean) - reach;
         P.armR.rotation.x = sw * 0.8 * (1 - P.lean) - reach * (1 + Math.sin(now / 130) * 0.06);
         P.torso.position.y = 0.78 - P.c * 0.45;
@@ -2438,7 +2438,7 @@
           P.say = '';
           paintTag(P);
         }
-        var er = s[6] ? 0 : s[7] | 0,
+        const er = s[6] ? 0 : s[7] | 0,
           em = clamp(er & 7, 0, 6);
         if (em) P.ehalf = er >= 8;
         if (em !== (P.eid | 0)) {
@@ -2451,7 +2451,7 @@
         P.ek = lerp(P.ek || 0, em ? 1 : 0, 1 - Math.exp(-dt * 7));
         P.et = (P.et || 0) + dt;
         emote(P, P.eshow || 1, P.et, P.ek < 0.004 ? 0 : P.ek, now, P.ehalf);
-        var sc8 = s[8] | 0;
+        const sc8 = s[8] | 0;
         P.sit = lerp(P.sit || 0, sc8 ? 1 : 0, 1 - Math.exp(-dt * 8));
         if (sc8) P.sitP = (sc8 - 1) % 3;
         P.hy = lerp(P.hy || 0, sc8 ? clamp(+s[9] || 0, -1.8, 1.8) : 0, k);
@@ -2473,7 +2473,7 @@
         .then(function (j) {
           if (!j || !j.ok) return;
           Q.max = j.max || 6;
-          var h = (location.hash || '').replace('#', '').toUpperCase();
+          const h = (location.hash || '').replace('#', '').toUpperCase();
           if (h.length >= 4) codeIn.value = h;
           showLobby('');
         })
@@ -2482,7 +2482,7 @@
     /* ---- spectating: cameras on keys 1 to 6. Five are fixed, the sixth flies. One in each ceiling corner where the stage lights hang, and one in the middle of
      the rig just above the sequencers that can look all the way round. The mouse still turns the view. ---- */
     var SPECCAMS = (function () {
-      var i = 0.62,
+      const i = 0.62,
         y = ROOM.h - 0.42,
         L = [
           ['north-west corner', ROOM.x0 + i, y, ROOM.z0 + i],
@@ -2492,7 +2492,7 @@
           ['centre, look all round', RIG.x, 2.08, RIG.z]
         ];
       return L.map(function (c, k) {
-        var dx = RIG.x - c[1],
+        const dx = RIG.x - c[1],
           dz = RIG.z - c[3],
           dy = 1.0 - c[2];
         return {
@@ -2511,7 +2511,7 @@
       return Math.atan2(1.0 - y, Math.hypot(RIG.x - c.x, RIG.z - c.z));
     }
     try {
-      var sh = JSON.parse(sessionStorage.getItem('jambutek-studio-camh') || 'null');
+      const sh = JSON.parse(sessionStorage.getItem('jambutek-studio-camh') || 'null');
       if (Array.isArray(sh))
         sh.forEach(function (y, i) {
           if (i < 4 && typeof y === 'number') SPECCAMS[i].y = clamp(y, 0.22, ROOM.h - 0.3);
@@ -2523,7 +2523,7 @@
       'wheel',
       function (e) {
         if (!SPEC.on || SPEC.i > 3 || Q.lobbyOpen || (dbgEl && !dbgEl.hidden)) return;
-        var c = SPECCAMS[SPEC.i];
+        const c = SPECCAMS[SPEC.i];
         c.y = clamp(c.y - e.deltaY * 0.0013, 0.22, ROOM.h - 0.3);
         try {
           sessionStorage.setItem(
@@ -2551,7 +2551,7 @@
       OTSAT = [-1, -1, -1, -1];
     var DOF = { on: true, f: 1.3, a: 0.6 };
     try {
-      var sd = JSON.parse(sessionStorage.getItem('jambutek-studio-dof') || 'null');
+      const sd = JSON.parse(sessionStorage.getItem('jambutek-studio-dof') || 'null');
       if (sd && typeof sd.f === 'number') {
         DOF.on = !!sd.on;
         DOF.f = clamp(sd.f, 0.25, 9);
@@ -2571,9 +2571,9 @@
       if (OTS) return OTS;
       OTS = [[], [], [], []];
       OTSKEYS.forEach(function (k) {
-        var D = DEVS[k];
+        const D = DEVS[k];
         if (!D) return;
-        var dx = D.stand.x - RIG.x,
+        const dx = D.stand.x - RIG.x,
           dz = D.stand.z - RIG.z,
           side = Math.abs(dz) >= Math.abs(dx) ? (dz < 0 ? 0 : 2) : dx > 0 ? 1 : 3;
         OTS[side].push({ k: k, D: D, u: side === 0 || side === 2 ? D.stand.x : D.stand.z });
@@ -2591,7 +2591,7 @@
         bd = 0.7;
       L.forEach(function (m, j) {
         Object.keys(Q.peers).forEach(function (id) {
-          var P = Q.peers[id],
+          const P = Q.peers[id],
             d = Math.hypot(P.x - m.D.stand.x, P.z - m.D.stand.z);
           if (d < bd) {
             bd = d;
@@ -2602,23 +2602,23 @@
       return best;
     }
     function otsPlace(side, quiet) {
-      var L = otsSides()[side];
+      const L = otsSides()[side];
       if (!L.length) return false;
       if (OTSAT[side] < 0 || OTSAT[side] >= L.length) {
-        var b = otsBusy(L);
+        const b = otsBusy(L);
         OTSAT[side] = b >= 0 ? b : (L.length - 1) >> 1;
       }
-      var m = L[OTSAT[side]],
+      const m = L[OTSAT[side]],
         D = m.D,
         yaw = D.yaw || 0,
         fx = -Math.sin(yaw),
         fz = -Math.cos(yaw),
         rx = Math.cos(yaw),
         rz = -Math.sin(yaw);
-      var x = clamp(D.stand.x - fx * 0.66 + rx * 0.6, ROOM.x0 + 0.25, ROOM.x1 - 0.25),
+      const x = clamp(D.stand.x - fx * 0.66 + rx * 0.6, ROOM.x0 + 0.25, ROOM.x1 - 0.25),
         z = clamp(D.stand.z - fz * 0.66 + rz * 0.6, ROOM.z0 + 0.25, ROOM.z1 - 0.25),
         y = 1.8;
-      var tx = D.stand.x + fx * 0.6 + rx * 0.3,
+      const tx = D.stand.x + fx * 0.6 + rx * 0.3,
         tz = D.stand.z + fz * 0.6 + rz * 0.3,
         ty = 1.0,
         dx = tx - x,
@@ -2646,7 +2646,7 @@
       'wheel',
       function (e) {
         if (!SPEC.on || SPEC.i < 6 || SPEC.i > 9 || Q.lobbyOpen || (dbgEl && !dbgEl.hidden)) return;
-        var st = (e.deltaY || e.deltaX) > 0 ? -1 : 1;
+        const st = (e.deltaY || e.deltaX) > 0 ? -1 : 1;
         if (e.shiftKey) DOF.a = clamp(Math.round((DOF.a + st * 0.05) * 100) / 100, 0.05, 1);
         else DOF.f = clamp(DOF.f * (st > 0 ? 1.06 : 1 / 1.06), 0.25, 9);
         DOF.on = true;
@@ -2661,7 +2661,7 @@
       specBar = -1; // auto edit: the room cuts between cameras 1 to 5 by itself, every four bars
     function specHudText() {
       if (!specEl) return;
-      var i = SPEC.i;
+      const i = SPEC.i;
       if (i === 10) {
         specEl.innerHTML =
           '<b>TOP CAMERA</b> &middot; keys <b>1</b>&ndash;<b>0</b> and <b>&minus;</b> change camera &middot; <b>scroll</b> zooms &middot; <b>Q</b> slow turn ' +
@@ -2738,7 +2738,7 @@
         specHudText();
         return;
       } // the free camera starts wherever the last one was
-      var c = SPECCAMS[i];
+      const c = SPECCAMS[i];
       if (!c) return;
       SPEC.i = i;
       SPEC.x = c.x;
@@ -2756,20 +2756,20 @@
     Q.specTick = function (dt) {
       // camera 6 flies; camera 5 can turn by itself
       if (specAuto) {
-        var bar = M.playing && typeof SEQ.visN === 'number' ? Math.floor(SEQ.visN / 64) : Math.floor(performance.now() / 8000); // four bars with the drums running, eight seconds without
+        const bar = M.playing && typeof SEQ.visN === 'number' ? Math.floor(SEQ.visN / 64) : Math.floor(performance.now() / 8000); // four bars with the drums running, eight seconds without
         if (bar !== specBar) {
-          var first = specBar === -1;
+          const first = specBar === -1;
           specBar = bar;
           if (!first) {
-            var nx = (SPEC.i + 1 + ((Math.random() * 4) | 0)) % 5;
+            const nx = (SPEC.i + 1 + ((Math.random() * 4) | 0)) % 5;
             specCam(nx, true);
           }
         }
       }
       if (SPEC.i < 4) {
-        var cc = SPECCAMS[SPEC.i];
+        const cc = SPECCAMS[SPEC.i];
         if (Math.abs(cc.y - SPEC.y) > 0.0005) {
-          var ny = lerp(SPEC.y, cc.y, 1 - Math.exp(-dt * 9)),
+          const ny = lerp(SPEC.y, cc.y, 1 - Math.exp(-dt * 9)),
             dp = specAim(cc, ny) - specAim(cc, SPEC.y);
           SPEC.y = ny;
           cam.tp = clamp(cam.tp + dp, -1.35, 1.25);
@@ -2778,7 +2778,7 @@
       } // glide to the new height, keeping the rig in frame
       if ((SPEC.i === 4 || SPEC.i === 10) && specSpin) cam.ty += dt * (SPEC.i === 10 ? 0.12 : 0.16);
       if (SPEC.i !== 5) return;
-      var f = (SPK.w || SPK.arrowup ? 1 : 0) - (SPK.s || SPK.arrowdown ? 1 : 0),
+      const f = (SPK.w || SPK.arrowup ? 1 : 0) - (SPK.s || SPK.arrowdown ? 1 : 0),
         r = (SPK.d ? 1 : 0) - (SPK.a ? 1 : 0),
         u = (SPK[' '] ? 1 : 0) - (SPK.c ? 1 : 0);
       if (!f && !r && !u) {
@@ -2786,7 +2786,7 @@
         return;
       }
       SPEC.v = lerp(SPEC.v || 0, SPK.shift ? 4.2 : 1.6, 1 - Math.exp(-dt * 5));
-      var sp = SPEC.v * dt,
+      const sp = SPEC.v * dt,
         cp = Math.cos(cam.pitch),
         sy = Math.sin(cam.yaw),
         cy = Math.cos(cam.yaw); // eases up to speed so moves start softly
@@ -2825,13 +2825,13 @@
       function (e) {
         // while watching, the keyboard only changes camera
         if (!SPEC.on || Q.lobbyOpen || e.key === 'F2' || e.key === 'Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
-        var i = '1234567890-'.indexOf(e.key),
+        const i = '1234567890-'.indexOf(e.key),
           k = e.key.toLowerCase();
         if (i >= 0 && !e.repeat) {
           specAuto = false;
           specCam(i);
         } else if (SPEC.i >= 6 && SPEC.i <= 9 && !e.repeat && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
-          var sdI = SPEC.i - 6,
+          const sdI = SPEC.i - 6,
             Ls = otsSides()[sdI];
           OTSAT[sdI] = (OTSAT[sdI] + (e.key === 'ArrowRight' ? 1 : Ls.length - 1)) % Ls.length;
           otsPlace(sdI);
@@ -2963,11 +2963,11 @@
         used = {};
       used[Q.skin | 0] = 1;
       Object.keys(Q.peers).forEach(function (id) {
-        var P = Q.peers[id];
+        const P = Q.peers[id];
         if (P) used[P.skin | 0] = 1;
       });
-      for (var k = 0; k < n; k++) {
-        var i = (dbgNext + k) % n;
+      for (let k = 0; k < n; k++) {
+        const i = (dbgNext + k) % n;
         if (!used[i]) {
           dbgNext = i + 1;
           return i;
@@ -2987,9 +2987,9 @@
         return;
       }
       DBGDEV.forEach(function (k, i) {
-        var D = DEVS[k];
+        const D = DEVS[k];
         if (!D) return;
-        var yaw = D.yaw || 0,
+        const yaw = D.yaw || 0,
           x = D.stand.x - 0.25 * Math.sin(yaw),
           z = D.stand.z - 0.25 * Math.cos(yaw),
           P = (Q.peers['dbg' + i] = avatar(DBGCOL[i], 'Test ' + (i + 1), dbgSkin()));
@@ -3010,9 +3010,9 @@
       var best = null,
         bd = 1e9;
       Object.keys(DEVS).forEach(function (k) {
-        var D = DEVS[k];
+        const D = DEVS[k];
         if (!D.stand || k.indexOf('sn') === 0 || k === 'wall') return;
-        var d = Math.hypot(D.stand.x - cam.x, D.stand.z - cam.z);
+        const d = Math.hypot(D.stand.x - cam.x, D.stand.z - cam.z);
         if (d < bd) {
           bd = d;
           best = k;
@@ -3022,7 +3022,7 @@
       var D = DEVS[best];
       Q.dbgShareAt = D.name || best;
       [0, 1, 2].forEach(function (sl) {
-        var L = leanSpot(D, sl),
+        const L = leanSpot(D, sl),
           P = (Q.peers['shr' + sl] = avatar(DBGCOL[sl], ['Middle', 'Right', 'Left'][sl], dbgSkin()));
         P.s = [L[0], L[1], L[2], -0.45, 0, 0, 1 + Math.max(0, Object.keys(DEVS).indexOf(best)), 0];
         P.x = L[0];
@@ -3038,7 +3038,7 @@
       Q.dbgSit = !!on;
       if (!on) return;
       SEATS.forEach(function (S, i) {
-        var P = (Q.peers['sit' + i] = avatar(DBGCOL[i % 6], 'Sit ' + (i + 1), dbgSkin()));
+        const P = (Q.peers['sit' + i] = avatar(DBGCOL[i % 6], 'Sit ' + (i + 1), dbgSkin()));
         P.s = [S.x, S.z, S.yaw, 0, 0, 0, 0, 0, 1 + i * 3 + (i % 3), [0, 0.7, -0.6, 0.3][i % 4]];
         P.x = S.x;
         P.z = S.z;

@@ -54,7 +54,7 @@
     ecTex = null,
     ecImg = new Image();
   function paintEC() {
-    var g = ecC.getContext('2d');
+    const g = ecC.getContext('2d');
     if (ecImg.ok) g.drawImage(ecImg, 0, 0);
     else {
       g.fillStyle = '#35C46B';
@@ -73,9 +73,9 @@
     FXPTR = '#151518';
   var ECLED = {};
   (function () {
-    var W2 = ECW * SC,
+    const W2 = ECW * SC,
       D2 = ECD * SC;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -89,7 +89,7 @@
     );
     top.rotation.x = -Math.PI / 2;
     ECG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.012, ECTH, D2 + 0.012),
       new THREE.MeshPhongMaterial({ color: 0x1e7a43, shininess: 30, specular: 0x222222, flatShading: true })
     );
@@ -133,9 +133,9 @@
   function ecAudio() {
     if (ECA) return true;
     if (!ac || !AU.ready || !AU.sendA) return false;
-    var A = (ECA = {}),
+    const A = (ECA = {}),
       G = function (v) {
-        var g = ac.createGain();
+        const g = ac.createGain();
         g.gain.value = v;
         return g;
       };
@@ -150,9 +150,9 @@
     A.hp.Q.value = 0.5;
     A.fb = G(0);
     A.sat = ac.createWaveShaper();
-    var cv = new Float32Array(257);
-    for (var i = 0; i < 257; i++) {
-      var x = i / 128 - 1;
+    const cv = new Float32Array(257);
+    for (let i = 0; i < 257; i++) {
+      const x = i / 128 - 1;
       cv[i] = Math.tanh(x * 1.6) / 1.6;
     }
     A.sat.curve = cv; // the loop saturates like tape, so long repeats never run away
@@ -186,7 +186,7 @@
   }
   function ecApply(jump) {
     if (!ECA) return;
-    var t = ac.currentTime,
+    const t = ac.currentTime,
       A = ECA;
     A.dl.delayTime.setTargetAtTime(ecSecs(), t, jump ? 0.001 : 0.08);
     EC.bpm = M.bpm; // a slow glide, so turning TIME bends the pitch of the repeats like a tape machine
@@ -219,26 +219,26 @@
   function ecUpdate(now, dt) {
     if (!ECA) ecAudio();
     else if (EC.bpm !== M.bpm && EC.p.sync) ecApply();
-    var pk = 0;
+    let pk = 0;
     if (ECA) {
-      var buf = ecUpdate.buf || (ecUpdate.buf = new Float32Array(256));
+      const buf = ecUpdate.buf || (ecUpdate.buf = new Float32Array(256));
       ECA.an.getFloatTimeDomainData(buf);
-      for (var k = 0; k < 256; k += 2) {
-        var a = Math.abs(buf[k]);
+      for (let k = 0; k < 256; k += 2) {
+        const a = Math.abs(buf[k]);
         if (a > pk) pk = a;
       }
     }
     EC.lv = Math.max(pk, EC.lv - dt * 2.5);
     ledOn(ECLED.pk, clamp(EC.lv * 3, 0.06, 1));
     ['ecsync', 'econ'].forEach(function (id) {
-      var c = CT[id],
+      const c = CT[id],
         on = !!EC.p[c.pk]; /* SYNC lights green when on; BYPASS turns red when the echo is bypassed */
       if (id === 'ecsync') {
         c.repaintFace(on ? 'SYNC ON' : 'SYNC OFF');
         c.setBg(on ? '#3BFF6A' : '#FFFFFF');
       } else c.setBg(on ? '#FFFFFF' : '#FF2A3C');
       c.paintLit();
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
   }

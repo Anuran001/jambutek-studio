@@ -58,7 +58,7 @@
     mfTex = null,
     mfImg = new Image();
   function paintMF() {
-    var g = mfC.getContext('2d');
+    const g = mfC.getContext('2d');
     if (mfImg.ok) g.drawImage(mfImg, 0, 0, 2048, 805);
     else {
       g.fillStyle = '#28262C';
@@ -75,10 +75,10 @@
   mfTex = smoothTex(mfC);
 
   (function () {
-    var W2 = 2080 * MS,
+    const W2 = 2080 * MS,
       D2 = 818 * MS,
       TH = 0.09;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -93,7 +93,7 @@
     top.rotation.x = -Math.PI / 2;
     top.receiveShadow = true;
     MFG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.012, TH, D2 + 0.012),
       new THREE.MeshPhongMaterial({ color: 0x17151f, shininess: 30, specular: 0x222222, flatShading: true })
     );
@@ -112,7 +112,10 @@
   FACE = { bg: '#262A31', fg: '#F0F0EC' };
   var MFLED = {};
   function mfLed(id, px, py, r, hex) {
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(mm(r) * SC, mm(r) * SC, 0.002, 8), new THREE.MeshBasicMaterial({ color: 0x15171c }));
+    const m = new THREE.Mesh(
+      new THREE.CylinderGeometry(mm(r) * SC, mm(r) * SC, 0.002, 8),
+      new THREE.MeshBasicMaterial({ color: 0x15171c })
+    );
     m.position.set(mx(px), 0.0012, mz(py));
     m.userData.noShadow = true;
     MFG.add(m);
@@ -120,7 +123,7 @@
     m.material.color.setHex(0x55515c);
   }
   function ledSet(id, b) {
-    var l = MFLED[id];
+    const l = MFLED[id];
     l.mat.color.copy(l.off).lerp(l.col, clamp(b, 0, 1));
   }
   function rbtn(id, px, py, name, hex, arrow) {
@@ -133,17 +136,17 @@
         specular: 0x000000,
         emissive: base.clone().multiplyScalar(0.55)
       });
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.05, 0.008, 20), mat);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.05, 0.008, 20), mat);
     m.position.set(mx(px), 0.004, mz(py));
     MFG.add(m);
     if (arrow) {
-      var t = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.42, R * 0.42, 0.0006, 3), new THREE.MeshBasicMaterial({ color: 0x14141c }));
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.42, R * 0.42, 0.0006, 3), new THREE.MeshBasicMaterial({ color: 0x14141c }));
       t.rotation.y = (arrow * Math.PI) / 2;
       t.position.y = 0.0042;
       t.userData.noShadow = true;
       m.add(t);
     }
-    var hit = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.45, R * 1.45, 0.02, 8), HITMAT);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.45, R * 1.45, 0.02, 8), HITMAT);
     hit.position.set(mx(px), 0.008, mz(py));
     MFG.add(hit);
     var c = {
@@ -161,7 +164,7 @@
       e0 = base.clone().multiplyScalar(0.55),
       c0 = mat.color.clone();
     c.paintLit = function () {
-      var k = Math.min(1, c.lit);
+      const k = Math.min(1, c.lit);
       mat.emissive.copy(e0).lerp(c.col, k * 0.85);
       mat.color.copy(c0).lerp(c.col, k * 0.6);
       if (c.hov) mat.emissive.lerp(MINT, 0.35);
@@ -187,16 +190,16 @@
     MFQ = MS / 0.00025;
   var MFCOL = { s: '#F29280', b: '#43BDDF', o: '#F3BB70', c: '#FCF4E6', ink: '#14141C' };
   [34, 36, 38, 40, 42, 46].forEach(function (d) {
-    var cap = (d / 2) * 2.258;
+    const cap = (d / 2) * 2.258;
     TRK['pp' + d] = { r: cap * 1.33, seg: 12, ring: cap * 1.14, rc: '#14141C', cap: cap, pw: cap * 0.23, pt: cap * 0.96, pl: cap * 0.96 };
   });
   (function () {
-    var KB0 = KB;
+    const KB0 = KB;
     KB = MFKB;
     function K(id, px, py, d, col, name, def, opt) {
       return trKnob(id, (px - 20) * MFQ, (py - 20) * MFQ, 'pp' + d, MFCOL[col], MFCOL.ink, name, def, opt);
     }
-    var E = { endless: true };
+    const E = { endless: true };
     K('mfmatrix', 436, 157, 40, 'c', 'Matrix', 0, E);
     K('mftune', 675, 135, 46, 's', 'Tune', 0, E);
     K('mftype', 762, 135, 38, 's', 'Type', 0).detents = 7;
@@ -263,15 +266,15 @@
   (function () {
     var geo = new THREE.CylinderGeometry(0.0038, 0.0038, 0.0025, 8),
       hg = new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 6);
-    for (var r = 0; r < 7; r++)
-      for (var cI = 0; cI < 7; cI++)
+    for (let r = 0; r < 7; r++)
+      for (let cI = 0; cI < 7; cI++)
         (function (r, cI) {
-          var mat = new THREE.MeshBasicMaterial({ color: 0x0a0b0e }),
+          const mat = new THREE.MeshBasicMaterial({ color: 0x0a0b0e }),
             m = new THREE.Mesh(geo, mat);
           m.position.set(mx(MFCOLX[cI]), 0.0015, mz(MFROWY[r]));
           m.userData.noShadow = true;
           MFG.add(m);
-          var hit = new THREE.Mesh(hg, HITMAT);
+          const hit = new THREE.Mesh(hg, HITMAT);
           hit.position.copy(m.position);
           MFG.add(hit);
           var c = {
@@ -306,7 +309,7 @@
     KB = MFKB;
     function Bn(id, r, name, o) {
       o.bg = o.bg || MFCOL.c;
-      var c = spButton(id, [(r[0] - 1.5) * q, (r[1] - 1.5) * q, (r[2] + 3) * q, (r[3] + 3) * q], name, o);
+      const c = spButton(id, [(r[0] - 1.5) * q, (r[1] - 1.5) * q, (r[2] + 3) * q, (r[3] + 3) * q], name, o);
       c.bg0 = o.bg;
       c.ink0 = o.ink || '';
       c.bgL = o.lit || MFCOL.s;
@@ -351,7 +354,7 @@
   (function () {
     var n0 = MFG.children.length,
       TB = 0xffffff;
-    for (var mfi = 0; mfi < 16; mfi++)
+    for (let mfi = 0; mfi < 16; mfi++)
       button('mfst' + mfi, 765 + 54 * mfi, 393, mm(47), mm(40), String(mfi + 1), 'Step ' + (mfi + 1), TB).si = mfi;
     [16, 32, 48, 64].forEach(function (n, i) {
       button('mfpg' + i, 1647 + 54 * i, 393, mm(47), mm(40), String(n), 'Steps ' + (n - 15) + '–' + n, TB).pg = i;
@@ -378,7 +381,7 @@
     glow.position.y = 0.0012;
     glow.userData.noShadow = true;
     g.add(glow);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.012, zBot - zTop + 0.02), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.012, zBot - zTop + 0.02), HITMAT);
     hit.position.set(0, 0.005, (zTop + zBot) / 2);
     g.add(hit);
     var c = {
@@ -391,7 +394,7 @@
       glowM: glowM,
       bip: false,
       show: function () {
-        var z = lerp(zBot, zTop, c.v),
+        const z = lerp(zBot, zTop, c.v),
           z0 = c.bip ? (zTop + zBot) / 2 : zBot;
         cap.position.set(0, 0.002, z);
         glow.scale.y = Math.max(0.001, Math.abs(z0 - z));
@@ -416,9 +419,9 @@
       bl = wl * 0.62;
     var wg = new THREE.BoxGeometry((KW - 6) * MS, 0.022, wl),
       bg = new THREE.BoxGeometry(KW * 0.56 * MS, 0.03, bl);
-    for (var n = 0; n < 37; n++)
+    for (let n = 0; n < 37; n++)
       (function (n) {
-        var pc = n % 12,
+        let pc = n % 12,
           black = [1, 3, 6, 8, 10].indexOf(pc) >= 0,
           m,
           mat;
@@ -465,7 +468,7 @@
   mfDispT.minFilter = THREE.LinearFilter;
   mfDispT.magFilter = THREE.LinearFilter;
   (function () {
-    var d = new THREE.Mesh(new THREE.PlaneGeometry(150 * MS, 71 * MS), new THREE.MeshBasicMaterial({ map: mfDispT }));
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(150 * MS, 71 * MS), new THREE.MeshBasicMaterial({ map: mfDispT }));
     d.rotation.x = -Math.PI / 2;
     d.position.set(mx(1016), 0.002, mz(270));
     d.userData.noShadow = true;

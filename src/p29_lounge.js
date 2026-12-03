@@ -16,7 +16,7 @@
       wood = new THREE.MeshLambertMaterial({ color: 0x1b1c21 }),
       top = new THREE.MeshLambertMaterial({ color: 0x2e3038 });
     function box(g, w, h, d, x, y, z, m) {
-      var b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
       b.position.set(x, y, z);
       b.castShadow = true;
       b.receiveShadow = true;
@@ -57,12 +57,12 @@
         SEATS.push({ x: cx + px * u + dx * 0.1, z: cz + pz * u + dz * 0.1, yaw: Math.atan2(-dx, -dz), dx: dx, dz: dz, couch: ci });
       });
       COUCHES.push({ g: g, x: cx, z: cz });
-      var hx = (Math.abs(px) * W) / 2 + Math.abs(dx) * 0.4,
+      const hx = (Math.abs(px) * W) / 2 + Math.abs(dx) * 0.4,
         hz = (Math.abs(pz) * W) / 2 + Math.abs(dz) * 0.4;
       BLOCKS.push([cx - hx, cx + hx, cz - hz, cz + hz]);
     }
     var stk = (window.JB_STICKERS || []).map(function (src) {
-      var t = tex(src);
+      const t = tex(src);
       t.magFilter = THREE.LinearFilter;
       return new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22 });
     });
@@ -90,24 +90,24 @@
         r = (r * 16807) % 2147483647;
         return r / 2147483647;
       }
-      var pile = new THREE.Group();
+      const pile = new THREE.Group();
       pile.position.set(0.04, H + 0.001, -0.03);
       g.add(pile);
-      for (var i = 0; i < 14; i++) {
+      for (let i = 0; i < 14; i++) {
         // the same pile as in the Arcade: fourteen big stickers lying flat, overlapping within a hand's width
-        var m = new THREE.Mesh(disc, stk[(i + seed) % stk.length]);
+        const m = new THREE.Mesh(disc, stk[(i + seed) % stk.length]);
         m.rotation.x = -Math.PI / 2;
         m.rotation.z = rn() * 6.283;
         m.position.set((rn() * 2 - 1) * 0.07, i * 0.0016, (rn() * 2 - 1) * 0.07);
         m.userData.noShadow = true;
         pile.add(m);
       }
-      var grab = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 8), HITMAT);
+      const grab = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 8), HITMAT);
       grab.position.y = 0.02;
       pile.add(grab); // easy to click
       solid(pile, 'stickers');
     }
-    var a0 = ROOM.x0,
+    const a0 = ROOM.x0,
       b0 = ROOM.z0,
       a1 = ROOM.x1,
       b1 = ROOM.z1;
@@ -115,7 +115,7 @@
       [a0 + 1.15, b0 + 1.15],
       [a1 - 1.15, b1 - 1.15]
     ].forEach(function (q) {
-      var l = new THREE.PointLight(0xffd9b0, 0.95, 3.4, 1.6);
+      const l = new THREE.PointLight(0xffd9b0, 0.95, 3.4, 1.6);
       l.position.set(q[0], 1.75, q[1]);
       scene.add(l);
     }); // a soft warm lamp over each lounge, so it is not lost in the dark
@@ -130,7 +130,7 @@
     var ok = true;
     if (typeof MP !== 'undefined' && MP)
       Object.keys(MP.peers).forEach(function (id) {
-        var s = MP.peers[id].s;
+        const s = MP.peers[id].s;
         if (s && s[8] && Math.floor((s[8] - 1) / 3) === i) ok = false;
       });
     return ok;
@@ -141,7 +141,7 @@
       bd = maxD;
     SEATS.forEach(function (S, i) {
       if (couch != null && S.couch !== couch) return;
-      var d = Math.hypot(cam.x - S.x, cam.z - S.z);
+      const d = Math.hypot(cam.x - S.x, cam.z - S.z);
       if (d < bd && seatFree(i)) {
         bd = d;
         best = i;
@@ -154,7 +154,7 @@
       if (i < 0) toast('Both seats are taken');
       return false;
     }
-    var S = SEATS[i];
+    const S = SEATS[i];
     SIT.on = true;
     SIT.seat = i;
     SIT.pose = (Math.random() * 3) | 0;
@@ -169,7 +169,7 @@
   }
   function standUp() {
     if (!SIT.on) return;
-    var S = SEATS[SIT.seat];
+    const S = SEATS[SIT.seat];
     SIT.on = false;
     cam.x = S.x + S.dx * 0.75;
     cam.z = S.z + S.dz * 0.75;
@@ -181,10 +181,10 @@
       SIT.on = false;
       return;
     }
-    var S = SEATS[SIT.seat];
+    const S = SEATS[SIT.seat];
     cam.x = S.x;
     cam.z = S.z;
-    var d = cam.ty - S.yaw;
+    let d = cam.ty - S.yaw;
     d = Math.atan2(Math.sin(d), Math.cos(d));
     if (Math.abs(d) > 1.75) {
       cam.ty = S.yaw + (d > 0 ? 1.75 : -1.75);
@@ -195,7 +195,7 @@
   function sitPose(P, pose, headYaw, k, ek) {
     // ek: how much of an emote is showing (0 to 1). Seated, an emote moves the arms, head and body; the legs stay put
     ek = clamp(ek || 0, 0, 1);
-    var hx = [-1.5, -1.5, -2.3][pose] * k,
+    const hx = [-1.5, -1.5, -2.3][pose] * k,
       kx = [1.5, 1.5, 2.4][pose] * k;
     P.legL.rotation.set(hx, 0, 0);
     P.legR.rotation.set(hx, 0, 0);
@@ -205,7 +205,7 @@
       P.legR.rotation.set(-1.9 * k, 1.3 * k, 0.16 * k);
       P.legR.userData.knee.rotation.x = 1.62 * k;
     } // one leg up on the other: the thigh lifts a little, turns out, and the shin lies across the other knee
-    var ax = (pose === 2 ? -1.25 : -0.85) * k;
+    const ax = (pose === 2 ? -1.25 : -0.85) * k;
     P.armL.rotation.x = lerp(ax, P.armL.rotation.x, ek);
     P.armR.rotation.x = lerp(ax, P.armR.rotation.x, ek);
     P.torso.rotation.x = lerp(-0.1 * k, P.torso.rotation.x, ek * 0.5);
@@ -232,7 +232,7 @@
     list: [],
     mesh: [],
     tex: (window.JB_STICKERS || []).map(function (src) {
-      var t = tex(src);
+      const t = tex(src);
       t.magFilter = THREE.LinearFilter;
       return t;
     })
@@ -240,7 +240,7 @@
   var stkGeo = new THREE.CircleGeometry(0.11, 18);
   function stkRead() {
     try {
-      var a = JSON.parse(store(STKKEY) || '[]');
+      const a = JSON.parse(store(STKKEY) || '[]');
       STK.list = Array.isArray(a)
         ? a
             .filter(function (s) {
@@ -266,9 +266,9 @@
     });
     STK.mesh = [];
     STK.list.forEach(function (s, i) {
-      var n = isFinite(s.nx) && isFinite(s.nz) ? [s.nx, s.nz] : STKWALLN[s.w],
+      const n = isFinite(s.nx) && isFinite(s.nz) ? [s.nx, s.nz] : STKWALLN[s.w],
         off = 0.014 + (i % 40) * 0.0004;
-      var m = new THREE.Mesh(
+      const m = new THREE.Mesh(
         stkGeo,
         new THREE.MeshLambertMaterial({
           map: STK.tex[s.d],
@@ -316,7 +316,7 @@
       return;
     }
     if (!STK.tex.length) return;
-    var d;
+    let d;
     do {
       d = (Math.random() * STK.tex.length) | 0;
     } while (d === STK.last && STK.tex.length > 1);
@@ -330,10 +330,10 @@
   }
   function stkPlace(hit) {
     if (STK.held === null) return;
-    var n = stkNormal(hit);
+    const n = stkNormal(hit);
     if (!n) return;
     // it goes exactly where it was put, on the face that was clicked (any wall-like surface, the booth walls too), facing the way that face faces
-    var s = {
+    const s = {
       d: STK.held,
       x: +hit.point.x.toFixed(3),
       y: +clamp(hit.point.y, 0.12, ROOM.h - 0.12).toFixed(3),
@@ -379,8 +379,8 @@
     stkHand.quaternion.copy(camera.quaternion);
     stkHand.rotateZ(-0.2);
     stkHand.visible = true;
-    var hit = curAim();
-    var n = hit && iaOf(hit) === 'wall' && hit.distance <= REACH ? stkNormal(hit) : null;
+    const hit = curAim();
+    const n = hit && iaOf(hit) === 'wall' && hit.distance <= REACH ? stkNormal(hit) : null;
     if (n) {
       stkGhost.position.set(hit.point.x + n[0] * 0.02, hit.point.y, hit.point.z + n[1] * 0.02);
       stkGhost.lookAt(stkGhost.position.x + n[0], hit.point.y, stkGhost.position.z + n[1]);

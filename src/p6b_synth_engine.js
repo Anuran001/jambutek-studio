@@ -43,8 +43,8 @@
     [[0, 4, 7, 14], 'M9']
   ];
   function mfZ() {
-    var m = [];
-    for (var i = 0; i < 7; i++) m.push([0, 0, 0, 0, 0, 0, 0]);
+    const m = [];
+    for (let i = 0; i < 7; i++) m.push([0, 0, 0, 0, 0, 0, 0]);
     return m;
   }
   function mfP(name, cat, o) {
@@ -330,15 +330,15 @@
     eff: {}
   };
   function mfSeqDefault() {
-    var d = DEF && DEF.synth;
+    const d = DEF && DEF.synth;
     if (d && Array.isArray(d.seq) && d.seq.length === 64) {
       MF.seq = defCopy(d.seq);
       MF.seqLen = clamp(d.seqLen | 0 || 16, 1, 64);
       return;
     }
-    var r = [48, null, 48, 60, null, 51, null, 48, 55, null, 48, 58, null, 51, 53, null];
+    const r = [48, null, 48, 60, null, 51, null, 48, 55, null, 48, 58, null, 51, 53, null];
     MF.seq = [];
-    for (var i = 0; i < 64; i++) MF.seq.push(i < 16 && r[i] != null ? { n: [r[i]] } : null);
+    for (let i = 0; i < 64; i++) MF.seq.push(i < 16 && r[i] != null ? { n: [r[i]] } : null);
   }
   mfSeqDefault();
   MF.p = JSON.parse(JSON.stringify(MF.presets[0]));
@@ -367,7 +367,7 @@
   }
   function mfRestore() {
     try {
-      var s = JSON.parse(store(MFSAVE) || 'null');
+      const s = JSON.parse(store(MFSAVE) || 'null');
       if (!s || s.v !== 1 || !Array.isArray(s.presets) || s.presets.length !== MF.presets.length || !s.p || !s.p.o || !s.p.mat) return;
       MF.presets = s.presets;
       MF.cur = clamp(s.cur | 0, 0, MF.presets.length - 1);
@@ -395,11 +395,11 @@
     return String(Math.round(v * 100));
   }
   function mfMatTxt(r, c) {
-    var a = Math.round(MF.p.mat[r][c] * 100);
+    const a = Math.round(MF.p.mat[r][c] * 100);
     return (a > 0 ? '+' : '') + a;
   }
   function mfTimeS(v, k) {
-    var s = k === 'a' ? 0.002 + v * v * v * 4 : k === 'd' ? 0.01 + v * v * v * 6 : k === 'r' ? 0.01 + v * v * v * 8 : v * v * 1.5;
+    const s = k === 'a' ? 0.002 + v * v * v * 4 : k === 'd' ? 0.01 + v * v * v * 6 : k === 'r' ? 0.01 + v * v * v * 8 : v * v * 1.5;
     return s < 1 ? Math.round(s * 1000) + ' ms' : s.toFixed(1) + ' s';
   }
   function mfLfoHz(v) {
@@ -407,7 +407,7 @@
   }
   function mfInfo(c) {
     // [name, value] for a knob, as the screen and hover label show it
-    var id = c.id,
+    const id = c.id,
       P = MF.p,
       o = P.o[MF.oscSel],
       f = P.fx[MF.fxSel],
@@ -482,11 +482,11 @@
   }
   function mfLabel(c) {
     if (c.kind === 'key') {
-      var n = 48 + MF.oct * 12 + c.n;
+      const n = 48 + MF.oct * 12 + c.n;
       return NOTEN[n % 12] + (Math.floor(n / 12) - 1);
     }
     if (c.kind === 'knob' || c.kind === 'fader') {
-      var i = mfInfo(c);
+      const i = mfInfo(c);
       return i[0] + ' ' + i[1] + ' · scroll or drag' + (c.click ? ', click to push' : '');
     }
     if (c.si != null)
@@ -498,7 +498,7 @@
     return c.name;
   }
   function mfPaintDisp() {
-    var g = mfDispC.getContext('2d'),
+    let g = mfDispC.getContext('2d'),
       now = performance.now(),
       P = MF.p,
       a,
@@ -528,7 +528,7 @@
   }
   function mfSync() {
     // put every knob where the patch says it is
-    var P = MF.p,
+    const P = MF.p,
       o = P.o[MF.oscSel],
       f = P.fx[MF.fxSel],
       l = P.l[MF.lfoSel];
@@ -559,14 +559,14 @@
       CT[k].v = m[k];
       CT[k].show();
     });
-    for (var r = 0; r < 7; r++) for (var c = 0; c < 7; c++) CT['mfm' + r + '_' + c].v = 0.5 + P.mat[r][c] / 2;
+    for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) CT['mfm' + r + '_' + c].v = 0.5 + P.mat[r][c] / 2;
     CT.mfs1.bip = MF.strip === 0;
     CT.mfs1.v = MF.sv[MF.strip][0];
     CT.mfs2.v = MF.sv[MF.strip][1];
     CT.mfs1.show();
     CT.mfs2.show();
     CT.mfmaster.show();
-    var sc = [0x43bddf, 0x43bddf, 0xf3bb70][MF.strip];
+    const sc = [0x43bddf, 0x43bddf, 0xf3bb70][MF.strip];
     CT.mfs1.glowM.color.setHex(sc);
     CT.mfs2.glowM.color.setHex(sc);
     MF.dirty = true;
@@ -586,7 +586,7 @@
     if (MFA) return true;
     unlock();
     if (!AU.ready) return false;
-    var A = { fx: [] };
+    const A = { fx: [] };
     A.pitch = ac.createConstantSource();
     A.pitch.offset.value = 0;
     A.pitch.start();
@@ -599,9 +599,9 @@
     A.pre.connect(A.trem);
     A.master = ac.createGain();
     A.master.connect(AU.ch[1].inp);
-    var prev = A.trem;
-    for (var i = 0; i < 3; i++) {
-      var s = { i: i, inp: ac.createGain(), out: ac.createGain(), dry: ac.createGain(), nodes: [], set: null };
+    let prev = A.trem;
+    for (let i = 0; i < 3; i++) {
+      const s = { i: i, inp: ac.createGain(), out: ac.createGain(), dry: ac.createGain(), nodes: [], set: null };
       s.inp.connect(s.dry);
       s.dry.connect(s.out);
       prev.connect(s.inp);
@@ -609,10 +609,10 @@
       A.fx.push(s);
     }
     prev.connect(A.master);
-    var sh = new Float32Array(2048),
+    const sh = new Float32Array(2048),
       fold = new Float32Array(2048);
-    for (var k = 0; k < 2048; k++) {
-      var x = k / 1024 - 1;
+    for (let k = 0; k < 2048; k++) {
+      const x = k / 1024 - 1;
       sh[k] = Math.tanh(x * 3);
       fold[k] = Math.sin(x * Math.PI * 3.5);
     }
@@ -621,7 +621,7 @@
     A.waves = {};
     A.ir = {};
     MFA = A;
-    for (var j = 0; j < 3; j++) mfFxBuild(j);
+    for (let j = 0; j < 3; j++) mfFxBuild(j);
     mfApply();
     return true;
   }
@@ -631,14 +631,14 @@
   }
   function mfIR(q) {
     if (MFA.ir[q]) return MFA.ir[q];
-    var secs = 0.4 + (q / 8) * 5,
+    const secs = 0.4 + (q / 8) * 5,
       len = Math.round(ac.sampleRate * secs),
       ir = ac.createBuffer(2, len, ac.sampleRate);
-    for (var ch = 0; ch < 2; ch++) {
-      var d = ir.getChannelData(ch),
+    for (let ch = 0; ch < 2; ch++) {
+      let d = ir.getChannelData(ch),
         lp = 0;
-      for (var i = 0; i < len; i++) {
-        var t = i / len,
+      for (let i = 0; i < len; i++) {
+        const t = i / len,
           w = (Math.random() * 2 - 1) * Math.pow(1 - t, 3.4) * (i < 300 ? i / 300 : 1);
         lp += (w - lp) * (0.8 - t * 0.5);
         d[i] = lp;
@@ -677,12 +677,12 @@
       return n;
     }
     function G(v) {
-      var g = N(ac.createGain());
+      const g = N(ac.createGain());
       g.gain.value = v;
       return g;
     }
     function LFO(hz) {
-      var o = N(ac.createOscillator());
+      const o = N(ac.createOscillator());
       o.frequency.value = hz;
       o.start();
       return o;
@@ -715,7 +715,7 @@
       fb.connect(d1);
       s.set = function (f, t, init) {
         PS(l.frequency, 0.08 + f.a * f.a * (fl ? 4 : 6), t, init);
-        var dep = fl ? 0.0024 : 0.002 + f.b * 0.006;
+        const dep = fl ? 0.0024 : 0.002 + f.b * 0.006;
         PS(g1.gain, dep, t, init);
         PS(g2.gain, -dep, t, init);
         PS(fb.gain, fl ? f.b * 0.85 : 0, t, init);
@@ -730,7 +730,7 @@
         dl = N(ac.createDelay(0.01)),
         last = s.inp;
       [350, 620, 1100, 1900].forEach(function (fr) {
-        var a = N(ac.createBiquadFilter());
+        const a = N(ac.createBiquadFilter());
         a.type = 'allpass';
         a.frequency.value = fr;
         a.Q.value = 0.6;
@@ -760,7 +760,7 @@
       cv.connect(lp);
       lp.connect(wet);
       s.set = function (f, t, init) {
-        var nq = Math.round(f.a * 8);
+        const nq = Math.round(f.a * 8);
         if (nq !== q) {
           q = nq;
           cv.buffer = mfIR(q);
@@ -787,7 +787,7 @@
       a2.connect(mg2, 0, 1);
       mg2.connect(wet);
       s.set = function (f, t, init) {
-        var dv = (DIVS[clamp(Math.round(f.a * (DIVS.length - 1)), 0, DIVS.length - 1)][0] * 60) / M.bpm;
+        let dv = (DIVS[clamp(Math.round(f.a * (DIVS.length - 1)), 0, DIVS.length - 1)][0] * 60) / M.bpm;
         dv = Math.min(2.4, dv);
         if (init) {
           a1.delayTime.value = dv;
@@ -836,18 +836,18 @@
 
   /* the oscillator engines. x = voice context, p = { w, ti, s } (already with modulation applied) */
   function harmoWave(w, ti) {
-    var key = Math.round(w * 20) + '_' + Math.round(ti * 20);
+    const key = Math.round(w * 20) + '_' + Math.round(ti * 20);
     if (MFA.waves[key]) return MFA.waves[key];
-    var n = 40,
+    const n = 40,
       re = new Float32Array(n),
       im = new Float32Array(n);
-    for (var h = 1; h < n; h++) {
-      var odd = h % 2 ? 1 : 0,
+    for (let h = 1; h < n; h++) {
+      const odd = h % 2 ? 1 : 0,
         p2 = (h & (h - 1)) === 0 ? 1 : 0,
         wt = w < 0.5 ? lerp(1, odd, w * 2) : lerp(odd, p2, (w - 0.5) * 2);
       im[h] = wt * Math.pow(h, -(2.4 - ti * 2.1));
     }
-    var pw = ac.createPeriodicWave(re, im);
+    const pw = ac.createPeriodicWave(re, im);
     pw.key = key;
     return (MFA.waves[key] = pw);
   }
@@ -886,7 +886,7 @@
         side = x.G(0),
         ds = [-1, -0.55, 0.55, 1],
         os = ds.map(function () {
-          var o = x.O('sawtooth', x.f);
+          const o = x.O('sawtooth', x.f);
           o.connect(side);
           return o;
         }),
@@ -923,7 +923,7 @@
       return {
         out: out,
         set: function (p, t, i) {
-          var w = harmoWave(p.w, p.ti);
+          const w = harmoWave(p.w, p.ti);
           if (w.key !== key) {
             key = w.key;
             o1.setPeriodicWave(w);
@@ -952,7 +952,7 @@
       return {
         out: out,
         set: function (p, t, i) {
-          var r = R[Math.min(7, Math.round(p.w * 7))];
+          const r = R[Math.min(7, Math.round(p.w * 7))];
           PS(m1.frequency, x.f * r, t, i);
           PS(m2.frequency, x.f * r, t, i);
           PS(idx.gain, Math.pow(p.ti, 1.5) * x.f * 9, t, i);
@@ -980,7 +980,7 @@
       return {
         out: out,
         set: function (p, t, i) {
-          var ty = ['sine', 'triangle', 'sawtooth'][Math.min(2, Math.floor(p.w * 3))];
+          const ty = ['sine', 'triangle', 'sawtooth'][Math.min(2, Math.floor(p.w * 3))];
           if (o.type !== ty) o.type = ty;
           PS(pre.gain, 0.14 + p.ti * 0.86, t, i);
           PS(k.offset, p.s * 0.35, t, i);
@@ -999,10 +999,10 @@
       nz2.connect(ng);
       ng.connect(bus);
       var bps = [1, 0.6, 0.3].map(function (a) {
-        var b = ac.createBiquadFilter();
+        const b = ac.createBiquadFilter();
         b.type = 'bandpass';
         b.Q.value = 9;
-        var g = x.G(a);
+        const g = x.G(a);
         bus.connect(b);
         b.connect(g);
         g.connect(out);
@@ -1026,7 +1026,7 @@
     function (x) {
       var out = x.G(0.3),
         os = [0, 1, 2, 3].map(function () {
-          var o = x.O('sawtooth', x.f);
+          const o = x.O('sawtooth', x.f);
           o.connect(out);
           return o;
         });
@@ -1070,14 +1070,14 @@
   ];
   function mfEff(k) {
     // an oscillator's Wave / Timbre / Shape with the matrix's modulation added
-    var o = MF.p.o[k],
+    const o = MF.p.o[k],
       e = MF.eff;
     return k === 0
       ? { w: clamp(o.w + (e.w1 || 0), 0, 1), ti: clamp(o.ti + (e.t1 || 0), 0, 1), s: clamp(o.s + (e.s1 || 0), 0, 1) }
       : { w: o.w, ti: clamp(o.ti + (e.t2 || 0), 0, 1), s: o.s };
   }
   function mfEnvAt(v, t) {
-    var A = v.adsr,
+    let A = v.adsr,
       dt = t - v.t0,
       L = dt < 0 ? 0 : dt < A.a ? dt / A.a : A.s + (1 - A.s) * Math.exp(-(dt - A.a) / (A.d / 3));
     if (v.tOff != null && t >= v.tOff) L = v.lOff * Math.exp(-(t - v.tOff) / (A.r / 3));
@@ -1103,18 +1103,18 @@
     var pb = ac.createGain();
     MFA.pitch.connect(pb);
     v.pb = pb;
-    var gl = ac.createConstantSource();
+    const gl = ac.createConstantSource();
     gl.offset.value = 0;
     gl.connect(pb);
     gl.start(t);
     v.gl = gl;
     v.oscs.push(gl);
-    var gt = P.glide * P.glide * 1.5;
+    const gt = P.glide * P.glide * 1.5;
     if (glideFrom != null && gt > 0.005 && glideFrom !== note) {
       gl.offset.setValueAtTime((glideFrom - note) * 100, t);
       gl.offset.setTargetAtTime(0, t, gt / 3);
     }
-    var mix = ac.createGain(),
+    const mix = ac.createGain(),
       uni = P.mode === 3 ? [-13, 0, 13] : [0],
       nO = P.mode === 2 ? 1 : 2;
     v.og = [];
@@ -1129,13 +1129,13 @@
       g.connect(mix);
       v.og.push(g);
       uni.forEach(function (det) {
-        var x = {
+        const x = {
           f: mtof(note + o.semi),
           t: t,
           det: det,
           pb: pb,
           O: function (type, fr) {
-            var os = ac.createOscillator();
+            const os = ac.createOscillator();
             if (typeof type === 'string') os.type = type;
             else os.setPeriodicWave(type);
             os.frequency.value = fr;
@@ -1146,19 +1146,19 @@
             return os;
           },
           G: function (val) {
-            var gg = ac.createGain();
+            const gg = ac.createGain();
             gg.gain.value = val;
             return gg;
           },
           K: function (val) {
-            var c = ac.createConstantSource();
+            const c = ac.createConstantSource();
             c.offset.value = val;
             c.start(t);
             v.oscs.push(c);
             return c;
           },
           N: function () {
-            var s = ac.createBufferSource();
+            const s = ac.createBufferSource();
             s.buffer = AU.noise;
             s.loop = true;
             s.start(t, Math.random());
@@ -1166,32 +1166,32 @@
             return s;
           }
         };
-        var e = MFENG[o.t](x);
+        const e = MFENG[o.t](x);
         e.set(mfEff(k), t, true);
         e.out.connect(g);
         v.e.push({ k: k, e: e });
       });
     }
-    var fl = ac.createBiquadFilter();
+    const fl = ac.createBiquadFilter();
     fl.type = MFFT[P.ft];
     fl.frequency.value = mfCutHz();
     fl.Q.value = 0.5 + P.res * P.res * 18;
     fl.detune.value = (note - 60) * 50;
     v.fl = fl;
-    var env = ac.createConstantSource();
+    const env = ac.createConstantSource();
     env.offset.value = 0;
     env.start(t);
     v.env = env;
     v.oscs.push(env);
-    var fe = ac.createGain();
+    const fe = ac.createGain();
     fe.gain.value = (P.fenv - 0.5) * 2 * 7200;
     env.connect(fe);
     fe.connect(fl.detune);
     MFA.cut.connect(fl.detune);
     v.fe = fe;
-    var vca = ac.createGain();
+    const vca = ac.createGain();
     vca.gain.value = 0;
-    var vg = ac.createGain();
+    const vg = ac.createGain();
     vg.gain.value = 0.6 * (0.35 + 0.65 * vel);
     env.connect(vg);
     vg.connect(vca.gain);
@@ -1211,7 +1211,7 @@
       MF.cyc.st = 0;
       if (P.cm === 2) MF.cyc.ph = 0;
     }
-    var max = P.mode === 2 ? 12 : P.mode === 1 ? 6 : 1,
+    const max = P.mode === 2 ? 12 : P.mode === 1 ? 6 : 1,
       live = MF.voices.filter(function (q) {
         return !q.dead && !q.killed && q.tOff == null;
       }),
@@ -1241,7 +1241,7 @@
         } catch (e) {
           swallow(e);
         }
-        var i = MF.voices.indexOf(v);
+        const i = MF.voices.indexOf(v);
         if (i >= 0) MF.voices.splice(i, 1);
       },
       Math.max(0, (tEnd - ac.currentTime) * 1000) + 120
@@ -1276,16 +1276,16 @@
   /* ---- playing notes ---- */
   function mfNoteOn(n, vel) {
     if (!mfAudio()) return;
-    var t = ac.currentTime + 0.003,
+    const t = ac.currentTime + 0.003,
       P = MF.p;
     if (P.mode === 0 || P.mode === 3) {
       MF.stack = MF.stack.filter(function (q) {
         return q !== n;
       });
       MF.stack.push(n);
-      var cur = MF.mono && !MF.mono.dead && MF.mono.tOff == null ? MF.mono : null;
+      const cur = MF.mono && !MF.mono.dead && MF.mono.tOff == null ? MF.mono : null;
       if (cur) {
-        var gt = P.glide * P.glide * 1.5;
+        const gt = P.glide * P.glide * 1.5;
         cur.gl.offset.cancelScheduledValues(t);
         cur.gl.offset.setTargetAtTime((n - cur.note) * 100, t, Math.max(0.004, gt / 3));
         cur.cur = n;
@@ -1301,10 +1301,10 @@
       MF.stack = MF.stack.filter(function (q) {
         return q !== n;
       });
-      var v = MF.mono;
+      const v = MF.mono;
       if (!v || v.dead || v.tOff != null) return;
       if (MF.stack.length) {
-        var b = MF.stack[MF.stack.length - 1],
+        const b = MF.stack[MF.stack.length - 1],
           gt = P.glide * P.glide * 1.5;
         v.gl.offset.cancelScheduledValues(t);
         v.gl.offset.setTargetAtTime((b - v.note) * 100, t, Math.max(0.004, gt / 3));
@@ -1317,12 +1317,12 @@
   }
   function mfNoteAt(n, vel, t, dur) {
     // a note the arp or sequencer plays
-    var P = MF.p;
+    const P = MF.p;
     if (P.mode === 0 || P.mode === 3)
       MF.voices.forEach(function (q) {
         if (!q.dead && q.sched && q.tOff != null && q.tOff > t) mfKill(q, t);
       });
-    var v = mfVoiceOn(n, vel, t, P.glide > 0.07 ? MF.lastSched : null);
+    const v = mfVoiceOn(n, vel, t, P.glide > 0.07 ? MF.lastSched : null);
     v.sched = true;
     MF.lastSched = n;
     mfOff(v, t + dur);
@@ -1334,7 +1334,7 @@
     });
   }
   function mfSound(n, vel) {
-    var ns = MF.chord
+    let ns = MF.chord
       ? MFCH[MF.chordType][0].map(function (i) {
           return n + i;
         })
@@ -1354,7 +1354,7 @@
     vel = vel || 0.8;
     MF.lastVel = vel;
     if (MF.as === 2 && MF.rec) {
-      var at = MF.seqPlay ? Math.max(0, MF.visStep) : MF.cursor;
+      const at = MF.seqPlay ? Math.max(0, MF.visStep) : MF.cursor;
       MF.seq[at] = { n: [n] };
       if (!MF.seqPlay) {
         MF.cursor = (MF.cursor + 1) % MF.seqLen;
@@ -1409,7 +1409,7 @@
   /* ---- arpeggiator + sequencer clock (shares the room's tempo, and locks to the drum machine when it is running) ---- */
   function mfClock(t, N, sd, sw) {
     // called by the drum machine on every 16th it schedules
-    var run = (MF.as === 1 && mfHeld().length > 0) || (MF.as === 2 && MF.seqPlay);
+    const run = (MF.as === 1 && mfHeld().length > 0) || (MF.as === 2 && MF.seqPlay);
     if (!run || !MFA) {
       MF.clockOn = false;
       MF.visStep = -1;
@@ -1420,9 +1420,9 @@
       MF.arpI = 0;
       MF.rep = 0;
     }
-    var L = MFDIV[MF.div][0] * 4;
-    for (var k = Math.ceil(N / L - 1e-6); k * L < N + 1 - 1e-6; k++) {
-      var pos = k * L,
+    const L = MFDIV[MF.div][0] * 4;
+    for (let k = Math.ceil(N / L - 1e-6); k * L < N + 1 - 1e-6; k++) {
+      const pos = k * L,
         r = Math.round(pos),
         on = Math.abs(pos - r) < 1e-6;
       mfStep(t + (pos - N) * sd + (on && r % 2 ? sw * sd : 0), sd * L, k);
@@ -1455,9 +1455,9 @@
       if (Math.random() < spice * 0.5) dur *= rnd(0.3, 1.6);
       vel = clamp(vel * (1 + (Math.random() - 0.5) * spice), 0.2, 1);
     }
-    var notes = [];
+    let notes = [];
     if (MF.as === 1) {
-      var h = mfHeld();
+      const h = mfHeld();
       if (!h.length) return;
       var base =
           MF.arpMode === 4
@@ -1470,7 +1470,7 @@
         base.forEach(function (n) {
           all.push(n + 12 * o);
         });
-      var L = all.length,
+      let L = all.length,
         m = MF.arpMode,
         i = MF.arpI;
       if (m === 5) notes = all.slice(0, 8);
@@ -1481,13 +1481,13 @@
       } else if (m === 7) {
         if (MF.pat.length !== Math.max(4, L)) {
           MF.pat = [];
-          for (var k = 0; k < Math.max(4, L); k++) MF.pat.push((Math.random() * L) | 0);
+          for (let k = 0; k < Math.max(4, L); k++) MF.pat.push((Math.random() * L) | 0);
           MF.pat[0] = 0;
         }
         notes = [all[MF.pat[i % MF.pat.length] % L]];
       } else if (m === 1) notes = [all[L - 1 - (i % L)]];
       else if (m === 2) {
-        var per = Math.max(1, 2 * L - 2),
+        const per = Math.max(1, 2 * L - 2),
           q = i % per;
         notes = [all[q < L ? q : per - q]];
       } else notes = [all[i % L]];
@@ -1498,7 +1498,7 @@
         return n;
       });
     } else {
-      var s = kk % MF.seqLen,
+      const s = kk % MF.seqLen,
         st = MF.seq[s];
       MF.vis.push({ t: t, step: s });
       if (st)
@@ -1524,7 +1524,7 @@
       v = c.v,
       live = !!MFA;
     if (id.indexOf('mfm') === 0 && c.r != null) {
-      /* (c.r: a matrix dot, not the MASTER or MATRIX knob, whose names start the same way) */ var a = Math.round((v - 0.5) * 200) / 100;
+      /* (c.r: a matrix dot, not the MASTER or MATRIX knob, whose names start the same way) */ let a = Math.round((v - 0.5) * 200) / 100;
       if (Math.abs(a) < 0.02) a = 0;
       P.mat[c.r][c.c] = a;
       MF.mcur = c.r * 7 + c.c;
@@ -1549,7 +1549,7 @@
           o.v = v;
           if (live)
             mfLive(function (q, t) {
-              var g = q.og[MF.oscSel];
+              const g = q.og[MF.oscSel];
               if (g) g.gain.setTargetAtTime(v * v, t, 0.02);
             });
           break;
@@ -1627,7 +1627,7 @@
           MF.sv[MF.strip][1] = v;
           break;
       }
-    var i = mfInfo(c);
+    const i = mfInfo(c);
     mfSay(i[0], i[1]);
     if (id !== 'mfs1' && id !== 'mfs2') mfSaveSoon();
   }
@@ -1636,14 +1636,14 @@
     MF.p = JSON.parse(JSON.stringify(MF.presets[MF.cur]));
     MF.eff = {};
     mfSync();
-    if (MFA) for (var k = 0; k < 3; k++) mfFxBuild(k);
+    if (MFA) for (let k = 0; k < 3; k++) mfFxBuild(k);
     MF.msgUntil = 0;
     MF.dirty = true;
     mfSaveSoon();
   }
   function mfTurn(c, n) {
     // the endless encoders
-    var P = MF.p,
+    const P = MF.p,
       o = P.o[MF.oscSel],
       f = P.fx[MF.fxSel];
     switch (c.id) {
@@ -1663,7 +1663,7 @@
         break;
       case 'mfmatrix':
         if (MF.medit) {
-          var r = (MF.mcur / 7) | 0,
+          const r = (MF.mcur / 7) | 0,
             cc = MF.mcur % 7,
             a = clamp(Math.round(P.mat[r][cc] * 100 + n * 2) / 100, -1, 1);
           P.mat[r][cc] = a;
@@ -1671,7 +1671,7 @@
         } else MF.mcur = (((MF.mcur + n) % 49) + 49) % 49;
         break;
     }
-    var i = mfInfo(c);
+    const i = mfInfo(c);
     mfSay(i[0], i[1]);
     mfSaveSoon();
   }
@@ -1680,7 +1680,7 @@
     mfSay(MF.medit ? 'Amount' : 'Matrix', MF.medit ? 'turn to set' : 'turn to move');
   };
   CT.mffxtype.click = function () {
-    var f = MF.p.fx[MF.fxSel];
+    const f = MF.p.fx[MF.fxSel];
     f.on = f.on ? 0 : 1;
     if (MFA) mfFxBuild(MF.fxSel);
     mfSay('FX ' + (MF.fxSel + 1) + ' ' + MFFX[f.t], f.on ? 'On' : 'Off');
@@ -1702,9 +1702,9 @@
       P = MF.p;
     MF.dirty = true;
     if (c.kind === 'key') {
-      var vel = 0.8;
+      let vel = 0.8;
       if (c._hit) {
-        var lp = MFG.worldToLocal(c._hit.point.clone());
+        const lp = MFG.worldToLocal(c._hit.point.clone());
         vel = clamp(0.4 + (0.6 * (lp.z - c.zf)) / c.len, 0.35, 1);
       }
       c.note = 48 + MF.oct * 12 + c.n;
@@ -1712,7 +1712,7 @@
       return;
     }
     if (c.si != null) {
-      var i = c.si;
+      const i = c.si;
       if (MF.as === 1) {
         if (i < 8) {
           MF.arpMode = i;
@@ -1727,7 +1727,7 @@
           mfSay(MFSTEPN[i], MF.mods[i - 12] ? 'On' : 'Off');
         }
       } else if (MF.as === 2) {
-        var s = MF.page * 16 + i;
+        const s = MF.page * 16 + i;
         if (MF.lastArm) {
           MF.seqLen = s + 1;
           MF.lastArm = false;
@@ -1769,7 +1769,7 @@
         }
         MF.hold = !MF.hold;
         if (!MF.hold) {
-          var was = Object.keys(MF.latched);
+          const was = Object.keys(MF.latched);
           MF.latched = {};
           was.forEach(function (n) {
             n = +n;
@@ -1901,9 +1901,9 @@
       mfSay('Keys octave', (MF.kbOct > 0 ? '+' : '') + MF.kbOct);
       return true;
     }
-    var i = MFKB.indexOf(k);
+    const i = MFKB.indexOf(k);
     if (i < 0 || k.length !== 1) return false;
-    var n = 60 + i + (MF.kbOct + MF.oct) * 12;
+    const n = 60 + i + (MF.kbOct + MF.oct) * 12;
     if (MF.kb[k] != null) return true;
     MF.kb[k] = n;
     mfKeyDown(n, 0.85);
@@ -1918,7 +1918,7 @@
 
   /* ---- every frame: modulation, lights, keys, screen ---- */
   function mfLfoVal(i, dt) {
-    var l = MF.p.l[i],
+    let l = MF.p.l[i],
       ph = MF.lph[i] + mfLfoHz(l.rate) * dt,
       wrap = ph >= 1;
     ph -= Math.floor(ph);
@@ -1947,7 +1947,7 @@
     }
   }
   function mfCycVal(dt, anyDown) {
-    var P = MF.p,
+    const P = MF.p,
       C = MF.cyc,
       rt = 0.01 + P.rise * P.rise * 4,
       ft = 0.01 + P.fall * P.fall * 4;
@@ -1967,10 +1967,10 @@
       }
     } else {
       // Run / Loop: rise, hold, fall, over and over
-      var ht = P.hold * 2,
+      const ht = P.hold * 2,
         tot = rt + ht + ft;
       C.ph = (C.ph + dt / tot) % 1;
-      var x = C.ph * tot;
+      const x = C.ph * tot;
       C.v = x < rt ? x / rt : x < rt + ht ? 1 : 1 - (x - rt - ht) / ft;
     }
     return clamp(C.v, 0, 1);
@@ -1988,7 +1988,7 @@
       CT.mfs1.show();
     }
     // modulation sources
-    var anyDown = MF.voices.some(function (v) {
+    const anyDown = MF.voices.some(function (v) {
         return !v.dead && (v.tOff == null || v.tOff > t);
       }),
       S = MF.src;
@@ -2000,10 +2000,10 @@
     S[5] = MF.sv[0][1];
     S[6] = clamp((MF.lastNote - 60) / 24, -1, 1);
     if (MFA) {
-      var d = [0, 0, 0, 0, 0, 0, 0];
+      const d = [0, 0, 0, 0, 0, 0, 0];
       for (i = 0; i < 7; i++)
         for (k = 0; k < 7; k++) {
-          var a = P.mat[i][k];
+          const a = P.mat[i][k];
           if (a) d[k] += a * S[i];
         }
       var m1 = MF.sv[1][0],
@@ -2011,11 +2011,11 @@
       MFA.pitch.offset.setTargetAtTime(d[0] * 1200 + (MF.sv[0][0] - 0.5) * 2 * 200, t, 0.012);
       MFA.cut.offset.setTargetAtTime(d[3] * 6000 + m1 * 3600 + snCv(1) * 2400, t, 0.012);
       MFA.trem.gain.setTargetAtTime(clamp(1 + d[6], 0, 2), t, 0.012);
-      var E = MF.eff,
+      const E = MF.eff,
         ne = { w1: d[1], t1: d[2] + m1 * 0.3, s1: d[4], t2: d[5] },
         ch0 = Math.abs(ne.w1 - (E.w1 || 0)) + Math.abs(ne.t1 - (E.t1 || 0)) + Math.abs(ne.s1 - (E.s1 || 0)) > 0.004,
         ch1 = Math.abs(ne.t2 - (E.t2 || 0)) > 0.004;
-      var o = P.o,
+      const o = P.o,
         sig = o[0].w + o[0].ti * 3 + o[0].s * 7 + o[1].w * 11 + o[1].ti * 13 + o[1].s * 17;
       if (ch0 || ch1 || sig !== MF.sig) {
         MF.eff = ne;
@@ -2033,7 +2033,7 @@
         MF.m2 = m2;
         MFA.fx.forEach(function (s, j) {
           if (s.set) {
-            var f = P.fx[j];
+            const f = P.fx[j];
             s.set({ t: f.t, a: f.a, b: f.b, c: clamp(f.c + m2 * 0.6, 0, 1) }, t, false);
           }
         });
@@ -2058,11 +2058,11 @@
       if (!v.dead && v.tOff == null && !v.sched) lit[v.cur] = 1;
     });
     MFKEYS.forEach(function (c) {
-      var n = 48 + MF.oct * 12 + c.n,
+      const n = 48 + MF.oct * 12 + c.n,
         on = c.down || lit[n] || MF.latched[n];
       c.glow = lerp(c.glow, on ? 1 : 0, 1 - Math.exp(-dt * 30));
       c.m.position.y = c.y0 - c.glow * 0.007;
-      var g = c.glow * 0.5 + (c.hov ? 0.18 : 0) + (MF.latched[n] ? 0.25 : 0);
+      const g = c.glow * 0.5 + (c.hov ? 0.18 : 0) + (MF.latched[n] ? 0.25 : 0);
       c.mat.emissive.setHex(c.base).lerp(MINT, clamp(g, 0, 0.8));
     });
     // LEDs and buttons
@@ -2071,7 +2071,7 @@
     ledSet('l1', MF.lfoSel === 0);
     ledSet('l2', MF.lfoSel === 1);
     for (i = 0; i < 2; i++) {
-      var lv = MF.lval[i];
+      const lv = MF.lval[i];
       MFLED['lr' + (i + 1)].col.setHex(lv >= 0 ? 0xffd24a : 0xff3a2a);
       ledSet('lr' + (i + 1), 0.15 + Math.abs(lv) * 0.85);
     }
@@ -2088,7 +2088,7 @@
     ledSet('env', S[1]);
     for (i = 0; i < 7; i++)
       for (k = 0; k < 7; k++) {
-        var mc = CT['mfm' + i + '_' + k],
+        const mc = CT['mfm' + i + '_' + k],
           am = P.mat[i][k],
           cur = MF.mcur === i * 7 + k,
           br = am ? 0.45 + Math.abs(am) * 0.55 : 0;
@@ -2116,12 +2116,12 @@
       };
     CTLIST.forEach(function (c) {
       if (c.dev !== 'mf' || c.kind !== 'btn') return;
-      var L = 0;
+      let L = 0;
       if (c.si != null) {
         i = c.si;
         if (MF.as === 1) L = i < 8 ? (MF.arpMode === i ? 1 : 0.08) : i < 12 ? (MF.arpOct === i - 7 ? 1 : 0.08) : MF.mods[i - 12] ? 1 : 0.08;
         else if (MF.as === 2) {
-          var s = MF.page * 16 + i;
+          const s = MF.page * 16 + i;
           L = s >= MF.seqLen ? 0 : MF.seq[s] ? 0.75 : 0.06;
           if (s === MF.cursor && MF.rec && !MF.seqPlay && blink) L = 1;
           if (s === vs) {
@@ -2137,7 +2137,7 @@
         if (c.sp) c.setBg(L > 0.5 ? c.bgL : c.bg0, L > 0.5 ? c.inkL : c.ink0);
         c.paintLit();
       }
-      var ty = c.y0 - (c.down ? 0.002 : 0);
+      const ty = c.y0 - (c.down ? 0.002 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
     if (now > MF.msgUntil && MF.msgA) {

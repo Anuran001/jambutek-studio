@@ -7,7 +7,7 @@
       g = new THREE.Group();
     g.position.set(LX(px), 0, 0);
     HOST.add(g);
-    var slot = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.002, zB - zT + 0.012), new THREE.MeshBasicMaterial({ color: 0x050608 }));
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.005, 0.002, zB - zT + 0.012), new THREE.MeshBasicMaterial({ color: 0x050608 }));
     slot.position.set(0, 0.001, (zT + zB) / 2);
     slot.userData.noShadow = true;
     g.add(slot);
@@ -24,18 +24,18 @@
     var cap = new THREE.Mesh(new THREE.BoxGeometry(opt.w || 0.022, opt.h || 0.011, opt.d || 0.014), capM);
     g.add(cap);
     if (opt.edge) {
-      var edge = new THREE.Mesh(
+      const edge = new THREE.Mesh(
         new THREE.BoxGeometry((opt.w || 0.022) + 0.0012, (opt.h || 0.011) * 0.96, (opt.d || 0.014) + 0.0012),
         new THREE.MeshBasicMaterial({ color: 0x050505 })
       );
       cap.add(edge);
     } /* a thin black outline round the cap */
-    var stripe = new THREE.Mesh(
+    const stripe = new THREE.Mesh(
       new THREE.BoxGeometry((opt.w || 0.022) + 0.0005, (opt.h || 0.011) + 0.0005, 0.002),
       new THREE.MeshBasicMaterial({ color: opt.stripe || 0x15171a })
     );
     cap.add(stripe);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry((opt.w || 0.022) + 0.012, 0.024, zB - zT + 0.03), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry((opt.w || 0.022) + 0.012, 0.024, zB - zT + 0.03), HITMAT);
     hit.position.set(0, 0.011, (zT + zB) / 2);
     g.add(hit);
     var c = {
@@ -61,7 +61,7 @@
     len = len || 0.02;
     var x = LX(px),
       z = LZ(py);
-    var slot = new THREE.Mesh(
+    const slot = new THREE.Mesh(
       new THREE.BoxGeometry(vert ? 0.013 : len + 0.013, 0.003, vert ? len + 0.013 : 0.013),
       new THREE.MeshBasicMaterial({ color: 0x050608 })
     );
@@ -71,7 +71,7 @@
     var mat = new THREE.MeshPhongMaterial({ color: col || 0x8a8c90, shininess: 30, specular: 0x222222, emissive: 0x000000 }),
       nub = new THREE.Mesh(new THREE.CylinderGeometry(0.0052, 0.0058, 0.009, 10), mat);
     HOST.add(nub);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.022 : len + 0.024, 0.02, vert ? len + 0.024 : 0.022), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.022 : len + 0.024, 0.02, vert ? len + 0.024 : 0.022), HITMAT);
     hit.position.set(x, 0.008, z);
     HOST.add(hit);
     var c = {
@@ -84,7 +84,7 @@
       down: 0,
       set: function (i) {
         c.pos = i;
-        var u = (n > 1 ? i / (n - 1) - 0.5 : 0) * len;
+        const u = (n > 1 ? i / (n - 1) - 0.5 : 0) * len;
         nub.position.set(vert ? x : x + u, 0.0045, vert ? z + u : z);
       },
       hover: function (on) {
@@ -95,7 +95,7 @@
     return reg(c, [nub, hit]);
   }
   function ledAt(store, id, px, py, r, hex) {
-    var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.002, 8), new THREE.MeshBasicMaterial({ color: 0x15171c }));
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.002, 8), new THREE.MeshBasicMaterial({ color: 0x15171c }));
     m.position.set(LX(px), 0.0012, LZ(py));
     m.userData.noShadow = true;
     HOST.add(m);
@@ -105,7 +105,7 @@
     l.mat.color.copy(l.off).lerp(l.col, clamp(+b || 0, 0, 1));
   }
   function keybed(prefix, nKeys, x0, x1, y0, y1, S) {
-    var whites = 0,
+    let whites = 0,
       n;
     for (n = 0; n < nKeys; n++) if ([1, 3, 6, 8, 10].indexOf(n % 12) < 0) whites++;
     var kw = (x1 - x0) / whites,
@@ -118,7 +118,7 @@
       bg = new THREE.BoxGeometry(kw * 0.56 * S, 0.03, bl);
     for (n = 0; n < nKeys; n++)
       (function (n) {
-        var black = [1, 3, 6, 8, 10].indexOf(n % 12) >= 0,
+        let black = [1, 3, 6, 8, 10].indexOf(n % 12) >= 0,
           m,
           mat;
         if (!black) {
@@ -163,12 +163,12 @@
   }
   /* a key that wears the faceplate's picture: its top shows the plate under it, its sides a plain spot of the same key. W2, D2: the plate's size */
   function keyPic(c, tex, W2, D2) {
-    var g = c.m.geometry.clone(),
+    let g = c.m.geometry.clone(),
       P = g.attributes.position,
       N = g.attributes.normal,
       U = g.attributes.uv,
       i;
-    var su = (c.m.position.x + W2 / 2) / W2,
+    const su = (c.m.position.x + W2 / 2) / W2,
       sv = 0.5 - (c.zf + c.len * (c.black ? 0.3 : 0.06)) / D2;
     for (i = 0; i < P.count; i++) {
       if (N.getY(i) > 0.5) U.setXY(i, (c.m.position.x + P.getX(i) + W2 / 2) / W2, 0.5 - (c.m.position.z + P.getZ(i)) / D2);
@@ -188,12 +188,12 @@
     c.mat.needsUpdate = true;
   }
   function cable(pts, r) {
-    var c = new THREE.CatmullRomCurve3(
+    const c = new THREE.CatmullRomCurve3(
       pts.map(function (p) {
         return new THREE.Vector3(p[0], p[1], p[2]);
       })
     );
-    var m = new THREE.Mesh(
+    const m = new THREE.Mesh(
       new THREE.TubeGeometry(c, 48, r || 0.007, 5, false),
       new THREE.MeshPhongMaterial({ color: 0x2a2b30, shininess: 40, specular: 0x333333 })
     );
@@ -206,26 +206,26 @@
       RIGREG.push({ Y: Y, G: G, W2: W2, TH: TH });
       return;
     }
-    var tray = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.12, 0.024, D2 + 0.07), tableMat);
+    const tray = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.12, 0.024, D2 + 0.07), tableMat);
     tray.position.y = -TH - 0.014;
     G.add(tray);
-    var lip = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.12, 0.05, 0.024), tableMat);
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.12, 0.05, 0.024), tableMat);
     lip.position.set(0, -TH + 0.012, D2 / 2 + 0.035);
     G.add(lip);
     [-1, 1].forEach(function (s) {
-      var x = s * legX;
-      var post = new THREE.Mesh(new THREE.BoxGeometry(0.045, H - 0.12, 0.045), metalMat);
+      const x = s * legX;
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.045, H - 0.12, 0.045), metalMat);
       post.position.set(x, -H + (H - 0.12) / 2, -0.02);
       Y.add(post);
-      var foot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.035, 0.62), metalMat);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.035, 0.62), metalMat);
       foot.position.set(x, -H + 0.0175, 0);
       Y.add(foot);
-      var arm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, D2 + 0.04), metalMat);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, D2 + 0.04), metalMat);
       arm.position.set(x, -(TH + 0.05) * Math.cos(tilt), -(TH + 0.05) * Math.sin(tilt));
       arm.rotation.x = tilt;
       Y.add(arm);
     });
-    var bar = new THREE.Mesh(new THREE.BoxGeometry(legX * 2, 0.03, 0.03), metalMat);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(legX * 2, 0.03, 0.03), metalMat);
     bar.position.set(0, -H + 0.28, -0.02);
     Y.add(bar);
   }

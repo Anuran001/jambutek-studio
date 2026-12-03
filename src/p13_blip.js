@@ -68,7 +68,7 @@
     mbTex = null,
     mbImg = new Image();
   function paintMB() {
-    var g = mbC.getContext('2d');
+    const g = mbC.getContext('2d');
     if (mbImg.ok) g.drawImage(mbImg, 0, 0, MBW * 8, MBD * 8);
     else {
       g.fillStyle = '#DB4A6A';
@@ -85,10 +85,10 @@
   mbTex = smoothTex(mbC);
   var MBLED = {};
   (function () {
-    var W2 = MBW * SC,
+    const W2 = MBW * SC,
       D2 = MBD * SC,
       TH = 0.07;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -102,7 +102,7 @@
     );
     top.rotation.x = -Math.PI / 2;
     MBG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.008, TH, D2 + 0.008),
       new THREE.MeshPhongMaterial({ color: 0x8e2f44, emissive: 0x4a1826, shininess: 20, specular: 0x221116, flatShading: true })
     );
@@ -133,7 +133,7 @@
   TRK.bbL = { r: 80, seg: 12, ring: 70, rc: '#231F20', cap: 62, pw: 13, pt: 61, pl: 58 };
   TRK.bbS = { r: 46, seg: 12, ring: 40, rc: '#231F20', cap: 35, pw: 8, pt: 34.5, pl: 32 };
   (function () {
-    var KB0 = KB;
+    const KB0 = KB;
     KB = MBKB;
     trKnob('mbvol', 865, 115, 'bbS', MBMINT, '#231F20', 'Volume', MB.p.vol).pk = 'vol';
     [
@@ -160,10 +160,10 @@
       nub = new THREE.Mesh(new THREE.CylinderGeometry(0.0044, 0.0046, 0.004, 20), mat);
     nub.userData.noShadow = true;
     MBG.add(nub);
-    var cx = (at0[0] + at1[0]) / 2,
+    const cx = (at0[0] + at1[0]) / 2,
       cy = (at0[1] + at1[1]) / 2,
       vert = Math.abs(at1[1] - at0[1]) > Math.abs(at1[0] - at0[0]);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.024 : 0.036, 0.02, vert ? 0.036 : 0.024), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(vert ? 0.024 : 0.036, 0.02, vert ? 0.036 : 0.024), HITMAT);
     hit.position.set(X(cx), 0.008, Z(cy));
     MBG.add(hit);
     var c = {
@@ -182,7 +182,7 @@
       },
       set: function (i) {
         c.pos = i;
-        var a = i ? at1 : at0;
+        const a = i ? at1 : at0;
         nub.position.set(X(a[0]), 0.0022, Z(a[1]));
         c.paint();
       },
@@ -200,7 +200,7 @@
     ['wave', [232.5, 854.5], [284.5, 854.5], 'Waveform', ['pulse, width sweeping', 'saw'], false],
     ['dest', [769, 857], [818, 857], 'LFO destination', ['oscillators', 'filter'], false]
   ].forEach(function (a) {
-    var c = mbSwitch('mb' + a[0], a[1], a[2], a[3], a[4], a[5]);
+    const c = mbSwitch('mb' + a[0], a[1], a[2], a[3], a[4], a[5]);
     c.pk = a[0];
     c.set(MB.p[a[0]] ? 1 : 0);
   });
@@ -215,7 +215,7 @@
     if (!ac || !AU.ready) return false;
     var A = (MBA = {}),
       G = function (v) {
-        var g = ac.createGain();
+        const g = ac.createGain();
         g.gain.value = v;
         return g;
       };
@@ -235,9 +235,9 @@
     A.sweep.frequency.value = 0.45;
     A.sweep.start();
     A.osc = [0, 1].map(function () {
-      var o = ac.createOscillator();
+      const o = ac.createOscillator();
       o.type = 'sawtooth';
-      var d = ac.createDelay(0.06),
+      const d = ac.createDelay(0.06),
         inv = G(-1),
         sw = G(0);
       o.connect(A.mix);
@@ -317,7 +317,7 @@
       P = MB.p;
     mbPitch(n, t, true);
     if (legato) return;
-    var pk = 0.35 + vel * 0.65;
+    const pk = 0.35 + vel * 0.65;
     A.vca.gain.cancelScheduledValues(t);
     A.vca.gain.setTargetAtTime(pk, t, 0.002);
     if (!P.sus) A.vca.gain.setTargetAtTime(0, t + 0.008, mbDec(P.adec));
@@ -328,7 +328,7 @@
     });
   }
   function mbOff(t) {
-    var A = MBA;
+    const A = MBA;
     A.vca.gain.cancelScheduledValues(t);
     A.vca.gain.setTargetAtTime(0, t, MB.p.sus ? mbDec(MB.p.adec) * 0.5 : mbDec(MB.p.adec));
   }
@@ -349,7 +349,7 @@
       return q !== n;
     });
     if (!MBA) return;
-    var t = ac.currentTime + 0.003;
+    const t = ac.currentTime + 0.003;
     if (MB.stack.length) mbPitch(MB.stack[MB.stack.length - 1], t, true);
     else mbOff(t);
   }
@@ -359,10 +359,10 @@
       toast('Blip keys octave ' + (MB.kbOct > 0 ? '+' : '') + MB.kbOct);
       return true;
     }
-    var i = MFKB.indexOf(k);
+    const i = MFKB.indexOf(k);
     if (i < 0 || k.length !== 1) return false;
     if (MB.kb[k] != null) return true;
-    var n = 36 + i + MB.kbOct * 12;
+    const n = 36 + i + MB.kbOct * 12;
     MB.kb[k] = n;
     mbKeyDown(n);
     return true;
@@ -403,7 +403,7 @@
     MB.gate = lerp(MB.gate, on ? 1 : 0, 1 - Math.exp(-dt * 25));
     ledOn(MBLED.on, 0.25 + MB.gate * 0.75);
     if (MBA) {
-      var c = 60 * Math.pow(2, MB.p.cut * 7.2 + snCv(3) * 2),
+      const c = 60 * Math.pow(2, MB.p.cut * 7.2 + snCv(3) * 2),
         tt = ac.currentTime;
       MBA.f1.frequency.setTargetAtTime(clamp(c, 30, 16000), tt, 0.015);
       MBA.f2.frequency.setTargetAtTime(clamp(c, 30, 16000), tt, 0.015);

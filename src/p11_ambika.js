@@ -38,7 +38,7 @@
   }
   function abi(r) {
     return function (v) {
-      var n = Math.round((v - 0.5) * 2 * r);
+      const n = Math.round((v - 0.5) * 2 * r);
       return (n > 0 ? '+' : '') + n;
     };
   }
@@ -186,7 +186,7 @@
   };
   function amLbl(k) {
     if (AMLBL[k]) return AMLBL[k];
-    var m = /^([lem])(\d)(\w+)$/.exec(k);
+    const m = /^([lem])(\d)(\w+)$/.exec(k);
     return m ? (AMLBL[m[1] === 'm' ? 'm' + m[3] : m[3]] || k).replace('#', m[2]) : k;
   }
   function amPatch(name, o) {
@@ -342,7 +342,7 @@
   AM.seq = AMSEQ0.slice();
   function amRestore() {
     try {
-      var s = JSON.parse(store('jambutek-studio-ambi-v1') || 'null');
+      const s = JSON.parse(store('jambutek-studio-ambi-v1') || 'null');
       if (!s || s.v !== 1 || !Array.isArray(s.presets) || s.presets.length !== AM.presets.length) return;
       s.presets.forEach(function (p, i) {
         if (p && typeof p === 'object')
@@ -364,7 +364,7 @@
     amTex = null,
     amImg = new Image();
   function paintAM() {
-    var g = amC.getContext('2d');
+    const g = amC.getContext('2d');
     if (amImg.ok) g.drawImage(amImg, 0, 0, 2048, 1088);
     else {
       g.fillStyle = '#FFFFFF';
@@ -411,7 +411,7 @@
     var W2 = AMW * SC,
       D2 = AMD * SC,
       TH = 0.08;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -425,14 +425,14 @@
     );
     top.rotation.x = -Math.PI / 2;
     AMG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.002, TH, D2 + 0.004),
       new THREE.MeshPhongMaterial({ color: 0xbdbdb8, shininess: 30, specular: 0x222222, flatShading: true })
     );
     body.position.y = -TH / 2 - 0.0015;
     AMG.add(body);
     [-1, 1].forEach(function (s) {
-      var ck = new THREE.Mesh(new THREE.BoxGeometry(0.024, TH + 0.012, D2 + 0.02), woodMat);
+      const ck = new THREE.Mesh(new THREE.BoxGeometry(0.024, TH + 0.012, D2 + 0.02), woodMat);
       ck.position.set(s * (W2 / 2 + 0.012), -TH / 2 + 0.004, 0);
       ck.castShadow = true;
       AMG.add(ck);
@@ -442,11 +442,11 @@
     BLOCKS.push(devBlock(AMPOS, 0.48));
     var dm = new THREE.MeshBasicMaterial({ map: amDispT });
     AMSCR.forEach(function (r, i) {
-      var q = amCell(i),
+      const q = amCell(i),
         in2 = 5,
         g = new THREE.PlaneGeometry((r[2] - 2 * in2) * 0.00025, (r[3] - 2 * in2) * 0.00025),
         U = g.attributes.uv;
-      var u0 = (q[0] + in2) / 1352,
+      const u0 = (q[0] + in2) / 1352,
         u1 = (q[0] + q[2] - in2) / 1352,
         v1 = 1 - (q[1] + in2) / 410,
         v0 = 1 - (q[1] + q[3] - in2) / 410;
@@ -454,7 +454,7 @@
       U.setXY(1, u1, v1);
       U.setXY(2, u0, v0);
       U.setXY(3, u1, v0);
-      var d = new THREE.Mesh(g, dm);
+      const d = new THREE.Mesh(g, dm);
       d.rotation.x = -Math.PI / 2;
       d.position.set(AMKB.x(r[0] + r[2] / 2), 0.0012, AMKB.z(r[1] + r[3] / 2));
       d.userData.noShadow = true;
@@ -470,7 +470,7 @@
   DEV = 'am';
   FACE = { bg: '#101113', fg: '#101113' };
   (function () {
-    var KB0 = KB;
+    const KB0 = KB;
     KB = AMKB;
     [593, 975].forEach(function (y, r) {
       [523, 870, 1217, 1565].forEach(function (x, k) {
@@ -480,7 +480,7 @@
     trKnob('amvol', 187.5, 285.5, 'hmL', '#2B2E36', '#FFFFFF', 'Volume', 0.8).vol = true;
     trKnob('amenc', 187.5, 676.5, 'hmL', '#2B2E36', '#FFFFFF', 'Edit', 0, { endless: true });
     [373, 586, 780, 991, 1200, 1415, 1618].forEach(function (x, k) {
-      var c = spButton('ams' + k, [x - 2.5, 1169.5, 104, 70], AMPBTN[k] + ' · ' + AMPAGES[k][0][0], { bg: AMPCOL[k], round: false });
+      const c = spButton('ams' + k, [x - 2.5, 1169.5, 104, 70], AMPBTN[k] + ' · ' + AMPAGES[k][0][0], { bg: AMPCOL[k], round: false });
       c.sp2 = k;
     });
     KB = KB0;
@@ -512,7 +512,7 @@
   function amKey(k) {
     if (!k) return null;
     if (k.charAt(0) !== '@') return k;
-    var P = AM.p,
+    const P = AM.p,
       ls = 1 + Math.round(P.lsel * 2),
       ms = 1 + Math.round(P.msel * 3);
     return k.charAt(1) === 'l' ? 'l' + ls + k.slice(2) : k.charAt(1) === 'e' ? 'e' + ls + k.slice(2) : 'm' + ms + k.slice(2);
@@ -521,19 +521,19 @@
     return AMPAGES[AM.page][AM.sub % AMPAGES[AM.page].length][1].map(amKey);
   }
   function amTxt(k) {
-    var d = AMP[k],
+    const d = AMP[k],
       v = AM.p[k];
     return typeof d[4] === 'function' ? d[4](v) : d[4][Math.round(v * d[3])];
   }
   function amSnap(k, v) {
-    var n = AMP[k][3];
+    const n = AMP[k][3];
     v = clamp(v, 0, 1);
     return n ? Math.round(v * n) / n : v;
   }
   function amSync() {
-    var ks = amKeys();
-    for (var i = 0; i < 8; i++) {
-      var c = CT['amp' + i],
+    const ks = amKeys();
+    for (let i = 0; i < 8; i++) {
+      const c = CT['amp' + i],
         k = ks[i];
       c.v = k === 'bpm' ? clamp((M.bpm - 40) / 200, 0, 1) : k ? AM.p[k] : 0.5;
       c.detents = k && AMP[k][3] ? AMP[k][3] : 0;
@@ -550,7 +550,7 @@
   function amLabel(c) {
     if (c.vol) return 'Volume: ' + Math.round(AM.p.volu * 127) + ' · scroll or drag';
     if (c.pi2 != null) {
-      var k = amKeys()[c.pi2];
+      const k = amKeys()[c.pi2];
       return k ? AMP[k][1] + ': ' + amTxt(k) + ' · scroll or drag' : 'P' + (c.pi2 + 1) + ' · not used on this page';
     }
     if (c.id === 'amenc')
@@ -576,7 +576,7 @@
     g.fillRect(0, 0, 1352, 410);
     g.textBaseline = 'alphabetic';
     function TX(t, x, cy, mw) {
-      var m = g.measureText('H0'),
+      const m = g.measureText('H0'),
         up = m.actualBoundingBoxAscent || 0;
       g.fillText(t, x, cy + up / 2, mw);
     } /* cy: the middle of the capital letters. The font's own 'middle' sits low, which pushed the words down in the screens */
@@ -594,9 +594,9 @@
       q = amCell(i + 1);
       g.textAlign = 'center';
       if (AM.page === AMLIB) {
-        var pr = AM.presets[i];
+        const pr = AM.presets[i];
         if (!pr) continue;
-        var on = i === AM.cur;
+        const on = i === AM.cur;
         if (on) {
           g.fillStyle = HI;
           g.fillRect(q[0], q[1], q[2], q[3]);
@@ -608,7 +608,7 @@
         TX(on ? AM.p.name : pr.name, q[0] + q[2] / 2, q[1] + 92, q[2] - 30);
         continue;
       }
-      var k = ks[i];
+      const k = ks[i];
       if (!k) continue;
       g.fillStyle = LO;
       g.font = '58px ' + F;
@@ -626,9 +626,9 @@
     if (AMA) return true;
     unlock();
     if (!AU.ready) return false;
-    var A = {};
+    const A = {};
     function K(v) {
-      var c = ac.createConstantSource();
+      const c = ac.createConstantSource();
       c.offset.value = v;
       c.start();
       return c;
@@ -641,12 +641,12 @@
     A.pre.connect(A.trem);
     A.trem.connect(A.vol);
     A.vol.connect(AU.ch[4].inp);
-    var n = 2048,
+    const n = 2048,
       th = new Float32Array(n),
       fo = new Float32Array(n),
       hc = new Float32Array(n);
-    for (var k = 0; k < n; k++) {
-      var x = k / (n / 2) - 1;
+    for (let k = 0; k < n; k++) {
+      const x = k / (n / 2) - 1;
       th[k] = Math.tanh(x * 3);
       fo[k] = Math.sin(x * Math.PI * 2.5);
       hc[k] = x >= 0 ? 0.8 : -0.8;
@@ -656,10 +656,10 @@
     A.hard = hc;
     A.stairs = {};
     A.narrow = (function () {
-      var m = 40,
+      const m = 40,
         re = new Float32Array(m),
         im = new Float32Array(m);
-      for (var h = 1; h < m; h++) re[h] = (2 / (h * Math.PI)) * Math.sin(h * Math.PI * 0.2);
+      for (let h = 1; h < m; h++) re[h] = (2 / (h * Math.PI)) * Math.sin(h * Math.PI * 0.2);
       return ac.createPeriodicWave(re, im);
     })();
     AMA = A;
@@ -668,11 +668,11 @@
   }
   function amStairs(levels) {
     levels = Math.max(2, Math.round(levels));
-    var A = AMA;
+    const A = AMA;
     if (A.stairs[levels]) return A.stairs[levels];
-    var c = new Float32Array(2048);
-    for (var k = 0; k < 2048; k++) {
-      var x = k / 1024 - 1;
+    const c = new Float32Array(2048);
+    for (let k = 0; k < 2048; k++) {
+      const x = k / 1024 - 1;
       c[k] = Math.round((x * levels) / 2) / (levels / 2);
     }
     return (A.stairs[levels] = c);
@@ -745,7 +745,7 @@
       return {
         out: out,
         set: function (p) {
-          var n = 2 + Math.round((1 - p) * 14);
+          const n = 2 + Math.round((1 - p) * 14);
           if (n !== lv) {
             lv = n;
             sh.curve = amStairs(n);
@@ -776,19 +776,19 @@
       oct = Math.round((P.octv - 0.5) * 4) * 12,
       base = note + oct + (P.ktune - 0.5) * 2;
     function G(val) {
-      var g = ac.createGain();
+      const g = ac.createGain();
       g.gain.value = val;
       return g;
     }
     var pb = G(1);
     A.pitch.connect(pb);
     v.pb = pb;
-    var gl = ac.createConstantSource();
+    const gl = ac.createConstantSource();
     gl.offset.value = det || 0;
     gl.connect(pb);
     gl.start(t);
     v.srcs.push(gl);
-    var pt = P.port * P.port * 1.5;
+    const pt = P.port * P.port * 1.5;
     if (from != null && pt > 0.004 && from !== note) {
       gl.offset.setValueAtTime((from - note) * 100 + (det || 0), t);
       gl.offset.setTargetAtTime(det || 0, t, pt / 3);
@@ -801,7 +801,7 @@
         pb: pb,
         G: G,
         O: function (type, fr) {
-          var os = ac.createOscillator();
+          const os = ac.createOscillator();
           if (typeof type === 'string') os.type = type;
           else os.setPeriodicWave(type);
           os.frequency.value = fr;
@@ -811,14 +811,14 @@
           return os;
         },
         K: function (val) {
-          var c = ac.createConstantSource();
+          const c = ac.createConstantSource();
           c.offset.value = val;
           c.start(t);
           v.srcs.push(c);
           return c;
         },
         N: function () {
-          var s = ac.createBufferSource();
+          const s = ac.createBufferSource();
           s.buffer = AU.noise;
           s.loop = true;
           s.start(t, Math.random());
@@ -831,11 +831,11 @@
       fs = [0, 0],
       gs = [];
     [1, 2].forEach(function (k) {
-      var f = mtof(base + Math.round((P['o' + k + 'rang'] - 0.5) * 48) + (P['o' + k + 'tune'] - 0.5));
+      const f = mtof(base + Math.round((P['o' + k + 'rang'] - 0.5) * 48) + (P['o' + k + 'tune'] - 0.5));
       fs[k - 1] = f;
-      var e = amWave(ctx(f), Math.round(P['o' + k + 'wave'] * 9));
+      const e = amWave(ctx(f), Math.round(P['o' + k + 'wave'] * 9));
       e.set(clamp(P['o' + k + 'para'] + (AM.eff['p' + k] || 0), 0, 1), t, true);
-      var g = G(0);
+      const g = G(0);
       e.out.connect(g);
       g.connect(bus);
       v.es.push(e);
@@ -843,32 +843,32 @@
     });
     v.gs = gs;
     v.setMix = function (tt, init) {
-      var m = clamp(P.mix + (AM.eff.mix || 0), 0, 1),
+      const m = clamp(P.mix + (AM.eff.mix || 0), 0, 1),
         xa = Math.round(P.xmod * 4) ? P.xamt : 0;
       PS(gs[0].gain, (1 - m) * (1 - xa * 0.7), tt, init);
       PS(gs[1].gain, m * (1 - xa * 0.7), tt, init);
       if (v.xg) PS(v.xg.gain, xa * 1.2, tt, init);
     };
-    var xm = Math.round(P.xmod * 4);
+    const xm = Math.round(P.xmod * 4);
     if (xm) {
-      var xg = G(0);
+      const xg = G(0);
       v.xg = xg;
       if (xm <= 2) {
-        var ring = G(0);
+        const ring = G(0);
         v.es[0].out.connect(ring);
         v.es[1].out.connect(ring.gain);
         if (xm === 2) {
-          var hs = ac.createWaveShaper();
+          const hs = ac.createWaveShaper();
           hs.curve = A.hard;
           ring.connect(hs);
           hs.connect(xg);
         } else {
-          var rb = G(2);
+          const rb = G(2);
           ring.connect(rb);
           rb.connect(xg);
         }
       } else {
-        var sm = G(0.9),
+        const sm = G(0.9),
           ws = ac.createWaveShaper();
         ws.curve = xm === 3 ? A.fold : amStairs(6);
         v.es[0].out.connect(sm);
@@ -880,20 +880,20 @@
     }
     v.setMix(t, true);
     if (P.nois > 0.01) {
-      var nz2 = ctx(1).N(),
+      const nz2 = ctx(1).N(),
         ng = G(P.nois * P.nois * 0.8);
       nz2.connect(ng);
       ng.connect(bus);
     }
     if (P.sub > 0.01) {
-      var sw = Math.round(P.subw * 10),
+      const sw = Math.round(P.subw * 10),
         sg = G(P.sub * P.sub * 0.9),
         c2 = ctx(1);
       if (sw < 6) {
-        var so = c2.O(sw % 3 === 0 ? 'square' : sw % 3 === 1 ? 'triangle' : A.narrow, fs[0] / (sw < 3 ? 2 : 4));
+        const so = c2.O(sw % 3 === 0 ? 'square' : sw % 3 === 1 ? 'triangle' : A.narrow, fs[0] / (sw < 3 ? 2 : 4));
         so.connect(sg);
       } else {
-        var tn = sw === 9 ? c2.O('square', 1760) : sw === 10 ? c2.O('sine', 220) : c2.N(),
+        const tn = sw === 9 ? c2.O('square', 1760) : sw === 10 ? c2.O('sine', 220) : c2.N(),
           tf = ac.createBiquadFilter(),
           te = G(0),
           td = [0.006, 0.035, 0.16, 0.05, 0.05][sw - 6];
@@ -911,9 +911,9 @@
       }
       sg.connect(bus);
     }
-    var last = bus;
+    let last = bus;
     if (P.fuzz > 0.01) {
-      var fp = G(1 + P.fuzz * 10),
+      const fp = G(1 + P.fuzz * 10),
         fw = ac.createWaveShaper(),
         fo2 = G(1 / (1 + P.fuzz * 1.8));
       fw.curve = A.tanh;
@@ -923,7 +923,7 @@
       last = fo2;
     }
     if (P.crsh > 0.02) {
-      var cw = ac.createWaveShaper();
+      const cw = ac.createWaveShaper();
       cw.curve = amStairs(34 - P.crsh * 31);
       last.connect(cw);
       last = cw;
@@ -938,7 +938,7 @@
     v.f2 = f2;
     v.fe = fe;
     v.setFilt = function (tt, init) {
-      var hz = 30 * Math.pow(2, P.freq * 9.2);
+      const hz = 30 * Math.pow(2, P.freq * 9.2);
       PS(f1.frequency, hz, tt, init);
       PS(f2.frequency, hz, tt, init);
       PS(f1.Q, 0.6 + P.reso * P.reso * 20, tt, init);
@@ -947,12 +947,12 @@
     v.setFilt(t, true);
     f2.Q.value = 0.6;
     f1.detune.value = f2.detune.value = (note - 60) * 40;
-    var envs = [2, 3].map(function (i) {
-      var c = ac.createConstantSource();
+    const envs = [2, 3].map(function (i) {
+      const c = ac.createConstantSource();
       c.offset.value = 0;
       c.start(t);
       v.srcs.push(c);
-      var a = amEnvT(P['e' + i + 'a'], 'a'),
+      const a = amEnvT(P['e' + i + 'a'], 'a'),
         d = amEnvT(P['e' + i + 'd']);
       c.offset.setValueAtTime(0, t);
       c.offset.setTargetAtTime(1, t, Math.max(0.0008, a / 4));
@@ -969,7 +969,7 @@
       fe.connect(f.detune);
       A.cut.connect(f.detune);
     });
-    var vca = G(0),
+    const vca = G(0),
       vg = G(0.42 * (0.4 + 0.6 * vel));
     envs[1].connect(vg);
     vg.connect(vca.gain);
@@ -982,7 +982,7 @@
     AM.lastNote = note;
     AM.lastVel = vel;
     AM.envV = v;
-    var live = AM.voices.filter(function (q) {
+    const live = AM.voices.filter(function (q) {
       return !q.dead && !q.killed;
     });
     while (live.length > 6) amKill(live.shift(), t);
@@ -1009,7 +1009,7 @@
         } catch (e) {
           swallow(e);
         }
-        var i = AM.voices.indexOf(v);
+        const i = AM.voices.indexOf(v);
         if (i >= 0) AM.voices.splice(i, 1);
       },
       Math.max(0, (end - ac.currentTime) * 1000) + 150
@@ -1035,7 +1035,7 @@
     amEnd(v, t + 0.05);
   }
   function amEnvAt(v, i, t) {
-    var A = v.adsr[i],
+    let A = v.adsr[i],
       dt = t - v.t0,
       L = dt < 0 ? 0 : dt < A.a ? dt / A.a : A.s + (1 - A.s) * Math.exp(-(dt - A.a) / (A.d / 3));
     if (v.tOff != null && t >= v.tOff) L *= Math.exp(-(t - v.tOff) / (A.r / 3));
@@ -1043,7 +1043,7 @@
   }
   function amPlay(note, vel, t, dur) {
     // one note, honouring mono / poly / unison
-    var P = AM.p,
+    const P = AM.p,
       km = Math.round(P.kmode * 2),
       from = P.port > 0.05 ? AM.lastNote : null,
       sp = P.sprd * 30,
@@ -1070,7 +1070,7 @@
   }
   function amKeyDown(n, vel) {
     if (!amAudio()) return;
-    var P = AM.p,
+    const P = AM.p,
       mode = Math.round(P.aseq * 2);
     AM.lastKey = n;
     if (P.ltch >= 0.5 && mode) {
@@ -1091,7 +1091,7 @@
     AM.held[n] = amPlay(n, vel || 0.8, ac.currentTime + 0.003, null);
   }
   function amKeyUp(n) {
-    var h = AM.held[n];
+    const h = AM.held[n];
     if (!h) return;
     delete AM.held[n];
     if (!AM.latched[n])
@@ -1111,10 +1111,10 @@
       amSay('keys octave ' + (AM.kbOct > 0 ? '+' : '') + AM.kbOct);
       return true;
     }
-    var i = MFKB.indexOf(k);
+    const i = MFKB.indexOf(k);
     if (i < 0 || k.length !== 1) return false;
     if (AM.kb[k] != null) return true;
-    var n = 60 + i + AM.kbOct * 12;
+    const n = 60 + i + AM.kbOct * 12;
     AM.kb[k] = n;
     amKeyDown(n, 0.85);
     return true;
@@ -1132,19 +1132,19 @@
   }
   function amClock(t, N, sd, sw) {
     // one call per 16th from the drum machine
-    var P = AM.p,
+    const P = AM.p,
       mode = Math.round(P.aseq * 2);
     if (!mode) return;
-    var L = AMGRID[Math.round(P.grid * 3)][0],
+    const L = AMGRID[Math.round(P.grid * 3)][0],
       h = amHeld();
-    for (var k = Math.ceil(N / L - 1e-6); k * L < N + 1 - 1e-6; k++) {
+    for (let k = Math.ceil(N / L - 1e-6); k * L < N + 1 - 1e-6; k++) {
       var pos = k * L,
         r = Math.round(pos),
         on = Math.abs(pos - r) < 1e-6,
         tt = t + (pos - N) * sd + (on && r % 2 ? sw * sd : 0),
         dur = sd * L * 0.6;
       if (mode === 2) {
-        var len = 1 + Math.round(P.slen * 15),
+        const len = 1 + Math.round(P.slen * 15),
           st = AM.seq[k % len];
         if (st != null) amNoteAt(48 + st + (h.length ? h[h.length - 1] - 60 : 0), 0.8, tt, dur);
         continue;
@@ -1177,7 +1177,7 @@
                   ? all[n - 1 - (i % n)]
                   : d === 2
                     ? (function () {
-                        var per = Math.max(1, 2 * n - 2),
+                        const per = Math.max(1, 2 * n - 2),
                           q = i % per;
                         return all[q < n ? q : per - q];
                       })()
@@ -1235,7 +1235,7 @@
       amSet('volu', c.v);
       return;
     }
-    var k = amKeys()[c.pi2];
+    const k = amKeys()[c.pi2];
     if (!k) return;
     if (k === 'bpm') {
       setBpm(40 + Math.round(c.v * 200));
@@ -1258,7 +1258,7 @@
       amLoad(AM.cur + n);
       return;
     }
-    var k = AM.last;
+    const k = AM.last;
     if (!AMP[k]) return;
     amSet(k, AM.p[k] + n / (AMP[k][3] || 127));
     amSync();
@@ -1283,13 +1283,13 @@
     amSaveSoon();
   }
   function amLfo(i, dt) {
-    var P = AM.p,
+    let P = AM.p,
       ph = AM.lph[i] + 0.05 * Math.pow(2, P['l' + (i + 1) + 'rate'] * 8.5) * dt,
       wrap = ph >= 1;
     ph -= Math.floor(ph);
     AM.lph[i] = ph;
     if (wrap) AM.lsh[i] = Math.random() * 2 - 1;
-    var w = Math.round(P['l' + (i + 1) + 'wave'] * 4);
+    const w = Math.round(P['l' + (i + 1) + 'wave'] * 4);
     return w === 0
       ? 1 - 4 * Math.abs(ph - 0.5)
       : w === 1
@@ -1308,7 +1308,7 @@
       i;
     for (i = 0; i < 3; i++) AM.lval[i] = amLfo(i, dt);
     if (AMA) {
-      var ev = AM.envV && !AM.envV.dead ? AM.envV : null,
+      const ev = AM.envV && !AM.envV.dead ? AM.envV : null,
         S = [
           ev ? amEnvAt(ev, 0, t) : 0,
           ev ? amEnvAt(ev, 1, t) : 0,
@@ -1321,13 +1321,13 @@
         ],
         D = [0, 0, 0, 0, 0, 0, 0];
       for (i = 1; i <= 4; i++) {
-        var a = (P['m' + i + 'a'] - 0.5) * 2;
+        const a = (P['m' + i + 'a'] - 0.5) * 2;
         if (Math.abs(a) > 0.01) D[Math.round(P['m' + i + 'd'] * 6)] += a * S[Math.round(P['m' + i + 's'] * 7)];
       }
       AMA.pitch.offset.setTargetAtTime(D[0] * 2400 + D[1] * 100, t, 0.012);
       AMA.cut.offset.setTargetAtTime(D[5] * 6000 + AM.lval[1] * P.flfo2 * 3600 + snCv(4) * 2400, t, 0.012);
       AMA.trem.gain.setTargetAtTime(clamp(1 + D[6], 0, 2), t, 0.012);
-      var E = AM.eff;
+      const E = AM.eff;
       if (Math.abs(D[2] - (E.p1 || 0)) + Math.abs(D[3] - (E.p2 || 0)) + Math.abs(D[4] - (E.mix || 0)) > 0.006) {
         AM.eff = { p1: D[2], p2: D[3], mix: D[4] };
         AM.voices.forEach(function (v) {
@@ -1339,7 +1339,7 @@
         });
       }
     }
-    var act = AM.voices.filter(function (v) {
+    const act = AM.voices.filter(function (v) {
       return !v.dead && v.t0 <= t && (v.tOff == null || v.tOff + 0.15 > t);
     }).length;
     for (i = 0; i < 6; i++) ledOn(AMLED['v' + i], i < act ? 1 : 0.05);
@@ -1347,12 +1347,12 @@
     ledOn(AMLED.st, M.playing ? (SEQ.visStep % 4 === 0 ? 1 : 0.1) : 0.2 + Math.abs(AM.lval[0]) * 0.6);
     CTLIST.forEach(function (c) {
       if (c.dev !== 'am' || c.kind !== 'btn') return;
-      var L = c.down ? 0.9 : 0;
+      const L = c.down ? 0.9 : 0;
       if (L !== c.lit) {
         c.lit = L;
         c.paintLit();
       }
-      var ty = c.y0 - (c.down ? 0.002 : 0);
+      const ty = c.y0 - (c.down ? 0.002 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
     if (now > AM.msgUntil && AM.msg) {

@@ -50,7 +50,7 @@
     rvTex = null,
     rvImg = new Image();
   function paintRV() {
-    var g = rvC.getContext('2d');
+    const g = rvC.getContext('2d');
     if (rvImg.ok) g.drawImage(rvImg, 0, 0);
     else {
       g.fillStyle = '#E8C63A';
@@ -67,9 +67,9 @@
   rvTex = smoothTex(rvC);
   var RVLED = {};
   (function () {
-    var W2 = ECW * SC,
+    const W2 = ECW * SC,
       D2 = ECD * SC;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x404040,
@@ -84,7 +84,7 @@
     top.rotation.x = -Math.PI / 2;
     top.position.z = RVOFF;
     ECG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.012, ECTH, D2 + 0.012),
       new THREE.MeshPhongMaterial({ color: 0x8a7114, shininess: 30, specular: 0x222222, flatShading: true })
     );
@@ -118,7 +118,7 @@
     ['lpf', 936.25, 663.25, 'Reverb LPF'],
     ['hpf', 1182.25, 663.25, 'Reverb HPF']
   ].forEach(function (a) {
-    var c = trKnob('rv' + a[0], a[1], a[2], 'fx', FXRED, FXPTR, a[3], RV.p[a[0]]);
+    const c = trKnob('rv' + a[0], a[1], a[2], 'fx', FXRED, FXPTR, a[3], RV.p[a[0]]);
     c.rk = a[0];
     c.rv = true;
     c.def = { size: 0.45, dec: 0.7, dens: 0.7, mod: 0.35, tone: 0.6, level: 0.7, hpf: 0, lpf: 1 }[a[0]];
@@ -142,7 +142,7 @@
     if (!ac || !AU.ready || !AU.sendB) return false;
     var A = (RVA = {}),
       G = function (v) {
-        var g = ac.createGain();
+        const g = ac.createGain();
         g.gain.value = v;
         return g;
       },
@@ -172,7 +172,7 @@
     A.wet.connect(A.an);
     A.L = [0, 1, 2, 3].map(function (k) {
       // each line: sum -> delay -> damping -> out
-      var L = { sum: G(1), dl: ac.createDelay(3.2), lp: ac.createBiquadFilter(), lfo: ac.createOscillator(), lg: G(0), out: G(0.5) };
+      const L = { sum: G(1), dl: ac.createDelay(3.2), lp: ac.createBiquadFilter(), lfo: ac.createOscillator(), lg: G(0), out: G(0.5) };
       L.lp.type = 'lowpass';
       L.lp.Q.value = 0.3;
       A.hp.connect(L.sum);
@@ -190,7 +190,7 @@
     for (i = 0; i < 4; i++) {
       A.fb.push([]);
       for (j = 0; j < 4; j++) {
-        var g = G(0);
+        const g = G(0);
         A.L[i].lp.connect(g);
         g.connect(A.L[j].sum);
         A.fb[i].push(g);
@@ -207,7 +207,7 @@
   ];
   function rvApply(jump) {
     if (!RVA) return;
-    var A = RVA,
+    let A = RVA,
       P = RV.p,
       t = ac.currentTime,
       M = RVMODES[P.mode],
@@ -216,7 +216,7 @@
       i,
       j;
     for (i = 0; i < 4; i++) {
-      var L = A.L[i],
+      const L = A.L[i],
         d = Math.min(3.0, base * M[1][i]);
       L.dl.delayTime.setTargetAtTime(d, t, jump ? 0.001 : 0.12);
       L.lg.gain.setTargetAtTime(Math.min(d * 0.25, P.mod * P.mod * 0.006), t, 0.05);
@@ -234,7 +234,7 @@
     if (c.id === 'rvmode') return 'Reverb mode: ' + RVMODES[RV.p.mode][0].toLowerCase() + ' · click';
     if (c.id === 'rvon') return 'Beeverb ' + (RV.p.on ? 'on · click to bypass' : 'bypassed · click to turn on');
     if (c.rk === 'hpf' || c.rk === 'lpf') {
-      var hz = mxHz(c.rk === 'hpf' ? 'h' : 'l', c.v),
+      const hz = mxHz(c.rk === 'hpf' ? 'h' : 'l', c.v),
         off = c.rk === 'hpf' ? c.v < 0.01 : c.v > 0.99;
       return c.name + ' ' + (off ? 'off' : hz >= 1000 ? (hz / 1000).toFixed(1) + ' kHz' : Math.round(hz) + ' Hz') + ' · scroll or drag';
     }
@@ -277,12 +277,12 @@
   })();
   function rvUpdate(now, dt) {
     if (!RVA) rvAudio();
-    var pk = 0;
+    let pk = 0;
     if (RVA) {
-      var buf = rvUpdate.buf || (rvUpdate.buf = new Float32Array(256));
+      const buf = rvUpdate.buf || (rvUpdate.buf = new Float32Array(256));
       RVA.an.getFloatTimeDomainData(buf);
-      for (var k = 0; k < 256; k += 2) {
-        var a = Math.abs(buf[k]);
+      for (let k = 0; k < 256; k += 2) {
+        const a = Math.abs(buf[k]);
         if (a > pk) pk = a;
       }
     }
@@ -291,7 +291,7 @@
     rvB2.setBg(RV.p.on ? '#FFFFFF' : '#FF2A3C'); /* BYPASS turns red while the reverb is bypassed */
     [rvB1, rvB2].forEach(function (c) {
       c.paintLit();
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
   }

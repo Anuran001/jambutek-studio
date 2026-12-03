@@ -12,9 +12,9 @@
   var RBG = window.JB_BUTTON ? { base: bakedGeo(window.JB_BUTTON.base), cap: bakedGeo(window.JB_BUTTON.cap) } : null;
   if (RBG)
     [RBG.base, RBG.cap].forEach(function (g) {
-      var p = g.attributes.position,
+      const p = g.attributes.position,
         uv = new Float32Array(p.count * 2);
-      for (var i = 0; i < p.count; i++) {
+      for (let i = 0; i < p.count; i++) {
         uv[i * 2] = (p.getX(i) + 1) / 2;
         uv[i * 2 + 1] = (1 - p.getZ(i)) / 2;
       }
@@ -47,10 +47,10 @@
   }
   function rbRing(c, f) {
     // f: how much of the ring is lit, 0 to 1
-    var q = Math.round(clamp(f, 0, 1) * 60);
+    const q = Math.round(clamp(f, 0, 1) * 60);
     if (c.ringQ === q) return;
     c.ringQ = q;
-    var g = c.ringC.getContext('2d');
+    const g = c.ringC.getContext('2d');
     g.fillStyle = '#050506';
     g.fillRect(0, 0, 256, 256);
     g.lineWidth = 17;
@@ -80,7 +80,7 @@
     c.ringC = mk(256, 256);
     c.ringT = smoothTex(c.ringC);
     if (RBG) {
-      var base = new THREE.Mesh(
+      const base = new THREE.Mesh(
         RBG.base,
         new THREE.MeshPhongMaterial({
           color: 0x9a9a9a,
@@ -134,7 +134,7 @@
       RSC.c = mk(RSC.w, RSC.h);
       RSC.t = smoothTex(RSC.c);
     }
-    var d = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.36), new THREE.MeshBasicMaterial({ map: RSC.t }));
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.36), new THREE.MeshBasicMaterial({ map: RSC.t }));
     d.rotation.x = -Math.PI / 2;
     d.position.set(-0.49, 0.0012, 0.112);
     G.add(d);
@@ -142,7 +142,7 @@
   function rscDraw(now) {
     if (!RSC.c || now - RSC.at < 33) return;
     RSC.at = now;
-    var g = RSC.c.getContext('2d'),
+    const g = RSC.c.getContext('2d'),
       W = RSC.w,
       H = RSC.h;
     g.fillStyle = '#050608';
@@ -152,20 +152,20 @@
     g.fillStyle = '#FFE83C';
     g.font = '84px "Pixel Game", "Merchant Copy", ui-monospace, monospace';
     g.fillText((JAMNAME || 'New jam').toUpperCase(), 26, 92, W - 52);
-    var key = RK.on ? NOTEN[RK.root] + ' ' + SCALES[RK.scale][0] : 'KEY OFF';
+    const key = RK.on ? NOTEN[RK.root] + ' ' + SCALES[RK.scale][0] : 'KEY OFF';
     g.font = '50px "Merchant Copy", ui-monospace, monospace';
     g.fillStyle = RK.on ? '#FFFFFF' : '#6A6E76';
     g.fillText(key.toUpperCase(), 26, 166);
     g.textAlign = 'right';
     g.fillStyle = '#FFFFFF';
     g.fillText(Math.round(M.bpm * 10) / 10 + ' BPM', W - 26, 166);
-    var b = M.playing && typeof SEQ.visStep === 'number' && SEQ.visStep >= 0 ? (SEQ.visStep >> 2) & 3 : -1; // four beat lights
+    const b = M.playing && typeof SEQ.visStep === 'number' && SEQ.visStep >= 0 ? (SEQ.visStep >> 2) & 3 : -1; // four beat lights
     for (var i = 0; i < 4; i++) {
       g.fillStyle = i === b ? (i === 0 ? '#FF2A3C' : '#3BFF6A') : '#1E2026';
       g.fillRect(26 + i * ((W - 52 + 12) / 4), 192, (W - 52 + 12) / 4 - 12, 16);
     }
     /* the visualiser: 40 bars across the room's whole output, low on the left, high on the right, each with a falling peak */
-    var N = 32,
+    const N = 32,
       x0 = 26,
       y1 = H - 22,
       hh = y1 - 236,
@@ -179,18 +179,18 @@
       AU.an.getByteFrequencyData(RSC.f);
     } /* -6 dB at the top: a full mix sits in the green and yellow and only real peaks reach the red (the mixer's meters read this analyser's waveform, which these do not change) */
     for (i = 0; i < N; i++) {
-      var v = 0;
+      let v = 0;
       if (RSC.f) {
-        var lo = Math.floor(Math.pow(RSC.f.length, i / N)),
+        const lo = Math.floor(Math.pow(RSC.f.length, i / N)),
           hi = Math.max(lo + 1, Math.floor(Math.pow(RSC.f.length, (i + 1) / N)));
-        for (var k = lo; k < hi && k < RSC.f.length; k++) v = Math.max(v, RSC.f[k]);
+        for (let k = lo; k < hi && k < RSC.f.length; k++) v = Math.max(v, RSC.f[k]);
         v = Math.pow(v / 255, 1.6) * (0.82 + (0.3 * i) / N);
       } // a little tilt toward the highs, which carry less energy
       RSC.pk[i] = Math.max(v, (RSC.pk[i] || 0) - 0.02);
-      var h = Math.round(v * hh),
+      const h = Math.round(v * hh),
         seg = 10;
-      for (var y = 0; y < h; y += seg) {
-        var q = y / hh;
+      for (let y = 0; y < h; y += seg) {
+        const q = y / hh;
         g.fillStyle = q > 0.82 ? '#FF2A3C' : q > 0.6 ? '#FFE15A' : '#3BFF6A';
         g.fillRect(x0 + i * bw + 2, y1 - y - seg + 2, bw - 4, seg - 3);
       }
@@ -203,11 +203,11 @@
   }
   function wallPanel(P) {
     // called by vidBooth with that booth's place
-    var n = WALLBTN.length ? '2' : '',
+    const n = WALLBTN.length ? '2' : '',
       nx = -Math.sin(P.r),
       nz = -Math.cos(P.r),
       o = { H: HOST, X: LX, Z: LZ, D: DEV, F: FACE };
-    var Y = new THREE.Group();
+    const Y = new THREE.Group();
     Y.position.set(P.x + nx * 0.565, 0.72 + BOOTHUP, P.z + nz * 0.565);
     Y.rotation.y = P.r + Math.PI;
     scene.add(Y);
@@ -215,7 +215,7 @@
     G.rotation.x = Math.PI / 2;
     Y.add(G);
     function plate(w, x, title) {
-      var c = mk(w * 1000, 420),
+      const c = mk(w * 1000, 420),
         g = c.getContext('2d');
       g.fillStyle = '#0A0A0C';
       g.fillRect(0, 0, c.width, 420);
@@ -330,7 +330,7 @@
     M.fxOn = !!s.fxOn;
     M.fillOn = !!s.fillOn;
     Object.keys(s.kn || {}).forEach(function (id) {
-      var c = CT[id],
+      const c = CT[id],
         v = s.kn[id];
       if (c && !c.dev && typeof v === 'number') {
         c.v = clamp(v, 0, 1);
@@ -443,15 +443,15 @@
     nowSig = '',
     nowBeat = -2;
   function jamNameLoad() {
-    var n = '';
+    let n = '';
     try {
-      var s = JSON.parse(store(JAMKEY) || 'null');
+      const s = JSON.parse(store(JAMKEY) || 'null');
       if (s && typeof s.name === 'string') n = s.name.slice(0, 40);
     } catch (e) {
       swallow(e);
     }
     if (!n) {
-      var mine = null;
+      let mine = null;
       try {
         mine = localStorage.getItem(SAVE_KEY);
       } catch (e) {
@@ -472,7 +472,7 @@
   function nowUpdate() {
     rscDraw(performance.now());
     if (!nowEl) return;
-    var key = RK.on ? NOTEN[RK.root] + ' ' + SCALES[RK.scale][0] : 'off',
+    const key = RK.on ? NOTEN[RK.root] + ' ' + SCALES[RK.scale][0] : 'off',
       sig = JAMNAME + '|' + key + '|' + M.bpm;
     if (sig !== nowSig) {
       nowSig = sig;
@@ -481,11 +481,11 @@
       nowEl.querySelector('.key').parentNode.classList.toggle('dim', !RK.on);
       nowEl.querySelector('.bpm').textContent = Math.round(M.bpm * 10) / 10 + ' BPM';
     }
-    var b = M.playing && typeof SEQ.visStep === 'number' && SEQ.visStep >= 0 ? (SEQ.visStep >> 2) & 3 : -1;
+    const b = M.playing && typeof SEQ.visStep === 'number' && SEQ.visStep >= 0 ? (SEQ.visStep >> 2) & 3 : -1;
     if (b !== nowBeat) {
       nowBeat = b;
-      var d = nowEl.querySelectorAll('.beat i');
-      for (var i = 0; i < d.length; i++) d[i].className = i === b ? 'on' : '';
+      const d = nowEl.querySelectorAll('.beat i');
+      for (let i = 0; i < d.length; i++) d[i].className = i === b ? 'on' : '';
       nowEl.classList.toggle('run', b >= 0);
     }
   }
@@ -499,7 +499,7 @@
       MP.inputAt =
         performance.now(); /* loading a jam is this player's own doing, so it goes to the whole room: a file takes longer to pick than the few seconds a click counts for */
     if (J.state && typeof J.state === 'object') {
-      var got = 0;
+      let got = 0;
       try {
         got = roomLoad(J.state);
       } catch (e) {
@@ -511,7 +511,7 @@
         return true;
       }
     } // a full jam: everything comes back
-    var keep = DEF;
+    const keep = DEF;
     DEF = J;
     try {
       allPatterns(true, name || 'Jam');
@@ -539,21 +539,21 @@
     var box = document.createElement('div');
     box.className = 'box';
     box.style.zoom = Math.min(1, (window.innerWidth - 16) / 700, (window.innerHeight - 16) / 640).toFixed(3);
-    var h = document.createElement('h2');
+    const h = document.createElement('h2');
     h.textContent = 'Load a jam';
     box.appendChild(h);
-    var p = document.createElement('p');
+    const p = document.createElement('p');
     p.textContent =
       'Replaces the patterns, sounds, settings and visuals on every machine' +
       (typeof MPON !== 'undefined' && MPON ? ', for everyone in the room.' : '.');
     box.appendChild(p);
     function row(label, sub, fn, cls) {
-      var b = document.createElement('button');
+      const b = document.createElement('button');
       b.type = 'button';
       b.className = cls || '';
-      var a = document.createElement('span');
+      const a = document.createElement('span');
       a.textContent = label;
-      var c = document.createElement('i');
+      const c = document.createElement('i');
       c.textContent = sub;
       b.appendChild(a);
       b.appendChild(c);
@@ -576,7 +576,7 @@
       if (!f) return;
       var r = new FileReader();
       r.onload = function () {
-        var J = null;
+        let J = null;
         try {
           J = JSON.parse(r.result);
         } catch (e) {
@@ -630,11 +630,11 @@
     if (def) mfSeqDefault();
     else {
       MF.seq = [];
-      for (var i = 0; i < 64; i++) MF.seq.push(null);
+      for (let i = 0; i < 64; i++) MF.seq.push(null);
     }
     MF.dirty = true;
     mfSaveSoon();
-    var db = DEF && DEF.bass,
+    const db = DEF && DEF.bass,
       da = DEF && DEF.ambi;
     BS.seqs = def
       ? jam &&
@@ -662,7 +662,7 @@
     SNAKES.forEach(function (s) {
       s.patterns(def, jam);
     });
-    var L = TP.loop;
+    const L = TP.loop;
     if (TP.rec) {
       try {
         TP.rec.stop();
@@ -700,11 +700,11 @@
     store(RKKEY, JSON.stringify({ v: 1, on: RK.on, root: RK.root, scale: RK.scale }));
   }
   function rkLoad() {
-    var on = 0,
+    let on = 0,
       root = 0,
       scale = 2;
     try {
-      var s = JSON.parse(store(RKKEY) || 'null');
+      const s = JSON.parse(store(RKKEY) || 'null');
       if (s && s.v === 1) {
         on = s.on ? 1 : 0;
         root = clamp(s.root | 0, 0, 11);
@@ -764,12 +764,12 @@
   function wallUpdate(now) {
     nowUpdate();
     WALLBTN.forEach(function (c) {
-      var ring = c.down ? 1 : 0,
+      let ring = c.down ? 1 : 0,
         wk = c.wk;
       if (wk === 'clear' || wk === 'def' || wk === 'load') {
         ring = 0;
         if (WALL.c === c) {
-          var k = (now - WALL.t0) / WALLHOLD;
+          const k = (now - WALL.t0) / WALLHOLD;
           if (k >= 1 && !WALL.done) {
             WALL.done = true;
             if (wk === 'load') {
@@ -794,7 +794,7 @@
       } // held: the ring fills clockwise from the top
       else if (wk === 'key') {
         ring = RK.on || c.down ? 1 : 0;
-        var kc = RK.on ? '#177D32' : '#D9590B';
+        const kc = RK.on ? '#177D32' : '#D9590B';
         if (c.capCol !== kc) {
           c.capCol = kc;
           c.capText = null;
@@ -805,7 +805,7 @@
       else if (wk === 'scale') rbCap(c, SCALES[RK.scale][0]);
       rbRing(c, ring);
       if (c.cap) {
-        var ty = c.down ? -0.007 : 0;
+        const ty = c.down ? -0.007 : 0;
         if (c.cap.position.y !== ty) c.cap.position.y = ty;
       }
     });

@@ -67,7 +67,7 @@
   };
   function tpRestore() {
     try {
-      var s = JSON.parse(store('jambutek-studio-tape-v1') || 'null');
+      const s = JSON.parse(store('jambutek-studio-tape-v1') || 'null');
       if (s && s.v === 1 && Array.isArray(s.vals) && s.vals.length === 6) {
         s.vals.forEach(function (p, i) {
           if (Array.isArray(p))
@@ -109,7 +109,7 @@
     g.setTransform(6, 0, 0, 6, 0, 0);
     g.fillStyle = '#131315';
     g.fillRect(0, 0, TPW, TPD);
-    for (var i = 0; i < 2500; i++) {
+    for (let i = 0; i < 2500; i++) {
       g.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '0,0,0' : '255,255,255') + ',' + rnd(0.01, 0.035) + ')';
       g.fillRect(Math.random() * TPW, Math.random() * TPD, 0.5, 0.3);
     }
@@ -176,8 +176,8 @@
     T('« | »', 195.8, 10, 3.2, GOLD);
     [224, 244].forEach(function (x) {
       ring(x, 10, 3.6, GOLD, 0.8);
-      for (var k = 0; k < 8; k++) {
-        var a = (k * Math.PI) / 4;
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
         g.fillStyle = GOLD;
         g.fillRect(x + Math.cos(a) * 4.6 - 0.6, 10 + Math.sin(a) * 4.6 - 0.6, 1.2, 1.2);
       }
@@ -189,14 +189,14 @@
     g.strokeStyle = GOLD;
     g.lineWidth = 0.4;
     g.beginPath();
-    for (var q = 0; q < 9; q++) {
+    for (let q = 0; q < 9; q++) {
       g.moveTo(229.5 + q, 10 - (q % 3) * 1.1 - 0.6);
       g.lineTo(229.5 + q, 10 + (q % 3) * 1.1 + 0.6);
     }
     g.stroke();
     ring(264, 12, 4.4, GOLD, 0.7);
     g.fillStyle = GOLD;
-    for (var s = -2; s <= 2; s++)
+    for (let s = -2; s <= 2; s++)
       g.fillRect(264 + s * 1.5 - 0.35, 12 - Math.sqrt(16 - s * s * 2.25) * 0.8, 0.7, Math.sqrt(16 - s * s * 2.25) * 1.6);
     rr(25, 20.5, 22.5, 23, 2.2, GOLD, 1.1); // the CHOMP button's frame, with its little slide switch
     g.strokeStyle = W;
@@ -228,8 +228,8 @@
     g.lineWidth = 0.45;
     g.beginPath();
     g.moveTo(101, 47);
-    for (var b = 0; b < 12; b++) {
-      var bh = [2, 4, 3, 6, 4, 7, 3, 5, 6, 3, 4, 2][b];
+    for (let b = 0; b < 12; b++) {
+      const bh = [2, 4, 3, 6, 4, 7, 3, 5, 6, 3, 4, 2][b];
       g.lineTo(101.9 + b * 1.8, 47 - bh);
       g.lineTo(102.8 + b * 1.8, 47);
     }
@@ -259,7 +259,7 @@
     g.lineTo(295.5, 37);
     g.stroke();
     T('TAPE', 283.5, 60.5, 3.3, GOLD);
-    for (var n = 0; n < 14; n++) T(String(n + 1), TPWX(n), 92.3, 3.5, W);
+    for (let n = 0; n < 14; n++) T(String(n + 1), TPWX(n), 92.3, 3.5, W);
     rr(275.5, 90.2, 8.4, 4.4, 2.2, W, 0.5);
     g.fillStyle = W;
     g.beginPath();
@@ -277,7 +277,7 @@
       D2 = TPD * SC,
       TH = 0.06,
       blk = new THREE.MeshLambertMaterial({ color: 0x0a0a0b });
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x707070,
@@ -291,7 +291,7 @@
     );
     top.rotation.x = -Math.PI / 2;
     TPG.add(top);
-    var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.008, TH, D2 + 0.008), blk);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.008, TH, D2 + 0.008), blk);
     body.position.y = -TH / 2 - 0.0015;
     TPG.add(body);
     // the carry handle across the back
@@ -300,7 +300,7 @@
       [0.105, 0.03, 0.054],
       [0, 0.24, 0.03]
     ].forEach(function (h, i) {
-      var m = new THREE.Mesh(new THREE.BoxGeometry(h[1], 0.03, h[2]), blk);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(h[1], 0.03, h[2]), blk);
       m.position.set(tx(142.5) + h[0], -0.017, -D2 / 2 - (i < 2 ? 0.027 : 0.054 - 0.015));
       TPG.add(m);
     });
@@ -313,7 +313,7 @@
   LZ = tz;
   DEV = 'tp';
   TPEP.forEach(function (p, k) {
-    var c = knob('tpe' + k, p[0], p[1], p[2], TPEN[k].charAt(0) + TPEN[k].slice(1).toLowerCase(), TP.v[k][0], {
+    const c = knob('tpe' + k, p[0], p[1], p[2], TPEN[k].charAt(0) + TPEN[k].slice(1).toLowerCase(), TP.v[k][0], {
       h: k === 4 ? 9 : 10,
       sides: k === 4 ? 20 : 12,
       color: k === 4 ? 0x4e2c96 : 0xa8a8a4
@@ -343,13 +343,13 @@
       n;
     for (n = 0; n < 25; n++)
       (function (n) {
-        var black = [1, 3, 6, 8, 10].indexOf(n % 12) >= 0,
+        const black = [1, 3, 6, 8, 10].indexOf(n % 12) >= 0,
           mat = new THREE.MeshPhongMaterial(
             black
               ? { color: 0x1a1a1e, emissive: 0x0a0a0c, shininess: 4, specular: 0x000000 }
               : { color: 0xa4a4a0, emissive: 0x161615, shininess: 20, specular: 0x111111 }
           );
-        var m = new THREE.Mesh(wg, mat),
+        const m = new THREE.Mesh(wg, mat),
           px = black ? TPBX[bi++] : TPWX(wi++),
           py = black ? 59.5 : 78.6;
         m.position.set(LX(px), 0.008, LZ(py));
@@ -388,19 +388,19 @@
     return TP.v[k][p == null ? TP.pg[k] : p];
   }
   function tpSpeed() {
-    var v = tpVal(0, 0),
+    const v = tpVal(0, 0),
       a = Math.abs(2 * v - 1);
     return { rate: Math.pow(2, a * 2 - 1), rev: v < 0.5 };
   }
   function tpTapeRate() {
-    var r = (tpVal(4, 0) - 0.5) * 4;
+    const r = (tpVal(4, 0) - 0.5) * 4;
     return Math.abs(r) < 0.06 ? 0 : r;
   }
   function tpTxt(k) {
-    var p = TP.pg[k],
+    const p = TP.pg[k],
       v = TP.v[k][p];
     if (k === 0 && p === 0) {
-      var s = tpSpeed();
+      const s = tpSpeed();
       return (s.rev ? 'reverse ' : '') + s.rate.toFixed(2) + 'x';
     }
     if (k === 0 && p === 2) return v < 0.48 ? 'L' + Math.round((0.5 - v) * 200) : v > 0.52 ? 'R' + Math.round((v - 0.5) * 200) : 'centre';
@@ -409,7 +409,7 @@
     if (k === 3 && p === 2)
       return v < 0.47 ? 'low-pass ' + Math.round((0.5 - v) * 200) : v > 0.53 ? 'high-pass ' + Math.round((v - 0.5) * 200) : 'open';
     if (k === 4) {
-      var r = tpTapeRate();
+      const r = tpTapeRate();
       return r === 0 ? 'stopped' : (r < 0 ? 'reverse ' : '') + Math.abs(r).toFixed(2) + 'x';
     }
     return String(Math.round(v * 100));
@@ -425,10 +425,10 @@
       );
     if (c.kind === 'key') {
       if (TP.chomp && !c.black) {
-        var w = tpWhite(c.n);
+        const w = tpWhite(c.n);
         return w < 8 ? 'Sample ' + (w + 1) + ' · ' + tpName(w) : null;
       }
-      var n = 48 + c.n;
+      const n = 48 + c.n;
       return NOTEN[n % 12] + (Math.floor(n / 12) - 1) + ' · ' + tpName(TP.slot);
     }
     if (c.id === 'tploop')
@@ -442,8 +442,8 @@
     return TP.samples[i] && TP.samples[i].name ? TP.samples[i].name : TPSN[i];
   }
   function tpWhite(n) {
-    var w = 0;
-    for (var i = 0; i < n; i++) if ([1, 3, 6, 8, 10].indexOf(i % 12) < 0) w++;
+    let w = 0;
+    for (let i = 0; i < n; i++) if ([1, 3, 6, 8, 10].indexOf(i % 12) < 0) w++;
     return w;
   }
 
@@ -468,15 +468,15 @@
           0.35 * Math.sin(w * f * 3.93 * k) * Math.exp(-t * 14) +
           0.2 * Math.sin(w * f * 6.1 * k) * Math.exp(-t * 30);
       else if (i === 1) {
-        var vb = 1 + 0.004 * Math.sin(2 * Math.PI * 5.2 * t);
-        for (var h = 1; h <= 9; h++)
+        const vb = 1 + 0.004 * Math.sin(2 * Math.PI * 5.2 * t);
+        for (let h = 1; h <= 9; h++)
           s +=
             Math.sin(w * f * h * vb * k + h) *
             (1 / h) *
             (0.35 + Math.exp(-Math.pow((f * h - 800) / 350, 2)) + 0.6 * Math.exp(-Math.pow((f * h - 1150) / 300, 2)));
         s *= 0.45 * Math.min(1, t / 0.25) * Math.min(1, (len / sr - t) / 0.5);
       } else if (i === 2) {
-        for (var h2 = 1; h2 <= 8; h2++) s += (Math.sin(w * f * h2 * (1 + h2 * h2 * 0.0004) * k) / h2) * Math.exp(-t * (1.6 + h2 * 0.7));
+        for (let h2 = 1; h2 <= 8; h2++) s += (Math.sin(w * f * h2 * (1 + h2 * h2 * 0.0004) * k) / h2) * Math.exp(-t * (1.6 + h2 * 0.7));
         s *= 0.7 * (1 + 0.004 * Math.sin(2 * Math.PI * 0.9 * t));
       } else if (i === 3)
         s =
@@ -485,7 +485,7 @@
           0.25 * Math.sin(w * f * 5.4 * k) * Math.exp(-t * 3.5) +
           0.15 * Math.sin(w * f * 8.93 * k) * Math.exp(-t * 6);
       else if (i === 4) {
-        for (var h3 = 1; h3 <= 10; h3++) s += (Math.sin(w * f * h3 * k) / h3) * Math.exp(-t * (3 + h3 * 2.2));
+        for (let h3 = 1; h3 <= 10; h3++) s += (Math.sin(w * f * h3 * k) / h3) * Math.exp(-t * (3 + h3 * 2.2));
         s *= 0.8;
       } else if (i === 5) {
         lp += (Math.random() * 2 - 1 - lp) * 0.2;
@@ -496,7 +496,7 @@
           Math.min(1, (len / sr - t) / 0.3);
       } else if (i === 6) {
         [1, 1.189, 1.498, 1.782].forEach(function (m) {
-          for (var h4 = 1; h4 <= 6; h4++) s += (Math.sin(w * f * m * h4 * k + m * h4) / (h4 * 1.4)) * Math.exp(-t * (0.8 + h4 * 0.5));
+          for (let h4 = 1; h4 <= 6; h4++) s += (Math.sin(w * f * m * h4 * k + m * h4) / (h4 * 1.4)) * Math.exp(-t * (0.8 + h4 * 0.5));
         });
         s *= 0.3;
       } else {
@@ -508,23 +508,23 @@
     return d;
   }
   function tpBuf(data) {
-    var b = ac.createBuffer(1, data.length, ac.sampleRate);
+    const b = ac.createBuffer(1, data.length, ac.sampleRate);
     b.getChannelData(0).set(data);
     return b;
   }
   function tpRev(o) {
     if (!o.rev) {
-      var a = o.buf.getChannelData(0),
+      const a = o.buf.getChannelData(0),
         r = new Float32Array(a.length);
-      for (var i = 0; i < a.length; i++) r[i] = a[a.length - 1 - i];
+      for (let i = 0; i < a.length; i++) r[i] = a[a.length - 1 - i];
       o.rev = tpBuf(r);
     }
     return o.rev;
   }
   function stairCurve(levels) {
-    var c = new Float32Array(2048);
-    for (var k = 0; k < 2048; k++) {
-      var x = k / 1024 - 1;
+    const c = new Float32Array(2048);
+    for (let k = 0; k < 2048; k++) {
+      const x = k / 1024 - 1;
       c[k] = Math.round((x * levels) / 2) / (levels / 2);
     }
     return c;
@@ -533,13 +533,13 @@
     if (TPA) return true;
     unlock();
     if (!AU.ready) return false;
-    var A = {};
+    const A = {};
     function G(v) {
-      var g = ac.createGain();
+      const g = ac.createGain();
       g.gain.value = v;
       return g;
     }
-    for (var i = 0; i < 8; i++) TP.samples[i] = { buf: tpBuf(tpMake(i, ac.sampleRate)), rev: null, name: TPSN[i] };
+    for (let i = 0; i < 8; i++) TP.samples[i] = { buf: tpBuf(tpMake(i, ac.sampleRate)), rev: null, name: TPSN[i] };
     A.bus = G(1);
     A.loopG = G(0.8);
     A.pre = G(1);
@@ -608,7 +608,7 @@
     S(A.ds.gain, sp < 0.47 ? ((0.47 - sp) / 0.47) * 0.9 : 0);
     S(A.rs.gain, sp > 0.53 ? ((sp - 0.53) / 0.47) * 1.4 : 0);
     S(A.dl.delayTime, Math.min(2.4, (0.75 * 60) / M.bpm));
-    var q = Math.round(lo * 10);
+    const q = Math.round(lo * 10);
     if (q !== A.lofiQ) {
       A.lofiQ = q;
       A.ws.curve = q < 1 ? null : stairCurve(Math.round(90 * Math.pow(0.6, q)) + 4);
@@ -628,7 +628,7 @@
       src = ac.createBufferSource(),
       g = ac.createGain(),
       v = { src: src, g: g, t0: t };
-    var st = TP.v[1][0],
+    const st = TP.v[1][0],
       en = Math.max(st + 0.02, TP.v[2][0]),
       a = 0.002 + Math.pow(TP.v[1][1], 2) * 2,
       off = (sp.rev ? 1 - en : st) * buf.duration,
@@ -639,9 +639,9 @@
     v.lv = TP.v[0][1] * 1.3 * (0.4 + 0.6 * vel);
     g.gain.setValueAtTime(0, t);
     g.gain.linearRampToValueAtTime(v.lv, t + a);
-    var last = g;
+    let last = g;
     if (ac.createStereoPanner) {
-      var pn = ac.createStereoPanner();
+      const pn = ac.createStereoPanner();
       pn.pan.value = (TP.v[0][2] - 0.5) * 2;
       g.connect(pn);
       last = pn;
@@ -656,7 +656,7 @@
       } catch (e) {
         swallow(e);
       }
-      var i = TP.voices.indexOf(v);
+      const i = TP.voices.indexOf(v);
       if (i >= 0) TP.voices.splice(i, 1);
     };
     TP.voices.push(v);
@@ -667,7 +667,7 @@
   function tpVoiceOff(v, t, fast) {
     if (v.off) return;
     v.off = true;
-    var d = fast || v.d;
+    const d = fast || v.d;
     v.g.gain.cancelScheduledValues(t);
     v.g.gain.setTargetAtTime(0, t, d / 3);
     try {
@@ -687,7 +687,7 @@
     TP.held[n] = tpVoice(n, vel || 0.8, ac.currentTime + 0.003, null);
   }
   function tpKeyUp(n) {
-    var v = TP.held[n];
+    const v = TP.held[n];
     if (!v) return;
     delete TP.held[n];
     tpVoiceOff(v, ac.currentTime + 0.003);
@@ -698,10 +698,10 @@
       toast('Tape keys octave ' + (TP.kbOct > 0 ? '+' : '') + TP.kbOct);
       return true;
     }
-    var i = MFKB.indexOf(k);
+    const i = MFKB.indexOf(k);
     if (i < 0 || k.length !== 1) return false;
     if (TP.kb[k] != null) return true;
-    var n = 60 + i + TP.kbOct * 12;
+    const n = 60 + i + TP.kbOct * 12;
     TP.kb[k] = n;
     tpKeyDown(n, 0.85);
     return true;
@@ -720,7 +720,7 @@
       r = { chunks: [], n: 0, t0: ac.currentTime, sp: sp };
     z.gain.value = 0;
     sp.onaudioprocess = function (e) {
-      var a = e.inputBuffer.getChannelData(0);
+      const a = e.inputBuffer.getChannelData(0);
       r.chunks.push(new Float32Array(a));
       r.n += a.length;
     };
@@ -747,7 +747,7 @@
     return r;
   }
   function tpLoopStart(phase, when) {
-    var L = TP.loop,
+    const L = TP.loop,
       r = tpTapeRate();
     if (L.src) {
       try {
@@ -760,20 +760,20 @@
     }
     if (!L.buf || L.st === 0 || L.st === 1 || L.paused) return;
     L.dir = r < 0 ? -1 : 1;
-    var buf = L.dir < 0 ? tpRev(L) : L.buf,
+    const buf = L.dir < 0 ? tpRev(L) : L.buf,
       src = ac.createBufferSource();
     src.buffer = buf;
     src.loop = true;
     src.playbackRate.value = (Math.abs(r) * M.bpm) / L.bpm;
     src.connect(TPA.loopG);
-    var ph = ((phase % buf.length) + buf.length) % buf.length;
+    const ph = ((phase % buf.length) + buf.length) % buf.length;
     src.start(when || 0, (L.dir < 0 ? buf.length - 1 - ph : ph) / ac.sampleRate);
     L.src = src;
     L.phase = ph;
   }
   function tpLoopPress() {
     if (!tpAudio()) return;
-    var L = TP.loop,
+    const L = TP.loop,
       sr = ac.sampleRate;
     if (L.st === 0) {
       L.st = 1;
@@ -782,21 +782,21 @@
       return;
     }
     if (L.st === 1) {
-      var d = TP.rec.stop();
+      const d = TP.rec.stop();
       TP.rec = null;
       if (d.length < sr * 0.15) {
         L.st = 0;
         toast('Loop: too short');
         return;
       }
-      var n = d.length;
+      let n = d.length;
       if (M.playing) {
-        var beat = (sr * 60) / M.bpm;
+        const beat = (sr * 60) / M.bpm;
         n = Math.max(1, Math.round(d.length / beat)) * Math.round(beat);
       }
-      var out = new Float32Array(n);
+      const out = new Float32Array(n);
       out.set(d.subarray(0, Math.min(n, d.length)));
-      for (var i = 0; i < 200 && i < n; i++) {
+      for (let i = 0; i < 200 && i < n; i++) {
         out[i] *= i / 200;
         out[n - 1 - i] *= i / 200;
       }
@@ -817,14 +817,14 @@
       return;
     }
     if (L.st === 3) {
-      var od = TP.rec.stop(),
+      const od = TP.rec.stop(),
         a = L.buf.getChannelData(0),
         mix = new Float32Array(a),
         p0 = Math.round(L.odPhase) % a.length,
         m = Math.min(od.length, a.length);
       TP.rec = null;
-      for (var k = 0; k < m; k++) {
-        var fade = Math.min(1, k / 200, (m - 1 - k) / 200);
+      for (let k = 0; k < m; k++) {
+        const fade = Math.min(1, k / 200, (m - 1 - k) / 200);
         mix[(p0 + k) % a.length] += od[k] * fade;
       }
       L.buf = tpBuf(mix);
@@ -841,9 +841,9 @@
       toast('Sampling the mixer into slot ' + (TP.slot + 1) + ' · CHOMP + LOOP again to stop');
       return;
     }
-    var d = TP.sampling.stop();
+    let d = TP.sampling.stop();
     TP.sampling = null;
-    var s = 0,
+    let s = 0,
       pk = 0,
       i;
     while (s < d.length && Math.abs(d[s]) < 0.01) s++;
@@ -853,26 +853,26 @@
       toast('Nothing to sample · is anything playing?');
       return;
     }
-    var out = new Float32Array(d.length);
+    const out = new Float32Array(d.length);
     for (i = 0; i < d.length; i++) out[i] = ((d[i] * 0.9) / pk) * Math.min(1, i / 40, (d.length - 1 - i) / 400);
     TP.samples[TP.slot] = { buf: tpBuf(out), rev: null, name: 'Sampled' };
     toast('Slot ' + (TP.slot + 1) + ': sampled ' + (d.length / ac.sampleRate).toFixed(1) + ' s');
   }
   function tpOnStart() {
-    var L = TP.loop;
+    const L = TP.loop;
     if (TPA && L.buf && (L.st === 2 || L.st === 4) && !L.paused) tpLoopStart(0, SEQ.nextT);
   }
   function tpCtl(c) {
-    var k = c.ei;
+    const k = c.ei;
     if (k == null) return;
-    var v = c.v;
+    let v = c.v;
     if ((k === 0 && TP.pg[0] === 2) || (k === 3 && TP.pg[3] !== 1)) {
       if (Math.abs(v - 0.5) < 0.025) v = 0.5;
     }
     TP.v[k][TP.pg[k]] = v;
     tpApply();
     if (k === 4 && TPA) {
-      var L = TP.loop,
+      const L = TP.loop,
         r = tpTapeRate();
       if (L.src) {
         if ((r < 0 ? -1 : 1) !== L.dir && r !== 0) tpLoopStart(L.phase);
@@ -891,7 +891,7 @@
       return;
     }
     TP.pg[k] = (TP.pg[k] + 1) % TPPG[k].length;
-    var c = CT['tpe' + k];
+    const c = CT['tpe' + k];
     c.v = TP.v[k][TP.pg[k]];
     c.show();
     toast(TPEN[k].charAt(0) + TPEN[k].slice(1).toLowerCase() + ' knob: ' + TPPG[k][TP.pg[k]][0]);
@@ -905,16 +905,16 @@
         if (tpAudio()) tpVoice(60, 0.8, ac.currentTime + 0.003, 0.5);
         return;
       }
-      var vel = 0.8;
+      let vel = 0.8;
       if (c._hit) {
-        var lp = TPG.worldToLocal(c._hit.point.clone());
+        const lp = TPG.worldToLocal(c._hit.point.clone());
         vel = clamp(0.4 + (0.6 * (lp.z - c.zf)) / c.len, 0.35, 1);
       }
       c.note = 48 + c.n;
       tpKeyDown(c.note, vel);
       return;
     }
-    var L = TP.loop;
+    const L = TP.loop;
     if (c.id === 'tpchomp') {
       TP.chomp = !TP.chomp;
       if (TP.chomp) toast('Chomp: white keys 1-8 pick a sample · + LOOP samples the mixer · + PLAY erases the loop');
@@ -972,13 +972,13 @@
         return e.t + e.d > t;
       });
     TPKEYS.forEach(function (c) {
-      var n = 48 + c.n,
+      const n = 48 + c.n,
         sel = TP.chomp && !c.black && tpWhite(c.n) === TP.slot;
       keyGlow(c, c.down || lit[n] || TP.held[n], sel, dt);
     });
     for (i = 0; i < 8; i++) ledOn(TPLED['s' + i], i === TP.slot ? (TP.sampling ? (blink ? 1 : 0.2) : 1) : 0.04);
     for (i = 0; i < 6; i++) {
-      var l = TPLED['pg' + i];
+      const l = TPLED['pg' + i];
       l.col.setHex([[0x4cff7a, 0xffe15a, 0xff4a3a, 0x7ab8ff, 0xffffff, 0xffc84a][i], 0xffffff, 0xc070ff][TP.pg[i]]);
       ledOn(l, i === 4 ? (L.src ? 0.4 + 0.6 * Math.abs(Math.sin((L.phase / (L.buf ? L.buf.length : 1)) * Math.PI)) : 0.1) : 0.9);
     }
@@ -991,30 +991,30 @@
     };
     CTLIST.forEach(function (c) {
       if (c.dev !== 'tp' || c.kind !== 'btn') return;
-      var Lv = B[c.id] ? 1 : 0;
+      let Lv = B[c.id] ? 1 : 0;
       if (c.down) Lv = Math.max(Lv, 0.8);
       if (Lv !== c.lit) {
         c.lit = Lv;
         c.paintLit();
       }
-      var ty = c.y0 - (c.down ? 0.003 : 0);
+      const ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     });
   }
   function tpTempo() {
     tpApply();
-    var L = TP.loop;
+    const L = TP.loop;
     if (TPA && L.src) L.src.playbackRate.setTargetAtTime((Math.abs(tpTapeRate()) * M.bpm) / L.bpm, ac.currentTime, 0.05);
   }
   function pkIR(q) {
-    var secs = 0.5 + (q / 8) * 6,
+    const secs = 0.5 + (q / 8) * 6,
       len = Math.round(ac.sampleRate * secs),
       ir = ac.createBuffer(2, len, ac.sampleRate);
-    for (var ch = 0; ch < 2; ch++) {
-      var d = ir.getChannelData(ch),
+    for (let ch = 0; ch < 2; ch++) {
+      let d = ir.getChannelData(ch),
         lp = 0;
-      for (var i = 0; i < len; i++) {
-        var t = i / len,
+      for (let i = 0; i < len; i++) {
+        const t = i / len,
           w = (Math.random() * 2 - 1) * Math.pow(1 - t, 3) * (i < 400 ? i / 400 : 1);
         lp += (w - lp) * (0.7 - t * 0.45);
         d[i] = lp;
@@ -1026,7 +1026,7 @@
   RESTORE['jambutek-studio-tape-v1'] = function () {
     tpRestore();
     TPEP.forEach(function (p, k) {
-      var c = CT['tpe' + k];
+      const c = CT['tpe' + k];
       c.v = TP.v[k][TP.pg[k]];
       c.show();
     });

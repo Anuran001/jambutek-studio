@@ -33,11 +33,11 @@
     };
   }
   function shRng(v) {
-    var r = Math.round((v - 0.5) * 48);
+    const r = Math.round((v - 0.5) * 48);
     return (r > 0 ? '+' : '') + r;
   }
   function shBip(v) {
-    var r = Math.round((v - 0.5) * 126);
+    const r = Math.round((v - 0.5) * 126);
     return (r > 0 ? '+' : '') + r;
   }
   /* every page: a title, and four [key, short name, long name, formatter] slots */
@@ -320,7 +320,7 @@
     g.setTransform(8, 0, 0, 8, 0, 0);
     g.fillStyle = '#0E0F11';
     g.fillRect(0, 0, SHW, SHD);
-    for (var i = 0; i < 2500; i++) {
+    for (let i = 0; i < 2500; i++) {
       g.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '0,0,0' : '130,140,160') + ',' + rnd(0.02, 0.06) + ')';
       g.fillRect(Math.random() * SHW, Math.random() * SHD, 0.4, 0.25);
     }
@@ -383,7 +383,7 @@
     g.lineTo(26.5, 98.5);
     g.stroke();
     ['OSC/MIX', 'FILTER', 'ENV/LFO', 'MOD', '▲', 'MEMORY'].forEach(function (s, k) {
-      var w = k === 4 ? 4.4 : s.length * 1.62 + 1.4;
+      const w = k === 4 ? 4.4 : s.length * 1.62 + 1.4;
       g.fillStyle = W;
       g.fillRect(SHBX[k] - w / 2, 91.2, w, 3.5);
       T(s, SHBX[k], 93.05, 2.5, '#101114');
@@ -406,10 +406,10 @@
   shDispT.minFilter = THREE.LinearFilter;
   shDispT.magFilter = THREE.LinearFilter;
   (function () {
-    var W2 = SHW * SC,
+    const W2 = SHW * SC,
       D2 = SHD * SC,
       TH = 0.07;
-    var top = new THREE.Mesh(
+    const top = new THREE.Mesh(
       new THREE.PlaneGeometry(W2, D2),
       new THREE.MeshPhongMaterial({
         color: 0x707070,
@@ -423,7 +423,7 @@
     );
     top.rotation.x = -Math.PI / 2;
     SHG.add(top);
-    var body = new THREE.Mesh(
+    const body = new THREE.Mesh(
       new THREE.BoxGeometry(W2 + 0.006, TH, D2 + 0.006),
       new THREE.MeshPhongMaterial({ color: 0x141518, shininess: 30, specular: 0x222222, flatShading: true })
     );
@@ -432,7 +432,7 @@
     standFor(SHY, SHG, W2, D2, TH, SHH, SHTILT, 0.12);
     devBody(SHY, 'sh');
     BLOCKS.push(devBlock(SHPOS, 0.34));
-    var d = new THREE.Mesh(new THREE.PlaneGeometry(62 * SC, 13.4 * SC), new THREE.MeshBasicMaterial({ map: shDispT }));
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(62 * SC, 13.4 * SC), new THREE.MeshBasicMaterial({ map: shDispT }));
     d.rotation.x = -Math.PI / 2;
     d.position.set(hx(71), 0.002, hz(40));
     d.userData.noShadow = true;
@@ -447,11 +447,11 @@
   DEV = 'sh';
   FACE = { bg: '#222327', fg: '#222327' };
   (function () {
-    var e = knob('shenc', 120, 43, 6.6, 'Edit', 0, { h: 11, endless: true, sides: 16, color: 0x0e0f11 });
+    const e = knob('shenc', 120, 43, 6.6, 'Edit', 0, { h: 11, endless: true, sides: 16, color: 0x0e0f11 });
     e.click = function () {
       unlock();
       if (shAudio()) {
-        var t = ac.currentTime + 0.01;
+        const t = ac.currentTime + 0.01;
         shNoteAt(48, 0.85, t, 0.35);
       }
     };
@@ -486,9 +486,9 @@
     SH.dirty = true;
   }
   function shPots() {
-    var S = SHPAGES[SH.page][1];
-    for (var k = 0; k < 4; k++) {
-      var c = CT['shpot' + k];
+    const S = SHPAGES[SH.page][1];
+    for (let k = 0; k < 4; k++) {
+      const c = CT['shpot' + k];
       c.v = SH.p[S[k][0]];
       c.name = S[k][2];
       c.show();
@@ -510,12 +510,12 @@
     if (!ac || !AU.ready) return false;
     var A = (SHA = {}),
       G = function (v) {
-        var g = ac.createGain();
+        const g = ac.createGain();
         g.gain.value = v;
         return g;
       },
       i;
-    var z = [],
+    const z = [],
       f = [],
       b = [];
     for (i = 1; i <= 40; i++) {
@@ -526,12 +526,12 @@
     A.waves = [null, null, null, shWave(z), shWave(f), shWave(b)];
     var cv = new Float32Array(1025);
     for (i = 0; i < 1025; i++) {
-      var u = (i / 512 - 1) * 6,
+      const u = (i / 512 - 1) * 6,
         m = (((u + 1) % 4) + 4) % 4;
       cv[i] = m < 2 ? m - 1 : 3 - m;
     } // a triangle fold: straight through at low drive
     A.osc = [0, 1].map(function () {
-      var o = ac.createOscillator(),
+      const o = ac.createOscillator(),
         pre = G(1 / 6),
         sh = ac.createWaveShaper();
       sh.curve = cv;
@@ -559,7 +559,7 @@
     A.sub.connect(A.subG);
     A.subG.connect(A.mix);
     A.sub.start();
-    var nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate),
+    const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate),
       nd = nb.getChannelData(0);
     for (i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
     A.noise = ac.createBufferSource();
@@ -634,7 +634,7 @@
       [P.o1s, P.o1p],
       [P.o2s, P.o2p]
     ].forEach(function (a, i) {
-      var q = A.osc[i],
+      const q = A.osc[i],
         s = shInt(a[0], 6);
       if (s !== q.shape) {
         q.shape = s;
@@ -647,7 +647,7 @@
     A.ringOut.gain.setTargetAtTime(ring ? Math.cos((P.mix * Math.PI) / 2) * 1.6 : 0, t, tc);
     A.ring.gain.value = 0;
     A.g2.gain.setTargetAtTime(Math.sin((P.mix * Math.PI) / 2), t, tc);
-    var sw = shInt(P.subw, 4);
+    const sw = shInt(P.subw, 4);
     A.sub.type = sw % 2 ? 'triangle' : 'square';
     A.subG.gain.setTargetAtTime(P.sub * (sw % 2 ? 1.3 : 0.8), t, tc);
     A.noiG.gain.setTargetAtTime(P.noi * P.noi * 0.8, t, tc);
@@ -686,12 +686,12 @@
     });
   }
   function shOn(n, vel, t, legato) {
-    var A = SHA,
+    const A = SHA,
       P = SH.p;
     shPitch(n, t, true);
     A.vel = vel;
     if (legato) return;
-    var pk = lerp(1, 0.25 + vel * 0.75, P.vamp),
+    const pk = lerp(1, 0.25 + vel * 0.75, P.vamp),
       a2 = shT(P.a2),
       a1 = shT(P.a1),
       v = A.vca.gain,
@@ -704,7 +704,7 @@
     e.setTargetAtTime(P.s1, t + a1, shT(P.d1) / 2 + 0.003);
   }
   function shOff(t) {
-    var A = SHA,
+    const A = SHA,
       P = SH.p;
     A.vca.gain.cancelScheduledValues(t);
     A.vca.gain.setTargetAtTime(0, t, shT(P.r2) / 2 + 0.004);
@@ -728,7 +728,7 @@
       return q !== n;
     });
     if (!SHA) return;
-    var t = ac.currentTime + 0.003;
+    const t = ac.currentTime + 0.003;
     if (SH.stack.length) shPitch(SH.stack[SH.stack.length - 1], t, true);
     else shOff(t);
   }
@@ -738,10 +738,10 @@
       shSay('keys octave ' + (SH.kbOct > 0 ? '+' : '') + SH.kbOct);
       return true;
     }
-    var i = MFKB.indexOf(k);
+    const i = MFKB.indexOf(k);
     if (i < 0 || k.length !== 1) return false;
     if (SH.kb[k] != null) return true;
-    var n = 48 + i + SH.kbOct * 12;
+    const n = 48 + i + SH.kbOct * 12;
     SH.kb[k] = n;
     shKeyDown(n);
     return true;
@@ -754,7 +754,7 @@
   }
   function shLabel(c) {
     if (c.pot != null) {
-      var s = SHPAGES[SH.page][1][c.pot];
+      const s = SHPAGES[SH.page][1][c.pot];
       return s[2] + ': ' + s[3](SH.p[s[0]]) + ' · scroll or drag';
     }
     if (c.id === 'shenc')
@@ -767,7 +767,7 @@
     shPots();
   }
   function shPress(c) {
-    var k = c.bi;
+    const k = c.bi;
     c.down = 1;
     setTimeout(function () {
       c.down = 0;
@@ -788,7 +788,7 @@
   }
   function shCtl(c) {
     if (c.pot == null) return;
-    var s = SHPAGES[SH.page][1][c.pot];
+    const s = SHPAGES[SH.page][1][c.pot];
     SH.p[s[0]] = c.v;
     shApply();
     shSaveSoon();
@@ -830,7 +830,7 @@
     g.shadowColor = '#2E9CFF';
     g.shadowBlur = 8;
     [a, b].forEach(function (s, r) {
-      for (var i = 0; i < 16 && i < s.length; i++) g.fillText(s.charAt(i), 14 + i * 31, 36 + r * 58);
+      for (let i = 0; i < 16 && i < s.length; i++) g.fillText(s.charAt(i), 14 + i * 31, 36 + r * 58);
     });
     g.shadowBlur = 0;
     shDispT.needsUpdate = true;
@@ -853,13 +853,13 @@
     ledOn(SHLED.md, !SH.mem && p === 8 ? 1 : 0.05);
     ledOn(SHLED.oc, on ? 1 : SH.oct ? 0.4 : 0.08);
     ledOn(SHLED.me, SH.mem ? 1 : 0.08);
-    for (var k = 0; k < 6; k++) {
-      var c = CT['shb' + k],
+    for (let k = 0; k < 6; k++) {
+      const c = CT['shb' + k],
         ty = c.y0 - (c.down ? 0.003 : 0);
       if (c.m.position.y !== ty) c.m.position.y = ty;
     }
     if (SHA) {
-      var P = SH.p,
+      let P = SH.p,
         n = SHA.n + SH.oct * 12,
         f = 40 * Math.pow(2, P.cut * 8 + ((n - 48) / 12) * P.trk + (SHA.vel - 0.5) * P.vcut * 2 + snCv(6) * 2),
         tt = ac.currentTime;

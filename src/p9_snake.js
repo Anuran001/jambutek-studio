@@ -42,14 +42,14 @@
     ['Messiaen7', [0, 1, 2, 3, 5, 6, 7, 8, 9, 11]]
   ];
   function scaleQ(semi, iv) {
-    var o = Math.floor(semi / 12),
+    let o = Math.floor(semi / 12),
       r = semi - o * 12,
       best = 0;
-    for (var i = 0; i < iv.length; i++) if (iv[i] <= r + 0.001) best = iv[i];
+    for (let i = 0; i < iv.length; i++) if (iv[i] <= r + 0.001) best = iv[i];
     return o * 12 + best;
   }
   function scaleDeg(n, iv) {
-    var L = iv.length,
+    const L = iv.length,
       o = Math.floor(n / L);
     return o * 12 + iv[n - o * L];
   }
@@ -69,9 +69,9 @@
     '4 3 2 1 5 14 13 12 6 15 16 11 7 8 9 10',
     '10 9 8 7 11 16 15 6 12 13 14 5 1 2 3 4'
   ].map(function (s) {
-    var ord = s.split(' ').map(Number),
+    const ord = s.split(' ').map(Number),
       path = [];
-    for (var k = 1; k <= 16; k++) path.push(ord.indexOf(k));
+    for (let k = 1; k <= 16; k++) path.push(ord.indexOf(k));
     return path;
   }); // path[step] = cell
   var SNW = 300,
@@ -112,7 +112,7 @@
   var SNGX = [178, 210, 242, 274],
     SNGY = [36, 78, 120, 162];
   function snDefaults() {
-    var notes = [0, 2, 3, 5, 7, 8, 12, 12, 15, 15, 17, 19, 20, 22, 24, 27].map(function (n) {
+    const notes = [0, 2, 3, 5, 7, 8, 12, 12, 15, 15, 17, 19, 20, 22, 24, 27].map(function (n) {
       return n + 12;
     });
     function lane(vals, sp) {
@@ -139,7 +139,7 @@
     snTex = null,
     snPlate = new Image();
   function paintSN() {
-    var g = snC.getContext('2d');
+    const g = snC.getContext('2d');
     if (snPlate.ok) g.drawImage(snPlate, 0, 0);
     else {
       g.fillStyle = '#282526';
@@ -158,28 +158,28 @@
     return '#' + ('00000' + (n >>> 0).toString(16)).slice(-6);
   }
   function spOutCol(o) {
-    var i = typeof MXN !== 'undefined' ? MXN.indexOf(String(SNOUT[o]).toUpperCase()) : -1;
+    const i = typeof MXN !== 'undefined' ? MXN.indexOf(String(SNOUT[o]).toUpperCase()) : -1;
     return i >= 0 ? MXCOL[i] : '#FF8A29';
   } /* a lit INST square wears its instrument's mixer colour */
   /* faces whose colour or words change. The design is cut up once: each face's ink (its words or icon) becomes a white mask, tinted
    on demand, so a button can be grey or the lane's colour, white or lit, and show a progress bar under its words while it is held */
   var SPMASK = {};
   function spMask(r, bgref, ink) {
-    var key = r.join() + ink;
+    const key = r.join() + ink;
     if (SPMASK[key]) return SPMASK[key];
     if (!SPFACES || !SPFACES.ok) return null;
-    var w = Math.round(r[2] - 10),
+    const w = Math.round(r[2] - 10),
       h = Math.round(r[3] - 10),
       c = mk(w, h),
       g = c.getContext('2d');
     g.drawImage(SPFACES, r[0] + 5, r[1] + 5, w, h, 0, 0, w, h);
-    var d;
+    let d;
     try {
       d = g.getImageData(0, 0, w, h);
     } catch (e) {
       return (SPMASK[key] = c);
     } /* a page opened from disk cannot read its own pictures: show the face as drawn */
-    var a = d.data,
+    const a = d.data,
       q = new THREE.Color(ink),
       br = a[(2 * w + 2) * 4],
       bg = a[(2 * w + 2) * 4 + 1],
@@ -187,9 +187,9 @@
         a[
           (2 * w + 2) * 4 + 2
         ]; /* the face's own colour, read just inside its corner: a button drawn lit in the design still gives a clean mask */
-    var ref = Math.abs(q.r * 255 - br) + Math.abs(q.g * 255 - bg) + Math.abs(q.b * 255 - bb) || 1;
-    for (var i = 0; i < a.length; i += 4) {
-      var t = clamp((Math.abs(a[i] - br) + Math.abs(a[i + 1] - bg) + Math.abs(a[i + 2] - bb)) / ref, 0, 1);
+    const ref = Math.abs(q.r * 255 - br) + Math.abs(q.g * 255 - bg) + Math.abs(q.b * 255 - bb) || 1;
+    for (let i = 0; i < a.length; i += 4) {
+      const t = clamp((Math.abs(a[i] - br) + Math.abs(a[i + 1] - bg) + Math.abs(a[i + 2] - bb)) / ref, 0, 1);
       a[i] = q.r * 255;
       a[i + 1] = q.g * 255;
       a[i + 2] = q.b * 255;
@@ -215,7 +215,7 @@
       shininess: 10,
       specular: 0x080808
     });
-    var m = o.round
+    const m = o.round
       ? new THREE.Mesh(new THREE.CylinderGeometry(W2 / 2, W2 / 2, y0 * 2, 32), [TRSIDE, topM, TRSIDE])
       : new THREE.Mesh(new THREE.BoxGeometry(W2, y0 * 2, D2), [
           TRSIDE,
@@ -228,12 +228,12 @@
     if (o.round) m.rotation.y = Math.PI / 2;
     m.position.set(KB.x(r[0] + r[2] / 2), y0, KB.z(r[1] + r[3] / 2));
     KB.host.add(m);
-    var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.02, D2 + 0.004), HITMAT);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.02, D2 + 0.004), HITMAT);
     hit.position.set(m.position.x, 0.008, m.position.z);
     KB.host.add(hit);
     var st = { bg: o.bg || o.bgref || '#FFFFFF', prog: 0, text: o.text || null, key: '' };
     function paint() {
-      var key = st.bg + '|' + (st.ink || '') + '|' + st.prog + '|' + (st.text ? st.text.join('/') : '') + '|' + !!(SPFACES && SPFACES.ok);
+      const key = st.bg + '|' + (st.ink || '') + '|' + st.prog + '|' + (st.text ? st.text.join('/') : '') + '|' + !!(SPFACES && SPFACES.ok);
       if (key === st.key) return;
       st.key = key;
       var g = cv.getContext('2d'),
@@ -260,7 +260,7 @@
         g.textAlign = 'center';
         g.textBaseline = 'middle';
         st.text.forEach(function (s, i) {
-          var y = H / 2 + (i - (n - 1) / 2) * fs * (o.lead || 0.95) + fs * 0.06;
+          const y = H / 2 + (i - (n - 1) / 2) * fs * (o.lead || 0.95) + fs * 0.06;
           if (o.stroke) {
             g.lineWidth = fs * 0.14;
             g.strokeStyle = o.stroke;
@@ -271,7 +271,7 @@
           g.fillText(s, W / 2, y, W - 4 * e);
         });
       } else if (o.bgref) {
-        var mk2 = spMask(r, o.bgref, o.ink || '#000000');
+        const mk2 = spMask(r, o.bgref, o.ink || '#000000');
         if (mk2) g.drawImage(mk2, e, e, W - 2 * e, H - 2 * e);
       }
       t.needsUpdate = true;
@@ -336,7 +336,7 @@
             : L.dir === 4
               ? (Math.random() * n) | 0
               : (function () {
-                  var per = Math.max(1, 2 * n - 2),
+                  const per = Math.max(1, 2 * n - 2),
                     q = k % per,
                     f = q < n ? q : per - q;
                   return L.dir === 2 ? f : n - 1 - f;
@@ -344,7 +344,7 @@
     return SNSHAPE[L.shape][(i + L.shift) % 16];
   }
   function snDice(n) {
-    var x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
     return x - Math.floor(x);
   }
   spButton('trhelp', [832, 67, 86, 86], 'Controls and keyboard shortcuts', {
@@ -358,7 +358,7 @@
     SNHOFF = [0, 12, 0, 0, 12, 24, 12, 0, 12, 0]; /* how far above the Serpent's note each instrument is played (see clock) */
   function snHand(o, m, vel) {
     if (typeof MP !== 'undefined' && MP && MP.applying) return;
-    for (var i = 0; i < SNHAND.length; i++) SNHAND[i](o, m - SNHOFF[o], vel == null ? 0.8 : vel);
+    for (let i = 0; i < SNHAND.length; i++) SNHAND[i](o, m - SNHOFF[o], vel == null ? 0.8 : vel);
   }
   (function () {
     var f1 = mfKeyDown;
@@ -406,7 +406,7 @@
     var DK = 'sn' + K,
       PX = 'sn' + K + '_';
     function snDef() {
-      var d = snDefaults(),
+      const d = snDefaults(),
         x = DEF && DEF.snakes && DEF.snakes[K]; // this Snake's own factory pattern, when the set has one
       if (
         x &&
@@ -416,7 +416,7 @@
           return l && Array.isArray(l.vals) && l.vals.length === 16;
         })
       ) {
-        var cl = d.lanes[4];
+        const cl = d.lanes[4];
         d.lanes = defCopy(x.lanes);
         if (d.lanes.length < 5) d.lanes.push(cl);
         d.root = clamp(x.root | 0, 0, 11);
@@ -559,10 +559,10 @@
         return sz(py / 8);
       }; /* design px to the Snake's own frame */
     (function () {
-      var W2 = SNW * SC,
+      const W2 = SNW * SC,
         D2 = SND * SC,
         TH = 0.04;
-      var top = new THREE.Mesh(
+      const top = new THREE.Mesh(
         new THREE.PlaneGeometry(W2, D2),
         new THREE.MeshPhongMaterial({
           color: 0x8c8c8c,
@@ -576,16 +576,16 @@
       );
       top.rotation.x = -Math.PI / 2;
       SNG.add(top);
-      var body = new THREE.Mesh(
+      const body = new THREE.Mesh(
         new THREE.BoxGeometry(W2 + 0.012, TH, D2 + 0.012),
         new THREE.MeshPhongMaterial({ color: 0x282526, shininess: 30, specular: 0x222222, flatShading: true })
       );
       body.position.y = -TH / 2 - 0.0015;
       SNG.add(body);
-      var tray = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.08, 0.02, D2 + 0.05), tableMat);
+      const tray = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.08, 0.02, D2 + 0.05), tableMat);
       tray.position.y = -TH - 0.012;
       SNG.add(tray);
-      var lip = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.08, 0.04, 0.02), tableMat);
+      const lip = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.08, 0.04, 0.02), tableMat);
       lip.position.set(0, -TH + 0.008, D2 / 2 + 0.03);
       SNG.add(lip);
       devBody(SNY, DK);
@@ -595,18 +595,18 @@
         rimM = new THREE.MeshBasicMaterial({ color: 0x000000 });
       [154.6, 487.8, 825.7, 1160.1].forEach(function (y) {
         [1426, 1682.4, 1938.7, 2193.4].forEach(function (x) {
-          var r0 = new THREE.Mesh(rim, rimM);
+          const r0 = new THREE.Mesh(rim, rimM);
           r0.position.set(spx(x + 16), 0.0008, spz(y + 16));
           r0.userData.noShadow = true;
           SNG.add(r0);
-          var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf2f2f2 }));
+          const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf2f2f2 }));
           m.position.set(spx(x + 16), 0.0013, spz(y + 16));
           m.userData.noShadow = true;
           SNG.add(m);
           SNLED.push(m.material);
         });
       });
-      var d = new THREE.Mesh(new THREE.PlaneGeometry(514 * SPS, 211.6 * SPS), new THREE.MeshBasicMaterial({ map: snDispT }));
+      const d = new THREE.Mesh(new THREE.PlaneGeometry(514 * SPS, 211.6 * SPS), new THREE.MeshBasicMaterial({ map: snDispT }));
       d.rotation.x = -Math.PI / 2;
       d.position.set(spx(941), 0.0006, spz(250.2));
       d.userData.noShadow = true;
@@ -619,7 +619,7 @@
     LX = sx;
     LZ = sz;
     DEV = DK;
-    var KB0 = KB;
+    const KB0 = KB;
     KB = { host: SNG, x: spx, z: spz, px: SPS, faces: SPFACES };
     var SPGREY = '#4E4F50',
       SPPINK = '#FB1874';
@@ -629,7 +629,7 @@
       [2, 284.3],
       [3, 426.3]
     ].forEach(function (a) {
-      var b = trButton(
+      const b = trButton(
         PX + 'pg' + a[0],
         [66.5, a[1], 525, 107],
         SNLN[a[0]].charAt(0) + SNLN[a[0]].slice(1).toLowerCase() + ' lane',
@@ -664,7 +664,7 @@
     }); /* opens the help panel beside the Serpent */
     trKnob(PX + 'mmix', 850.3, 55.3, 'serpS', '#FFFFFF', '#000000', 'Solo mix', 0);
     ['a', 'b', 'c', 'd'].forEach(function (l, i) {
-      var x = 1460.5 + i * 166; /* four patterns: a narrow letter button (show it) and its ON / OFF beside it */
+      const x = 1460.5 + i * 166; /* four patterns: a narrow letter button (show it) and its ON / OFF beside it */
       spButton(PX + 'p' + l, [x, 21.2, 62, 68], 'Pattern ' + l.toUpperCase(), { text: [l.toUpperCase()], size: 59 }).ab = i;
       spButton(PX + 'pt' + l, [x + 68, 21.2, 84, 68], 'Pattern ' + l.toUpperCase() + ' on / off', {
         text: [i ? 'OFF' : 'ON'],
@@ -703,27 +703,27 @@
       SPCY = [269.3, 604.9, 940.1, 1277.4],
       SPBX = [1360.4, 1616.4, 1872.4, 2128.4],
       SPBY = [369.2, 707.8, 1044.6, 1377.8];
-    for (var sni = 0; sni < 16; sni++) {
+    for (let sni = 0; sni < 16; sni++) {
       (function (i) {
-        var c = trKnob(PX + 'c' + i, SPCX[i % 4], SPCY[(i / 4) | 0], 'serp', SPPINK, '#FFFFFF', 'Cell ' + (i + 1), 0);
+        const c = trKnob(PX + 'c' + i, SPCX[i % 4], SPCY[(i / 4) | 0], 'serp', SPPINK, '#FFFFFF', 'Cell ' + (i + 1), 0);
         c.cell = i;
       })(sni);
     }
-    for (var sgi = 0; sgi < 16; sgi++) {
+    for (let sgi = 0; sgi < 16; sgi++) {
       (function (i) {
-        var c = trButton(PX + 'g' + i, [SPBX[i % 4], SPBY[(i / 4) | 0], 163, 68], 'Step ' + (i + 1), GRN, 'btn', true);
+        const c = trButton(PX + 'g' + i, [SPBX[i % 4], SPBY[(i / 4) | 0], 163, 68], 'Step ' + (i + 1), GRN, 'btn', true);
         c.gate = i;
       })(sgi);
     }
     KB = KB0;
     var SNLBL = [];
     (function () {
-      for (var i = 0; i < 16; i++) {
-        var p = CT[PX + 'g' + i],
+      for (let i = 0; i < 16; i++) {
+        const p = CT[PX + 'g' + i],
           cv = mk(128, 52),
           tx = smoothTex(cv),
           pg = p.m.geometry.parameters;
-        var pl = new THREE.Mesh(
+        const pl = new THREE.Mesh(
           new THREE.PlaneGeometry(pg.width * 0.9, pg.depth * 0.84),
           new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false })
         );
@@ -735,11 +735,11 @@
       }
     })();
     function snStepLbl(i, txt, on) {
-      var L = SNLBL[i],
+      const L = SNLBL[i],
         key = txt + (on ? '|1' : '|0');
       if (L.key === key) return;
       L.key = key;
-      var g = L.cv.getContext('2d');
+      const g = L.cv.getContext('2d');
       g.clearRect(0, 0, 128, 52);
       g.font = '34px "Pixel Game", monospace';
       g.textAlign = 'center';
@@ -776,10 +776,10 @@
       return p === 0 ? snNoteName(snNote(v)) : p === 1 ? (v ? 'On' : 'Off') : p >= 3 ? Math.round(v / 1.27) + '%' : String(Math.round(v));
     }
     function snSync() {
-      var L = SN.lanes[SN.page],
+      const L = SN.lanes[SN.page],
         mx = [83, 1, 127, 127, 127][SN.page];
-      for (var i = 0; i < 16; i++) {
-        var c = CT[PX + 'c' + i];
+      for (let i = 0; i < 16; i++) {
+        const c = CT[PX + 'c' + i];
         c.v = L.vals[i] / mx;
         c.detents = SN.page === 0 ? 83 : SN.page === 1 ? 1 : 0;
         c.step = 0.02;
@@ -798,7 +798,7 @@
     }
     snSync();
     function snLabel(c) {
-      var L = SN.lanes[SN.page],
+      const L = SN.lanes[SN.page],
         id = c.id;
       if (c.di != null) return 'Direction: ' + SNDIR[c.di] + (L.dir === c.di ? ' · on' : ' · click');
       if (c.si != null) return 'Speed: ' + SNSPD[c.si][1] + (L.speed === c.si ? ' · on' : ' · click');
@@ -874,12 +874,12 @@
       return c.name;
     }
     function snCtl(c) {
-      var L = SN.lanes[SN.page],
+      const L = SN.lanes[SN.page],
         id = c.id,
         v = c.v;
       if (id !== PX + 'mmix') snMark(id);
       if (c.cell != null) {
-        var mx = [83, 1, 127, 127, 127][SN.page];
+        const mx = [83, 1, 127, 127, 127][SN.page];
         L.vals[c.cell] = SN.page === 1 ? (v >= 0.5 ? 1 : 0) : Math.round(v * mx);
         snSay(SNLN[SN.page] + ' ' + (c.cell + 1), snCellTxt(SN.page, L.vals[c.cell]));
       } else if (id === PX + 'root') {
@@ -902,7 +902,7 @@
       snSaveSoon();
     }
     function snTurn(c, n) {
-      var L = SN.lanes[SN.page];
+      const L = SN.lanes[SN.page];
       if (c.id === PX + 'scale') {
         SN.scale = (((SN.scale + n) % SCALES.length) + SCALES.length) % SCALES.length;
         snSay('Scale', SCALES[SN.scale][0]);
@@ -993,12 +993,12 @@
           TP.v[d.k][d.pg] = v;
           tpApply();
           if (TP.pg[d.k] === d.pg) {
-            var e = CT['tpe' + d.k];
+            const e = CT['tpe' + d.k];
             e.v = v;
             e.show();
           }
         } else {
-          var c = CT[d.id];
+          const c = CT[d.id];
           if (c && !c.endless) {
             setCtl(c, v);
             if (c.show) c.show();
@@ -1010,8 +1010,8 @@
       MPQUIET = false;
     }
     function snRandom(p) {
-      var L = SN.lanes[p];
-      for (var i = 0; i < 16; i++)
+      const L = SN.lanes[p];
+      for (let i = 0; i < 16; i++)
         L.vals[i] = p === 0 ? 12 + ((Math.random() * 25) | 0) : p === 1 ? (Math.random() < 0.7 ? 1 : 0) : 30 + ((Math.random() * 98) | 0);
     }
     /* CLEAR empties, it does not go back to the starter jam. A lane's knobs go to 12 o'clock; gates go off. Probability is the one exception:
@@ -1038,7 +1038,7 @@
       return JSON.stringify({ pgs: SN.pgs, act: SN.act, root: SN.root, scale: SN.scale, swing: SN.swing, out: SN.out, cc: SN.cc || null });
     }
     function snMark(tag) {
-      var now = performance.now();
+      const now = performance.now();
       if (tag && tag === SN.hTag && now - SN.hT < 1200) {
         SN.hT = now;
         return;
@@ -1049,7 +1049,7 @@
       if (SN.hist.length > 6) SN.hist.shift();
     }
     function snPut(j) {
-      var s = JSON.parse(j);
+      const s = JSON.parse(j);
       SN.pgs = s.pgs;
       SN.act = s.act;
       SN.root = s.root;
@@ -1075,12 +1075,12 @@
     }
     var SNCLR = 900; // CLEAR and CLEAR ALL have to be held this long
     function snClrTick() {
-      var h = SN.hold2;
+      const h = SN.hold2;
       if (!h) return;
       if (h.done) return;
-      var f = (performance.now() - h.t0) / SNCLR;
+      const f = (performance.now() - h.t0) / SNCLR;
       if (f < 1) {
-        var q = Math.max(0.03, Math.round(f * 30) / 30);
+        const q = Math.max(0.03, Math.round(f * 30) / 30);
         if (q !== h.bar) {
           h.bar = q;
           h.c.repaintFace(undefined, q);
@@ -1091,7 +1091,7 @@
       h.c.repaintFace(undefined, 0);
       snMark();
       if (h.rnd && h.all) {
-        for (var p3 = 0; p3 < 5; p3++) snRandom(p3);
+        for (let p3 = 0; p3 < 5; p3++) snRandom(p3);
         snSync();
         snSay('All lanes', 'Random');
       } else if (h.rnd) {
@@ -1099,7 +1099,7 @@
         snSync();
         snSay(SNLN[SN.page], 'Random');
       } else if (h.all) {
-        for (var q2 = 0; q2 < 2; q2++) for (var p2 = 0; p2 < 5; p2++) snClearLane(q2, p2);
+        for (let q2 = 0; q2 < 2; q2++) for (let p2 = 0; p2 < 5; p2++) snClearLane(q2, p2);
         snSync();
         snSay('Sequencer', 'Reset · A and B');
       } else {
@@ -1111,7 +1111,7 @@
       snSaveSoon();
     }
     function snCustomClick() {
-      var was = SN.page === 4;
+      const was = SN.page === 4;
       SN.page = 4;
       snSync();
       snSaveSoon();
@@ -1119,21 +1119,21 @@
       if (!SN.learn) snSay('CUSTOM', SN.cc ? SN.cc.name + ' · hold to clear' : 'click again to learn', 2200);
     } // first click with nothing learned, or a second click, listens for a knob
     function snRelease(c) {
-      var h2 = SN.hold2;
+      const h2 = SN.hold2;
       if (h2 && h2.c === c) {
         SN.hold2 = null;
         c.repaintFace(undefined, 0);
         if (!h2.done) snSay(h2.rnd ? 'RANDOM' : 'CLEAR', h2.rnd ? 'keep holding to randomise' : 'keep holding to clear', 1600);
         return;
       }
-      var h = SN.hold;
+      const h = SN.hold;
       if (h && h.c === c) {
         SN.hold = null;
         if (!h.done) snCustomClick();
       }
     }
     function snHoldTick() {
-      var h = SN.hold,
+      const h = SN.hold,
         b = CT[PX + 'pg' + 4];
       if (!h || h.done) {
         if (SN.holdBar) {
@@ -1142,9 +1142,9 @@
         }
         return;
       } // let go early, or finished: wipe the bar
-      var f = (performance.now() - h.t0) / SNHOLD;
+      const f = (performance.now() - h.t0) / SNHOLD;
       if (f < 1) {
-        var q = Math.max(0.02, Math.round(f * 40) / 40);
+        const q = Math.max(0.02, Math.round(f * 40) / 40);
         if (q !== SN.holdBar) {
           SN.holdBar = q;
           b.repaintFace(undefined, q);
@@ -1162,7 +1162,7 @@
     }
     function snBtnFace() {
       // the CUSTOM button names what it has learned
-      var t = SN.cc
+      const t = SN.cc
         ? 'CUSTOM\n' +
           String(SN.cc.name || '')
             .toUpperCase()
@@ -1170,16 +1170,16 @@
         : 'CUSTOM';
       if (t === SN.btnTxt) return;
       SN.btnTxt = t;
-      var b = CT[PX + 'pg' + 4];
+      const b = CT[PX + 'pg' + 4];
       if (b && b.repaintFace) b.repaintFace(t);
     }
     function snPress(c) {
-      var id = c.id,
+      const id = c.id,
         L = SN.lanes[SN.page],
         D = snDef();
       if (c.gate != null) {
         snMark();
-        var gv = SN.lanes[1].vals;
+        const gv = SN.lanes[1].vals;
         gv[c.gate] = gv[c.gate] ? 0 : 1;
         c.down = 1;
         setTimeout(function () {
@@ -1200,7 +1200,7 @@
             snSay('COPY ' + 'ABCD'[c.ab], 'now press where it goes', 8000);
             return;
           }
-          var from = SN.copy.src;
+          const from = SN.copy.src;
           SN.copy = null;
           if (from === c.ab) {
             snSay('COPY', 'cancelled');
@@ -1320,7 +1320,7 @@
     SN.recent = [];
     function snRecWrite(pg, cell, v, vel) {
       // a played note into a step: its pitch, its button on, its velocity, and always played
-      var P = SN.pgs[pg];
+      const P = SN.pgs[pg];
       P[0].vals[cell] = v;
       P[1].vals[cell] = 1;
       P[2].vals[SN.cell[2] >= 0 ? SN.cell[2] : cell] = clamp(Math.round(vel * 127), 1, 127);
@@ -1331,14 +1331,14 @@
     }
     SNHAND.push(function (o, n, vel) {
       if (!SN.rec || SN.out !== o || !M.playing || !ac) return;
-      var root = RK.on ? RK.root : SN.root,
+      let root = RK.on ? RK.root : SN.root,
         v = n - 24 - root;
       while (v < 0) v += 12;
       while (v > 83) v -= 12;
       var now = ac.currentTime,
         best = null;
       SN.recent.forEach(function (r) {
-        var d = Math.abs(r.t - now);
+        const d = Math.abs(r.t - now);
         if (d <= r.d / 2 && (!best || d < best.d)) best = { r: r, d: d };
       });
       if (best) snRecWrite(best.r.pp, best.r.cell, v, vel);
@@ -1357,10 +1357,10 @@
         LS = SN.pgs[pp];
       SN.playPg = mute ? -1 : pp; // the patterns that are on play in turn, a bar each (A and B on: a bar of A, a bar of B, as before) · counted from the bar the scene began (SCN.base), so a scene starts on its first pattern
       [1, 2, 3, 4, 0].forEach(function (li, ord) {
-        var L = LS[li],
+        const L = LS[li],
           S = SNSPD[L.speed][0];
-        for (var k = Math.ceil(N / S - 1e-6); k * S < N + 1 - 1e-6; k++) {
-          var pos = k * S,
+        for (let k = Math.ceil(N / S - 1e-6); k * S < N + 1 - 1e-6; k++) {
+          const pos = k * S,
             r = Math.round(pos),
             on = Math.abs(pos - r) < 1e-6;
           ev.push([t + (pos - N) * sd + (on && r % 2 ? swg * sd : 0), ord, li, k, S]);
@@ -1408,10 +1408,10 @@
         );
         if (li === 4 && SN.cc && !mute) SN.vis.push({ t: e[0], cc: L.vals[cell] / 127 });
         if (mute || li !== 0 || !SN.out || !LS[1].vals[cell] || snDice(N * 31 + e[3] * 7 + K * 131) * 127 >= LS[3].vals[SN.cell[3]]) return; // the step's own button, then its dice roll
-        var n = snNote(L.vals[cell]),
+        const n = snNote(L.vals[cell]),
           vel = clamp(LS[2].vals[SN.cell[2]] / 127, 0.05, 1),
           dur = sd * e[4] * 0.6;
-        var o = SN.out;
+        const o = SN.out;
         if (o === 1) {
           if (mfAudio()) mfNoteAt(n + 12, vel, e[0], dur);
         } else if (o === 2) {
@@ -1438,7 +1438,7 @@
       'M6 14 H13 C24 14 24 34 35 34 H41 M6 34 H13 C17 34 19 31 21 28 M27 20 C29 17 31 14 35 14 H41 M35 8 L41 14 L35 20 M35 28 L41 34 L35 40'
     ];
     function snPaintDisp() {
-      var g = snDispC.getContext('2d'),
+      let g = snDispC.getContext('2d'),
         now = performance.now(),
         L = SN.lanes[SN.page],
         a,
@@ -1489,7 +1489,7 @@
       g.fillStyle = '#FFFFFF';
       g.font = '42px "Merchant Copy", monospace';
       g.fillText(SNDIR[L.dir].toUpperCase(), 62, 184, 260);
-      var PA = SNSHAPE[L.shape],
+      const PA = SNSHAPE[L.shape],
         x0 = 348,
         y0 = 29.6,
         sx2 = 49.3,
@@ -1498,15 +1498,15 @@
       g.lineWidth = 3;
       g.lineJoin = 'round';
       g.beginPath(); /* the snake's path through the grid for this lane */
-      for (var k = 0; k < L.len; k++) {
-        var cl = PA[(k + L.shift) % 16],
+      for (let k = 0; k < L.len; k++) {
+        const cl = PA[(k + L.shift) % 16],
           x = x0 + (cl % 4) * sx2,
           y = y0 + ((cl / 4) | 0) * sy2;
         if (k) g.lineTo(x, y);
         else g.moveTo(x, y);
       }
       g.stroke();
-      var c0 = PA[L.shift % 16];
+      const c0 = PA[L.shift % 16];
       g.beginPath();
       g.arc(x0 + (c0 % 4) * sx2, y0 + ((c0 / 4) | 0) * sy2, 10, 0, 7);
       g.fill();
@@ -1541,7 +1541,7 @@
       /* the step lights are white; the lane being shown lights its step in its colour, the other lanes faintly */
       for (i = 0; i < 16; i++) {
         col.setHex(0xf2f2f2);
-        for (var l = 0; l < 5; l++) if (l !== 1 && vc[l] === i) col.lerp(new THREE.Color(SNCOL[l]), l === SN.page ? 1 : 0.3);
+        for (let l = 0; l < 5; l++) if (l !== 1 && vc[l] === i) col.lerp(new THREE.Color(SNCOL[l]), l === SN.page ? 1 : 0.3);
         SNLED[i].color.copy(col);
         CT[PX + 'c' + i].look(lane);
         snStepLbl(i, snCellTxt(SN.page, SN.lanes[SN.page].vals[i]), g[i] || vc[0] === i);
@@ -1551,11 +1551,11 @@
       });
       CTLIST.forEach(function (c) {
         if (c.dev !== DK || c.kind !== 'btn') return;
-        var L = 0;
+        let L = 0;
         if (c.gate != null) {
           L = g[c.gate] ? (vc[0] === c.gate ? 1 : 0.85) : vc[0] === c.gate ? 0.35 : 0;
         } /* a step that is on is green; the pitch snake's step glows as it passes */ else if (c.lane) {
-          var sel = SN.page === c.pg;
+          const sel = SN.page === c.pg;
           c.mat.emissiveIntensity = sel ? 0.85 : 0.58;
           c.mat.color.setHex(0x4d4d4d);
         } else if (c.pg === 4) {
@@ -1569,14 +1569,14 @@
         else if (c.id === PX + 'rec') c.setBg(SN.rec && Math.floor(now / 260) % 2 ? '#FFFFFF' : '#FF1E1E'); /* flashes while recording */
         else if (c.id === PX + 'dub') c.setBg(SN.dub ? '#3BFF6A' : '#FFFFFF');
         else if (c.tg != null) {
-          var tt = SN.act[c.tg] ? 'ON' : 'OFF';
+          const tt = SN.act[c.tg] ? 'ON' : 'OFF';
           if (c.tgT !== tt) {
             c.tgT = tt;
             c.repaintFace(tt);
           }
           c.setBg(SN.act[c.tg] ? '#3BFF6A' : '#FF2A3C'); /* green ON, red OFF */
         } else if (c.ab != null) {
-          var fl = Math.floor(now / 170) % 2,
+          const fl = Math.floor(now / 170) % 2,
             pl = M.playing && SN.playPg === c.ab,
             vw = SN.view === c.ab; /* the one shown: green. the one playing: flashing */
           c.setBg(
@@ -1603,7 +1603,7 @@
           c.lit = L;
           c.paintLit();
         }
-        var ty = c.y0 - (c.down ? 0.003 : 0);
+        const ty = c.y0 - (c.down ? 0.003 : 0);
         if (c.m.position.y !== ty) c.m.position.y = ty;
       });
       snHoldTick();
@@ -1645,7 +1645,7 @@
     }
     DEVH[DK] = { label: snLabel, press: snPress, release: snRelease, ctl: snCtl, turn: snTurn, noteGrab: snNoteGrab, noteMove: snNoteMove };
     function patterns(def, jam) {
-      var d0 = snDef();
+      const d0 = snDef();
       SN.view = 0;
       SN.act = [1, 0, 0, 0];
       SN.copy = null;
@@ -1659,7 +1659,7 @@
         SN.scale = d0.scale;
         SN.swing = d0.swing;
       }
-      var jx = jam && DEF && DEF.snakes && DEF.snakes[K];
+      const jx = jam && DEF && DEF.snakes && DEF.snakes[K];
       if (jx && typeof jx.out === 'number') {
         SN.out = clamp(jx.out | 0, 0, 9);
         SN.cv = 0;
@@ -1685,7 +1685,7 @@
       snSay('COPIED', 'page ' + 'ABCD'[SN.view] + ' · Ctrl+V pastes', 2400);
     } // Ctrl+C / Ctrl+V: the page being shown, all its lanes; it can be pasted on this Snake's other page or on another Snake
     function pastePage() {
-      var p = null;
+      let p = null;
       try {
         p = JSON.parse(SNCLIP);
       } catch (e) {
