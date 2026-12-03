@@ -1,5 +1,5 @@
 # Runs on every push and pull request: builds the page, checks the committed files are the ones the build makes,
-# checks the source is formatted, runs the room-server guard tests, loads the room in a headless browser and loads every jam.
+# checks the source is formatted, runs the room-server guard tests, loads the room in a headless browser, loads every jam and runs the sound test.
 name: check
 on: [push, pull_request]
 jobs:
@@ -25,3 +25,5 @@ jobs:
         run: python3 tools/loadtest.py
       - name: Every jam still loads to the same state
         run: python3 tools/jamtest.py
+      - name: Sound, pads, keys and every knob respond as before
+        run: python3 tools/soundtest.py

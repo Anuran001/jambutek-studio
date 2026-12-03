@@ -34,6 +34,9 @@ Talk to him in plain words: what changed, what to check, what you could not test
 - **One command for everything:** `npm run check` builds, loads the room headless, runs the room-server guard tests (`tools/worker_test.mjs`) and the **jam test**
   (`tools/jamtest.py`: loads every jam in `vendor/jams/` and compares what every machine holds with `tools/jam_golden.json`, made from the build before the quality pass).
   Only run `python3 tools/jamtest.py --update` when a change to what a jam loads into is INTENDED, and say so in the commit.
+  The **sound test** (`tools/soundtest.py`, about 5 minutes) renders every drum voice offline (pitch and loudness over time), counts which audio sources start for
+  each pad and keyboard machine, and moves every knob and fader to four positions to see which saved settings change. Golden: `tools/sound_golden.json`
+  (from the build before the quality pass). `--only voices` is a 1-minute check of the voices. Same rule for `--update`.
   The same steps run on every push in GitHub Actions (`.github/workflows/check.yml`).
 - **Development pages:** `/test` and `/creator` are hidden (404) on the public site. They open on `localhost` (`npx wrangler dev`) or when the Worker has a
   variable `DEV_PAGES` set to `1`.

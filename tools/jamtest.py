@@ -10,13 +10,12 @@ loadJam, the room runs for a moment, and then we read back what every machine sa
 reduced to short hashes, per key, and compared with the golden file, so a refactor that changes how a jam loads shows which machine moved.
 It also fails on any script error or console error. It cannot hear anything: sound is not compared, only the settings and patterns behind it.
 Needs Playwright with Chromium."""
-import asyncio, hashlib, json, os, re, sys
+import asyncio, json, os, sys
 from playwright.async_api import async_playwright
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _page import ROOT, ARGS, h, page_for, cleanup
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GOLDEN = os.path.join(ROOT, 'tools', 'jam_golden.json')
-ARGS = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required']
-h = lambda s: hashlib.sha256(s.encode('utf-8')).hexdigest()[:12]
 
 READ = """(J) => {
   const S = window.__studio;
@@ -30,14 +29,6 @@ STATE = """() => {
   delete d.made;
   return { state: st, dump: JSON.stringify(d), bpm: S.M.bpm };
 }"""
-
-def page_for(old):
-    if not old: return os.path.join(ROOT, 'public', 'index.html')
-    t = open(old, encoding='utf-8').read()
-    n = len(re.findall(r'window\.__studio\s*=\s*\{', t))
-    assert n == 1, 'cannot patch the old page (found %d debug hooks)' % n
-    t = re.sub(r'window\.__studio\s*=\s*\{', 'window.__studio = { roomState: roomState,', t, count=1)
-    f = os.path.join(ROOT, 'public', '_jamtest_old.html'); open(f, 'w', encoding='utf-8').write(t); return f      # beside the assets so relative files resolve; removed at the end
 
 async def one(p, page, name, J):
     b = await p.chromium.launch(args=ARGS)
@@ -85,7 +76,5 @@ async def main():
     return 1 if bad else 0
 def run():
     try: return asyncio.run(main())
-    finally:
-        tmp = os.path.join(ROOT, 'public', '_jamtest_old.html')
-        if os.path.exists(tmp): os.remove(tmp)
+    finally: cleanup()
 sys.exit(run())
