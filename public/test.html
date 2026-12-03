@@ -18830,6 +18830,7 @@ if (!store(MFSAVE)){ MF.presets = plFactory(); MF.cur = 0; MF.p = JSON.parse(JSO
           RESTORE[k]();
           n++;
         } catch (e) {
+          swallow(e);
         } finally {
           delete REMOTE[k];
         }
@@ -22562,6 +22563,7 @@ if (!store(MFSAVE)){ MF.presets = plFactory(); MF.cur = 0; MF.p = JSON.parse(JSO
         RESTORE[k]();
         n++;
       } catch (e) {
+        swallow(e);
       } finally {
         delete REMOTE[k];
       }
@@ -29678,6 +29680,7 @@ var TESTGONE = [];
     },
     JAMS: JAMS,
     loadJam: loadJam,
+    roomState: roomState,
     jamOpen: jamOpen,
     VID: VID,
     BZ: BZ,

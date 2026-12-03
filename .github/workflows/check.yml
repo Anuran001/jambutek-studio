@@ -1,5 +1,5 @@
 # Runs on every push and pull request: builds the page, checks the committed files are the ones the build makes,
-# checks the source is formatted, runs the room-server guard tests and loads the room in a headless browser.
+# checks the source is formatted, runs the room-server guard tests, loads the room in a headless browser and loads every jam.
 name: check
 on: [push, pull_request]
 jobs:
@@ -23,3 +23,5 @@ jobs:
         run: node tools/worker_test.mjs
       - name: Room loads without errors
         run: python3 tools/loadtest.py
+      - name: Every jam still loads to the same state
+        run: python3 tools/jamtest.py

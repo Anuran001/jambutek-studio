@@ -1813,6 +1813,7 @@
     },
     JAMS: JAMS,
     loadJam: loadJam,
+    roomState: roomState,
     jamOpen: jamOpen,
     VID: VID,
     BZ: BZ,

@@ -29,7 +29,9 @@ Talk to him in plain words: what changed, what to check, what you could not test
   layout-tolerant, so formatted code is fine for them; a test-room patch that stops matching still fails the build loudly.
 - **Never leave a `catch` empty.** Write `catch (e) { swallow(e); }` (defined in `p1_room.js`): silent for players, printed to the console when the
   address has `?debug`.
-- **One command for everything:** `npm run check` builds, loads the room headless and runs the room-server guard tests (`tools/worker_test.mjs`).
+- **One command for everything:** `npm run check` builds, loads the room headless, runs the room-server guard tests (`tools/worker_test.mjs`) and the **jam test**
+  (`tools/jamtest.py`: loads every jam in `vendor/jams/` and compares what every machine holds with `tools/jam_golden.json`, made from the build before the quality pass).
+  Only run `python3 tools/jamtest.py --update` when a change to what a jam loads into is INTENDED, and say so in the commit.
   The same steps run on every push in GitHub Actions (`.github/workflows/check.yml`).
 - **Development pages:** `/test` and `/creator` are hidden (404) on the public site. They open on `localhost` (`npx wrangler dev`) or when the Worker has a
   variable `DEV_PAGES` set to `1`.

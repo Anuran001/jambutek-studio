@@ -160,6 +160,7 @@
           RESTORE[k]();
           n++;
         } catch (e) {
+          swallow(e);
         } finally {
           delete REMOTE[k];
         }
