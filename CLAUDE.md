@@ -68,9 +68,18 @@ printed lights and labels. Shared helpers: `tools/make_trskins.py` (`render`, cu
   His full package (source, tests, licences) is in `vendor/poly-piglet/`; keep it and the licence files with the synth.
 - Its 8 preset slots are the room's (`jambutek-studio-piglet-bank-v2`), never the browser's. The room does tempo, MIDI and stopping:
   his BPM box, MIDI, Stop sound, Enable audio, meter and status text are left out on purpose.
-- **Its face** is his own panel until Asvajit's faceplate arrives: `python3 tools/make_polypiglet2.py` renders his panel, cuts out the
-  controls (`public/tr/polypiglet2.jpg`), measures them (`vendor/piglet-layout.json`) and writes the faceplate template
-  (`tools/templates/polypiglet2/`, 8 px per mm). A new faceplate must keep those cut-outs.
+- **Its face** is Asvajit's faceplate (5 December 2026): `python3 tools/make_polypiglet2.py <Poly_Piglet.pdf> <expressions.png> <character.png>
+  <delay.png> <reverb.png> <movement.png>` cuts the controls out of the PDF (`public/tr/polypiglet2.jpg`), lists them
+  (`vendor/piglet-layout.json`, positions measured from the PDF and written in that script), packs the pig frames (`public/tr/piglet_*.png`)
+  and writes the template for a next design (`tools/templates/polypiglet2/`, 8 px per mm).
+- **His names on the face:** Hog Matrix (mod matrix), Swine Control (Nigel's Freak Control), Swinedrive (Nigel's Mouse Drive). Only what is
+  shown changes; the engine and saved patches keep Nigel's names.
+- **Effect slots are colour coded by the effect's group:** Character red, Delay green, Reverb yellow, Movement pink (`PPGROUP` in
+  `src/p6c_piglet.js`). The slot's strip, four knobs and screen follow whichever effect is in it. Each effect screen shows a pig: six frames,
+  further along the more Amount, the last frame at full. The main screen's pig changes expression on every beat of the room's tempo.
+  The banner scrolls the pig facts (`PPFACTS`), three asterisks before each.
+- Not in the design, kept as small extra buttons: SHAPE (LFO header, only while an LFO is on Shaper) and HOLD / RETURN (under the matrix,
+  only in Swine Control). The MS / SYNC boxes on an effect strip only work when the slot holds a delay.
 
 ## Current names
 

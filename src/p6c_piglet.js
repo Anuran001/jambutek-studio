@@ -9,7 +9,7 @@
 var PPKEY = 'jambutek-studio-piglet-v2', PPBANKKEY = 'jambutek-studio-piglet-bank-v2';
 var PPL = window.JB_PPLAY || { w:4624, h:1976, els:[] }, PPQ = 0.00025;                     /* the layout, in template pixels; metres per template pixel */
 var PPDIR = (/^https?:$/.test(location.protocol) ? new URL('/instruments/poly-piglet/', location.href) : new URL('instruments/poly-piglet/', location.href)).href;
-var PPK = PPL.w / 1776;                                                                        /* template pixels per pixel of his panel */
+var PPK = 2.6;                                                                                  /* a unit of small detail, in design pixels (it was one pixel of Nigel's own panel) */
 var PP = { on:false, lib:null, libP:null, node:null, nodeP:null, p:null, bank:[null, null, null, null, null, null, null, null], last:null, preset:0, pend:null,
   ui:{ lfo:0, page:0, row:0, col:0, view:0, armed:null, mkey:'', draw:-1, wheel:0 }, freak:{ active:false, layout:1, x:0.5, y:0.5, z:0, points:[] }, freakDrag:false,
   held:{}, seq:{}, sn:0, scr:{ a:'POLY PIGLET / INIT', b:'Ready', c:'Turn a control' }, scrDirty:true, matDirty:true, headDirty:true, syncDirty:true, dirty:false, data:null, cellAt:0, cell:null, saveT:null };
@@ -17,8 +17,16 @@ function ppEl(id){ for (var i = 0; i < PPL.els.length; i++) if (PPL.els[i].id ==
 function ppX(px){ return (px - PPL.w / 2) * PPQ; }
 function ppZ(py){ return (py - PPL.h / 2) * PPQ; }
 function ppClone(o){ return JSON.parse(JSON.stringify(o)); }
-var PPCOL = { coral:'#E89C83', cyan:'#4DC1D1', gold:'#D9C477', cream:'#E6E1C7', btn:'#DDD7BE', ink:'#28262A', dark:'#1A191D', led:'#4C4B54', lilac:'#E9D3FF', trace:'#6C6875' };
-var PPFONT = '"Inconsolata", "Consolas", monospace';
+var PPCOL = { coral:'#E89C83', cyan:'#4DC1D1', cream:'#E6E2C9', btn:'#FFFFFF', ink:'#11141D', dark:'#262627', led:'#2B2E36', lilac:'#E9D3FF', trace:'#4A4654', plate:'#11141D' };
+var PPFONT = '"Merchant Copy", monospace', PPNAME = '"Pixel Game", "Merchant Copy", monospace';
+var PPGROUP = { 0:['CHARACTER', '#FF293C'], 2:['DELAY', '#5CFFAD'], 3:['REVERB', '#FFFF61'], 4:['MOVEMENT', '#FF7BD5'] };      /* his effect groups: the design's name and colour for each (strip, knobs and screen take it) */
+function ppFxName(d){ return d.name === 'Mouse Drive' ? 'Swinedrive' : d.name; }                  /* the design's name for it; the engine keeps his */
+var PPFACTS = ['Pigs rank among the smartest animals, with abilities compared to dolphins, chimps, elephants and humans.', 'Pigs pick up video games roughly as fast as chimpanzees do.', 'Pigs can use a mirror to find hidden objects.',
+  'Pigs that know where food is will sometimes hide it from other pigs.', 'Pigs have been seen using tools, and they may pass the skill on to their young and their mates.', 'Pigs can recognise human faces.',
+  'Researchers have identified about 20 different pig sounds.', 'A mother pig can recognise her piglets by their voices alone.', 'Mother pigs sing to their piglets while nursing them.',
+  'Pigs come up with their own games, such as sliding down muddy slopes.', "Pigs can't sweat, so they roll in mud or water to cool down.", 'Piglets as young as six days old go to the toilet away from where they sleep.'];
+function ppPic(src){ var im = new Image(); im.onload = function(){ im.ok = true; PP.headDirty = true; PP.pigAt = -1; }; im.src = src; return im; }
+var PPIMG = { face:ppPic('tr/piglet_face.png'), 0:ppPic('tr/piglet_fx0.png'), 2:ppPic('tr/piglet_fx2.png'), 3:ppPic('tr/piglet_fx3.png'), 4:ppPic('tr/piglet_fx4.png'), banner:ppPic('tr/piglet_banner.png') };
 
 /* ---- the library: his modules, fetched once the page is up (no sound needed for that) ---- */
 function ppLib(){
@@ -105,8 +113,8 @@ function ppVal(k, v){ return PP.lib && PP.p ? PP.lib.valueText(PP.p, k, v) : Mat
 
 /* ================= the face ================= */
 var PPG = new THREE.Group(); MFG.add(PPG);                                                     /* a child of the old face's group: the table seats and tilts both */
-var ppPlateC = mk(3072, Math.round(3072 * PPL.h / PPL.w)), ppPlateT = null, ppPlateImg = new Image();
-function ppPaintPlate(){ var g = ppPlateC.getContext('2d'); if (ppPlateImg.ok) g.drawImage(ppPlateImg, 0, 0, ppPlateC.width, ppPlateC.height); else { g.fillStyle = '#13151A'; g.fillRect(0, 0, ppPlateC.width, ppPlateC.height); } if (ppPlateT) ppPlateT.needsUpdate = true; }
+var ppPlateC = mk(4096, Math.round(4096 * PPL.h / PPL.w)), ppPlateT = null, ppPlateImg = new Image();
+function ppPaintPlate(){ var g = ppPlateC.getContext('2d'); if (ppPlateImg.ok) g.drawImage(ppPlateImg, 0, 0, ppPlateC.width, ppPlateC.height); else { g.fillStyle = '#11141D'; g.fillRect(0, 0, ppPlateC.width, ppPlateC.height); } if (ppPlateT) ppPlateT.needsUpdate = true; }
 ppPlateImg.onload = function(){ ppPlateImg.ok = true; ppPaintPlate(); }; ppPlateImg.src = 'tr/polypiglet2.jpg';
 ppPaintPlate(); ppPlateT = smoothTex(ppPlateC);
 (function(){
@@ -116,25 +124,26 @@ ppPaintPlate(); ppPlateT = smoothTex(ppPlateC);
   var body = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.012, TH, D2 + 0.012), new THREE.MeshPhongMaterial({ color:0x2A2830, shininess:30, specular:0x222222, flatShading:true })); body.position.y = -TH / 2 - 0.0015; PPG.add(body);
   body.userData.ia = 'trbody'; body.userData.dev = 'mf'; solids.push(body);
 })();
-function ppFont(size, bold){ return (bold ? '700 ' : '400 ') + Math.round(size) + 'px ' + PPFONT; }
+function ppFont(size){ return Math.round(size) + 'px ' + PPFONT; }
+function ppT(g, t, x, y, mw, lw){ g.fillText(t, x, y, mw); g.strokeStyle = g.fillStyle; g.lineWidth = lw || 2; g.lineJoin = 'round'; g.strokeText(t, x, y, mw); }      /* Merchant Copy is thin: a hairline around each letter keeps it readable from where a player stands */
 function ppCanvasPlane(r, scale, y){       /* a picture painted by the game, lying on the plate over rect r (template px) */
   var cv = mk(Math.max(8, Math.round(r[2] * scale)), Math.max(8, Math.round(r[3] * scale))), t = canvasTex(cv); t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
   var m = new THREE.Mesh(new THREE.PlaneGeometry(r[2] * PPQ, r[3] * PPQ), new THREE.MeshBasicMaterial({ map:t, transparent:true })); m.rotation.x = -Math.PI / 2; m.position.set(ppX(r[0] + r[2] / 2), y || 0.0006, ppZ(r[1] + r[3] / 2)); m.userData.noShadow = true; PPG.add(m);
   return { cv:cv, g:cv.getContext('2d'), t:t, m:m, s:scale, r:r };
 }
-/* knobs: his octagonal caps, sized from his panel. One look per size and colour */
-function ppKnobStyle(r){ var k = 'ppo' + Math.round(r); if (!TRK[k]) TRK[k] = { r:r, seg:8, oct:true }; return k; }
+/* knobs: the design's twelve-sided caps (a dark rim, a ring, the coloured cap, a dark pointer). One look per size and colour */
+function ppKnobStyle(r){ var k = 'ppd' + Math.round(r); if (!TRK[k]) TRK[k] = { r:r, seg:12, ring:r * 0.782, cap:r * 0.727, pw:r * 0.17, pt:r * 0.81, pl:r * 0.752 }; return k; }
 var PPKNOB = { host:PPG, x:ppX, z:ppZ, px:PPQ, faces:null };
 var PPN = {};                                                                                    /* every control of this face, by id */
 function ppReg(c, e){ c.pp = true; c.dev = 'mf'; c.el = e; PPN[c.id] = c; return c; }
 function ppKnob(e, name, def, opt){
   var r = e.r, KB0 = KB; KB = PPKNOB;
-  var c = trKnob(e.id, r[0] + r[2] / 2, r[1] + r[3] / 2 - r[3] * 0.06, ppKnobStyle(r[2] / 2), (e.cap || PPCOL.coral).toUpperCase(), '#242329', name, def, opt);
+  var c = trKnob(e.id, r[0] + r[2] / 2, r[1] + r[3] / 2, ppKnobStyle(r[2] / 2), (e.cap || PPCOL.coral).toUpperCase(), '#292627', name, def, opt);
   KB = KB0;
-  c.show = function(){ c.rot.rotation.y = -(c.v - 0.5) * Math.PI * 1.5; };      /* his knobs turn through 270 degrees */
+  c.show = function(){ c.rot.rotation.y = -(c.v - 0.5) * Math.PI * 1.5; };      /* 270 degrees, as on his panel */
   c.show(); return ppReg(c, e);
 }
-/* buttons: a block whose top is painted with his face (cream, cyan when on), text in his face's font */
+/* buttons: a block whose top is painted as the design has it (white, black edge, Merchant Copy); switched on, it turns dark with white words */
 function ppButton(e, name, o){
   o = o || {}; var r = e.r, W2 = r[2] * PPQ, D2 = r[3] * PPQ, round = !!o.round, H = round ? 0.006 : 0.004;
   var cv = mk(Math.max(16, Math.round(r[2] * 2)), Math.max(16, Math.round(r[3] * 2))), t = trTex(cv);
@@ -146,12 +155,17 @@ function ppButton(e, name, o){
   var hit = new THREE.Mesh(new THREE.BoxGeometry(W2 + 0.004, 0.016, D2 + 0.004), HITMAT); hit.position.set(m.position.x, 0.007, m.position.z); PPG.add(hit);
   var c = { id:e.id, kind:'btn', name:name, m:m, mat:topM, lit:0, hov:false, down:0, y0:H / 2, text:o.text != null ? o.text : (e.text || ''), on:false, dim:false, look:o.look || 'btn', col:o.col || null };
   c.paint = function(){
-    var g = cv.getContext('2d'), w = cv.width, h = cv.height, L = c.look, bg, ink = PPCOL.ink;
+    var g = cv.getContext('2d'), w = cv.width, h = cv.height, L = c.look, e2 = Math.max(3, w * 0.035);
     g.clearRect(0, 0, w, h);
-    if (L === 'dot'){ bg = c.on ? PPCOL.lilac : '#6A6876'; g.fillStyle = bg; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 1, 0, 7); g.fill(); g.strokeStyle = '#C8BDCC'; g.lineWidth = w * 0.09; g.stroke(); }
-    else if (L === 'round'){ g.fillStyle = '#A8A390'; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.fill(); g.fillStyle = c.on ? PPCOL.cyan : PPCOL.btn; g.beginPath(); g.arc(w / 2, h / 2, w / 2 * 0.8, 0, 7); g.fill(); }
-    else { g.fillStyle = '#131217'; g.fillRect(0, 0, w, h); g.fillStyle = c.dim ? '#9A9585' : c.on ? (c.col || PPCOL.cyan) : PPCOL.btn; g.fillRect(2, 2, w - 4, h - 4); }
-    if (c.text){ var fs = Math.min(h * 0.52, w * 1.8 / Math.max(2, c.text.length)); g.fillStyle = ink; g.font = ppFont(fs, false); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(c.text, w / 2, h / 2 + fs * 0.05, w - 4); }
+    if (L === 'dot'){ g.fillStyle = '#000000'; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.fill(); g.fillStyle = c.on ? '#FFFFFF' : PPCOL.cyan; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - e2 * 1.5, 0, 7); g.fill(); }
+    else if (L === 'round'){ g.fillStyle = '#000007'; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, 7); g.fill(); g.fillStyle = c.on ? PPCOL.cyan : '#FFFFFF'; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - e2, 0, 7); g.fill(); }
+    else { g.fillStyle = c.on ? '#FFFFFF' : '#000000'; g.fillRect(0, 0, w, h); g.fillStyle = c.dim ? '#8A8D94' : c.on ? '#17171C' : '#E9E9E9'; g.fillRect(6, 6, w - 12, h - 12); }
+    if (c.text){
+      var ls = String(c.text).toUpperCase().split('\n'), fs = 80, wid = 0; g.font = ppFont(fs); ls.forEach(function(t2){ wid = Math.max(wid, g.measureText(t2).width); });
+      if (wid > w - 22){ fs = fs * (w - 22) / wid; g.font = ppFont(fs); }
+      g.fillStyle = c.on && !c.dim ? '#FFFFFF' : '#000000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      ls.forEach(function(t2, k){ ppT(g, t2, w / 2, h / 2 + fs * 0.04 + (k - (ls.length - 1) / 2) * fs * 0.8, undefined, fs * 0.05); });
+    }
     t.needsUpdate = true;
   };
   c.set = function(on, text, dim){ on = !!on; dim = !!dim; if (on === c.on && (text == null || text === c.text) && dim === c.dim) return; c.on = on; c.dim = dim; if (text != null) c.text = text; c.paint(); };
@@ -159,15 +173,15 @@ function ppButton(e, name, o){
   c.hover = function(on){ c.hov = on; c.paintLit(); };
   c.paint(); reg(c, [m, hit]); return ppReg(c, e);
 }
-/* an LED caption (LP, Env, Mono ...): the caption is printed on the plate; the lamp and the click are here */
-var ppLedGeo = new THREE.CylinderGeometry(1, 1, 0.0012, 12);
+/* a light with its caption (LP, Env, Mono ...): the caption is printed on the plate; the lamp and the click are here */
+var ppLedGeo = new THREE.CylinderGeometry(1, 1, 0.0012, 16);
 function ppLed(e, name){
-  var r = e.r, d = 6 * PPK, mat = new THREE.MeshBasicMaterial({ color:0x4C4B54 }), m = new THREE.Mesh(ppLedGeo, mat);
-  m.scale.set(d / 2 * PPQ, 1, d / 2 * PPQ); m.position.set(ppX(r[0] + PPK * 1 + d / 2 + 1), 0.0009, ppZ(r[1] + r[3] / 2)); m.userData.noShadow = true; PPG.add(m);
-  var hit = new THREE.Mesh(new THREE.BoxGeometry(r[2] * PPQ, 0.012, r[3] * PPQ), HITMAT); hit.position.set(ppX(r[0] + r[2] / 2), 0.006, ppZ(r[1] + r[3] / 2)); PPG.add(hit);
+  var r = e.r, hr = e.hit || r, mat = new THREE.MeshBasicMaterial({ color:0x2B2E36 }), m = new THREE.Mesh(ppLedGeo, mat);
+  m.scale.set(r[2] / 2 * PPQ, 1, r[3] / 2 * PPQ); m.position.set(ppX(r[0] + r[2] / 2), 0.0009, ppZ(r[1] + r[3] / 2)); m.userData.noShadow = true; PPG.add(m);
+  var hit = new THREE.Mesh(new THREE.BoxGeometry(hr[2] * PPQ, 0.012, hr[3] * PPQ), HITMAT); hit.position.set(ppX(hr[0] + hr[2] / 2), 0.006, ppZ(hr[1] + hr[3] / 2)); PPG.add(hit);
   var c = { id:e.id, kind:'btn', name:name, lit:0, hov:false, down:0, on:false, mat:mat, m:{ position:{ y:0 } }, y0:0 };
   c.set = function(on){ on = !!on; if (on === c.on) return; c.on = on; c.paintLit(); };
-  c.paintLit = function(){ mat.color.set(c.on ? PPCOL.cyan : c.hov ? '#8E8C99' : PPCOL.led); };
+  c.paintLit = function(){ mat.color.set(c.on ? PPCOL.cyan : c.hov ? '#5A6170' : PPCOL.led); };
   c.hover = function(on){ c.hov = on; c.paintLit(); };
   reg(c, [hit]); return ppReg(c, e);
 }
@@ -188,7 +202,7 @@ var PPCOLS = [0, 1, 2, 3];
   var BN = { ppmuteA:'Engine 1 mute', ppmuteB:'Engine 2 mute', ppoctdnA:'Engine 1 octave down', ppoctupA:'Engine 1 octave up', ppoctdnB:'Engine 2 octave down', ppoctupB:'Engine 2 octave up',
     ppslope:'Filter slope', ppfbyp:'Filter bypass', ppinit:'Init patch', ppsave:'Save to the preset slot', ppload:'Load the last saved patch', ppexp:'Export the patch as a file', ppimp:'Import a patch file',
     pptiming:'LFO timing: Free / Sync / Note / One shot', ppshape:'Edit the Shaper wave', ppxbyp:'Cross mod bypass', ppfreeze:'Grain freeze', ppgsync:'Grain sync', ppgbyp:'Granular bypass',
-    ppfxoff:'Bypass all effects', ppmview:'Matrix', ppfreak:'Freak Control', ppM1:'Macro 1 assign', ppM2:'Macro 2 assign', pphold:'Freak Control hold', ppreturn:'Freak Control return' };
+    ppfxoff:'Bypass all effects', ppmview:'Hog Matrix', ppfreak:'Swine Control', ppM1:'Macro 1 assign', ppM2:'Macro 2 assign', pphold:'Swine Control hold', ppreturn:'Swine Control return' };
   PPL.els.forEach(function(e){
     var id = e.id, k = e.kind;
     if (k === 'knob'){
@@ -199,11 +213,11 @@ var PPCOLS = [0, 1, 2, 3];
       if (e.led) ppLed(e, e.text);
       else if (/^ppas\d/.test(id)){ var a = ppButton(e, 'Assign ' + (+id[4] + 1), { look:'dot', text:'' }); a.as = +id[4]; }
       else if (e.round) ppButton(e, { ppftype:'Filter type', pplsel:'LFO select', ppcmode:'Cycling envelope mode', ppvmode:'Voice mode' }[id], { look:'round' });
-      else if (id === 'ppmac1' || id === 'ppmac2') ppHit(e, 'btn', id === 'ppmac1' ? 'Play Macro 1 in Freak Control' : 'Play Macro 2 in Freak Control');
+      else if (id === 'ppmac1' || id === 'ppmac2') ppButton(e, id === 'ppmac1' ? 'Play Macro 1 in Swine Control' : 'Play Macro 2 in Swine Control', {});
       else { var b = ppButton(e, BN[id] || e.text, {}); if (/^ppfx(ms|sy)\d/.test(id)) b.fxPos = +id[6]; }
     } else if (k === 'head'){ var h = ppHit(e, 'btn', 'Effect slot: drag onto another slot to move it there, click to move it one place right'); h.fxPos = +id[5]; }
     else if (k === 'cell'){ var cc = ppHit(e, 'btn', 'Matrix point'); cc.r = +id[3]; cc.c = +id[5]; }
-    else if (k === 'pad') ppHit(e, 'btn', 'Freak Control pad: drag');
+    else if (k === 'pad') ppHit(e, 'btn', 'Swine Control pad: drag');
     else if (k === 'screen') ppHit(e, 'btn', 'Screen');
     else if (k === 'link') ppHit(e, 'btn', 'About / licences: opens in a new tab');
   });
@@ -220,23 +234,25 @@ PPL.els.forEach(function(e){
   c.hover = function(on){ c.hov = on; };
   reg(c, [m]); ppReg(c, e); PPKEYS.push(c);
 });
-/* the Pitch and Wheel strips */
+/* the Pitch and Mod strips: their slots are printed, the caps are here */
 ['pppitch', 'ppwheel'].forEach(function(id){
   var e = ppEl(id); if (!e) return; var r = e.r, g = new THREE.Group(); g.position.set(ppX(r[0] + r[2] / 2), 0, 0); PPG.add(g);
-  var zTop = ppZ(r[1] + 6 * PPK), zBot = ppZ(r[1] + r[3] - 6 * PPK);
-  var tr = new THREE.Mesh(new THREE.BoxGeometry(r[2] * PPQ, 0.003, r[3] * PPQ), new THREE.MeshLambertMaterial({ color:0x151318 })); tr.position.set(0, 0.0015, ppZ(r[1] + r[3] / 2)); tr.userData.noShadow = true; g.add(tr);
-  for (var i = 0; i < 20; i++){ var rb = new THREE.Mesh(new THREE.BoxGeometry(r[2] * PPQ * 0.8, 0.0006, 2 * PPK * PPQ), new THREE.MeshBasicMaterial({ color:0x343038 })); rb.position.set(0, 0.0032, lerp(zTop, zBot, i / 19)); rb.userData.noShadow = true; g.add(rb); }
-  var col = id === 'pppitch' ? 0xE89C83 : 0x4DC1D1, capM = new THREE.MeshPhongMaterial({ color:col, emissive:col, emissiveIntensity:0.35 });
-  var cap = new THREE.Mesh(new THREE.BoxGeometry((r[2] + 2 * PPK) * PPQ, 0.006, 8 * PPK * PPQ), capM); g.add(cap);
+  var zTop = ppZ(r[1] + 22), zBot = ppZ(r[1] + r[3] - 17);
+  var col = new THREE.Color(e.cap || '#E89C83'), capM = new THREE.MeshPhongMaterial({ color:0x333333, emissive:col, emissiveIntensity:0.8, shininess:8, specular:0x050505 });
+  var cap = new THREE.Mesh(new THREE.BoxGeometry(77.6 * PPQ, 0.006, 44.8 * PPQ), capM); g.add(cap);
+  var bar = new THREE.Mesh(new THREE.BoxGeometry(79.4 * PPQ, 0.0004, 6.4 * PPQ), new THREE.MeshBasicMaterial({ color:0x1A1C21 })); bar.position.y = 0.0032; bar.userData.noShadow = true; cap.add(bar);
   var hit = new THREE.Mesh(new THREE.BoxGeometry(r[2] * PPQ * 1.6, 0.014, r[3] * PPQ + 0.01), HITMAT); hit.position.set(0, 0.006, ppZ(r[1] + r[3] / 2)); g.add(hit);
   var c = { id:id, kind:'fader', name:id === 'pppitch' ? 'Pitch bend · springs back' : 'Mod wheel', v:id === 'pppitch' ? 0.5 : 0, def:id === 'pppitch' ? 0.5 : 0, step:0.04, g:g, cap:cap,
-    show:function(){ cap.position.set(0, 0.004, lerp(zBot, zTop, c.v)); }, hover:function(on){ capM.emissiveIntensity = on ? 0.8 : 0.35; } };
+    show:function(){ cap.position.set(0, 0.004, lerp(zBot, zTop, c.v)); }, hover:function(on){ capM.emissiveIntensity = on ? 1 : 0.8; } };
   c.show(); reg(c, [cap, hit]); ppReg(c, e);
 });
-/* painted parts: the screen, the matrix, the three effect headers, the Freak Control pad's dot */
+/* painted parts: the main screen and its pig, the Hog Matrix (and the Swine Control pad), the three effect strips and screens, the banner */
 var PPSCR = ppCanvasPlane(ppEl('ppoled').r, 2, 0.0008);
-var PPMAT = (function(){ var s = ppEl('ppmsurf').r, p = ppEl('pppage').r, x0 = s[0] - 60, y0 = p[1] - 4, x1 = s[0] + s[2] + 4, y1 = s[1] + s[3] + 4; return ppCanvasPlane([x0, y0, x1 - x0, y1 - y0], 1.2, 0.0007); })();
+var PPPIG = (function(){ var e = ppEl('ppoled'), q = e.pig || [274.8, 43.1, 201.2, 200.1]; return ppCanvasPlane([e.r[0] + q[0], e.r[1] + q[1], q[2], q[3]], 1.28, 0.0014); })();
+var PPMAT = (function(){ var s = ppEl('ppmsurf').r, x0 = ppEl('ppmrow0').r[0] - 2, y0 = ppEl('pppage').r[1] - 4, x1 = s[0] + s[2] + 2, y1 = s[1] + s[3] + 2; return ppCanvasPlane([x0, y0, x1 - x0, y1 - y0], 1.2, 0.0007); })();
 var PPHEAD = [0, 1, 2].map(function(k){ return ppCanvasPlane(ppEl('ppfxh' + k).r, 1.5, 0.0008); });
+var PPFXS = [0, 1, 2].map(function(k){ return ppCanvasPlane(ppEl('ppfxscr' + k).r, 2, 0.0008); });
+var PPBAN = ppCanvasPlane(ppEl('ppbanner').r, 1.5, 0.0008);
 var PPMASK = { view1:['pppad', 'pphold', 'ppreturn'] };
 /* show or hide one control (or the whole face): a hidden part is neither drawn nor clicked */
 function ppLayers(o, on){ o.traverse(function(x){ if (x.userData.l0 === undefined) x.userData.l0 = x.layers.mask; if (on) x.layers.mask = x.userData.l0; else x.layers.set(7); }); }
@@ -251,13 +267,12 @@ function ppFace(on){
 function ppVisAll(force){
   var p = PP.p, U = PP.ui;
   PPMASK.view1.forEach(function(id){ var c = PPN[id]; if (force) c.vis = null; ppVis(c, U.view === 1); });
-  Object.keys(PPN).forEach(function(id){ var c = PPN[id]; if (c.r != null && c.c != null){ if (force) c.vis = null; ppVis(c, U.view !== 1); } });      /* under Freak Control the pad covers the points */
+  Object.keys(PPN).forEach(function(id){ var c = PPN[id]; if (c.r != null && c.c != null){ if (force) c.vis = null; ppVis(c, U.view !== 1); } });      /* under Swine Control the pad covers the points */
   var sh = PPN.ppshape; if (sh){ if (force) sh.vis = null; ppVis(sh, !!p && p.lfoShape[U.lfo] === 8); }
-  [0, 1, 2].forEach(function(k){ var on = !!p && PP.lib && PP.lib.effectAt(p, p.fxOrder[k]).group === 2; ['ppfxms', 'ppfxsy'].forEach(function(b){ var c = PPN[b + k]; if (force) c.vis = null; ppVis(c, on); }); });
   PPN.ppmamt.detents = U.view === 0 ? 200 : 4;
 }
 ppLayers(PPG, false);
-if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('400 20px Inconsolata'), document.fonts.load('700 20px Inconsolata')]).then(function(){ Object.keys(PPN).forEach(function(id){ if (PPN[id].paint) PPN[id].paint(); }); PP.scrDirty = PP.matDirty = PP.headDirty = true; }).catch(function(){});
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px "Merchant Copy"'), document.fonts.load('20px "Pixel Game"')]).then(function(){ Object.keys(PPN).forEach(function(id){ if (PPN[id].paint) PPN[id].paint(); }); PP.scrDirty = PP.matDirty = PP.headDirty = true; PP.banW = 0; }).catch(function(){});
 
 /* ================= what each control does (his panel's own rules, from app.js) ================= */
 function ppFxKey(pos){ return PP.lib.effectKeys[PP.p.fxOrder[pos]]; }
@@ -289,9 +304,9 @@ function ppSync(){                                      /* put every knob where 
 function ppMatrixSay(){
   var p = PP.p, U = PP.ui, L = PP.lib;
   if (U.armed && U.armed.kind === 'macro'){ ppMacroSay(); return; }
-  if (U.view === 1){ ppSay('Freak Control', L.freakNames[p.freakLayout], 'Amount selects layout · Hold / Return'); return; }
+  if (U.view === 1){ ppSay('Swine Control', L.freakNames[p.freakLayout], 'Amount selects layout · Hold / Return'); return; }
   if (U.view === 2){ ppSay('Matrix visuals', L.visualNames[p.visualMode], 'Amount selects visual'); return; }
-  if (U.row < 0){ ppSay('Mod matrix', 'Select a point', 'Hold a point to clear'); return; }
+  if (U.row < 0){ ppSay('Hog Matrix', 'Select a point', 'Hold a point to clear'); return; }
   var key = U.col < 4 ? L.fixed[U.col] : p.assign[U.col - 4], d = p.routes[U.row + ',' + U.col] || 0;
   ppSay(L.sources[U.row] + ' → ' + (key ? ppTitle(key) : 'Assign ' + (U.col - 3)), (d >= 0 ? '+' : '') + Math.round(d * 100) + '%', 'Turn Amount · hold point to clear');
 }
@@ -329,7 +344,7 @@ function ppCtl(c){
   if (id === 'ppmodelA' || id === 'ppmodelB'){ var j = id === 'ppmodelA' ? 0 : 1; if (p.models[j] !== L.selectedIds[n]){ p.models[j] = L.selectedIds[n]; ppChanged(); } ppSay('Engine ' + (j + 1) + ' model', L.modelNames[n], 'Engine ' + (j + 1)); return; }
   if (id === 'ppcross'){ if (p.crossMode !== n + 1){ p.crossMode = n + 1; ppChanged(); } ppSay('Cross algorithm', L.crossNames[n], 'Cross mod'); return; }
   if (id === 'pplwave'){ if (p.lfoShape[U.lfo] !== n){ p.lfoShape[U.lfo] = n; ppChanged(); ppVisAll(); } ppSay('LFO waveform', L.waves[n], 'LFO ' + (U.lfo + 1)); return; }
-  if (/^ppfxt\d/.test(id)){ var slot = p.fxOrder[c.fxPos]; if (p.fxSlots[slot] !== n){ p.fxSlots[slot] = n; ppChanged(); ppVisAll(); } ppSay('Type', L.effectCatalog[n].name, 'Effect ' + (slot + 1)); return; }
+  if (/^ppfxt\d/.test(id)){ var slot = p.fxOrder[c.fxPos]; if (p.fxSlots[slot] !== n){ p.fxSlots[slot] = n; ppChanged(); ppVisAll(); } ppSay('Type', ppFxName(L.effectCatalog[n]), 'Effect ' + (slot + 1)); return; }
   if (id === 'pppreset'){
     var nm = n ? ('0' + n).slice(-2) + ' · ' + ((PP.bank[n - 1] || {}).name || 'Empty slot') : 'Init';
     ppSay('Preset', nm, n ? 'Save stores here · Import loads a file' : 'Factory starting point');
@@ -339,7 +354,7 @@ function ppCtl(c){
   if (id === 'ppmamt'){
     var A = U.armed;
     if (A && A.kind === 'macro'){ var s = ppMacroSlot(U.mkey); if (!s){ ppMacroSay(); return; } s[1] = clamp(Math.round(v * 200 - 100) / 100, -1, 1); ppChanged(); ppMacroSay(); return; }
-    if (U.view === 1){ var lay = Math.round(v * 4); if (p.latch && PP.freak.active && lay !== 0 && lay !== PP.freak.layout){ ppSay('Freak hold', 'Return first', 'Release the held layout before changing it'); PP.syncDirty = true; return; }
+    if (U.view === 1){ var lay = Math.round(v * 4); if (p.latch && PP.freak.active && lay !== 0 && lay !== PP.freak.layout){ ppSay('Swine hold', 'Return first', 'Release the held layout before changing it'); PP.syncDirty = true; return; }
       if (p.freakLayout !== lay){ p.freakLayout = lay; PP.freak = { active:false, layout:lay, x:0.5, y:0.5, z:0, points:[] }; ppPost(Object.assign({ type:'freak' }, PP.freak)); ppChanged(); } ppMatrixSay(); return; }
     if (U.view === 2){ p.visualMode = Math.round(v * 4); ppChanged(); ppMatrixSay(); return; }
     if (U.row < 0){ PP.syncDirty = true; ppMatrixSay(); return; }
@@ -397,7 +412,7 @@ function ppPress(c){
     case 'ppmview': U.view = U.view === 0 ? 2 : 0; PP.syncDirty = PP.matDirty = true; ppVisAll(); ppSaveSoon(); ppMatrixSay(); return;
     case 'ppfreak': if (PP.freakDrag){ p.latch = !p.latch; break; } U.view = U.view === 1 ? 2 : 1; PP.syncDirty = PP.matDirty = true; ppVisAll(); ppSaveSoon(); ppMatrixSay(); return;
     case 'ppM1': case 'ppM2': var mi = +id.slice(-1) - 1;
-      if (U.armed && U.armed.kind === 'macro' && U.armed.n === mi){ U.armed = null; U.mkey = ''; ppSay('Macro ' + (mi + 1), 'Assigned', 'Use Freak Control to play the macro'); }
+      if (U.armed && U.armed.kind === 'macro' && U.armed.n === mi){ U.armed = null; U.mkey = ''; ppSay('Macro ' + (mi + 1), 'Assigned', 'Use Swine Control to play the macro'); }
       else { U.mkey = ''; U.armed = { kind:'macro', n:mi }; U.view = 0; ppVisAll(); ppMacroSay(); }
       PP.syncDirty = PP.matDirty = true; ppSaveSoon(); return;
     case 'ppmac1': case 'ppmac2': var m2 = +id.slice(-1) - 1; U.view = 1; p.freakLayout = 0; ppVisAll(); ppSay('Macro ' + (m2 + 1), Math.round(p.xy[m2] * 100) + '%', 'Drag X for M1, Y for M2'); break;
@@ -423,7 +438,7 @@ function ppRelease(c){
     if (to !== from){ var s = o.splice(from, 1)[0]; o.splice(to, 0, s); ppChanged(); ppVisAll(); ppSay('Effect ' + (s + 1), 'Slot ' + (to + 1) + ' of 3', 'Effects run left to right'); }
   }
 }
-/* the Freak Control pad and the Shaper drawing follow the pointer while held */
+/* the Swine Control pad and the Shaper drawing follow the pointer while held */
 var ppV2 = new THREE.Vector2();
 function ppPointAt(mesh){
   if (locked) ppV2.set(0, 0); else ppV2.set(pointer.x, pointer.y);
@@ -471,7 +486,7 @@ function ppLabel(c){
     if (c.id === 'ppmodelA' || c.id === 'ppmodelB') return c.name + ': ' + L.modelNames[n];
     if (c.id === 'ppcross') return 'Cross mod type: ' + L.crossNames[n];
     if (c.id === 'pplwave') return 'LFO ' + (PP.ui.lfo + 1) + ' wave: ' + L.waves[n];
-    if (c.fxPos != null) return 'Effect ' + (p.fxOrder[c.fxPos] + 1) + ' type: ' + L.effectCatalog[n].name;
+    if (c.fxPos != null) return 'Effect ' + (p.fxOrder[c.fxPos] + 1) + ' type: ' + ppFxName(L.effectCatalog[n]);
     if (c.id === 'pppreset') return 'Preset: ' + (n ? n + ' ' + ((PP.bank[n - 1] || {}).name || '(empty)') : 'Init') + ' · loads when you let go';
     if (c.id === 'ppmamt') return 'Amount · drag or scroll';
   }
@@ -494,15 +509,16 @@ function ppUpdate(now, dt){
   var pb = PPN.pppitch; if (!(drag && drag.c === pb) && Math.abs(pb.v - 0.5) > 0.002){ pb.v = lerp(pb.v, 0.5, 1 - Math.exp(-dt * 14)); if (Math.abs(pb.v - 0.5) < 0.003) pb.v = 0.5; pb.show(); if (PP.node) try { PP.node.setController('bend', (pb.v - 0.5) * 2); } catch (e) {} }
   if (PP.freakDrag && pressed === PPN.pppad) ppPad(true);
   if (PP.drawing && pressed === PPN.ppoled) ppDraw();
-  if (PP.cell && pressed === PP.cell && now - PP.cellAt > 550){ delete p.routes[PP.cell.r + ',' + [0, 1, 2, 3, 4 + 3 * U.page, 5 + 3 * U.page, 6 + 3 * U.page][PP.cell.c]]; U.row = U.col = -1; PP.cell = null; ppChanged(); ppSay('Mod matrix', 'Routing cleared', 'Select a point'); }
+  if (PP.cell && pressed === PP.cell && now - PP.cellAt > 550){ delete p.routes[PP.cell.r + ',' + [0, 1, 2, 3, 4 + 3 * U.page, 5 + 3 * U.page, 6 + 3 * U.page][PP.cell.c]]; U.row = U.col = -1; PP.cell = null; ppChanged(); ppSay('Hog Matrix', 'Routing cleared', 'Select a point'); }
   Object.keys(PP.seq).forEach(function(id){ if (PP.seq[id].off < t - 0.05) delete PP.seq[id]; });
   /* buttons and lights */
   var N = PPN, A = U.armed;
   N.ppmuteA.set(p.mute[0]); N.ppmuteB.set(p.mute[1]); N.ppfbyp.set(p.filterOff); N.ppxbyp.set(p.crossOff); N.ppfreeze.set(p.freeze); N.ppgsync.set(!!p.grainMode); N.ppgbyp.set(p.grainOff); N.ppfxoff.set(p.fxOff);
-  N.ppslope.set(false, p.filterMode === 0 ? ['12 dB', '24 dB'][p.cascade] : '12 dB', p.filterMode !== 0);
+  N.ppslope.set(false, p.filterMode === 0 ? ['12DB', '24DB'][p.cascade] : '12DB', p.filterMode !== 0);
   N.pptiming.set(false, PP.lib.timingNames[p.timing[U.lfo]]); N.ppshape.set(U.draw >= 0);
   [0, 1, 2, 3].forEach(function(i){ N['ppfled' + i].set([0, 2, 1, 3][i] === p.filterMode); N['ppvled' + i].set(p.voiceMode === i); if (i < 3) N['ppcled' + i].set(p.cycleMode === i); if (i < 2) N['pplled' + i].set(U.lfo === i); });
-  [0, 1, 2].forEach(function(i){ N['ppas' + i].set(!!A && A.kind === 'assign' && A.n === U.page * 3 + i); var s = p.fxOrder[i]; N['ppfxms' + i].set(!p.fxSlotSync[s]); N['ppfxsy' + i].set(!!p.fxSlotSync[s]); });
+  [0, 1, 2].forEach(function(i){ N['ppas' + i].set(!!A && A.kind === 'assign' && A.n === U.page * 3 + i); var s = p.fxOrder[i], dl = PP.lib.effectAt(p, s).group === 2, tv = p.v[PP.lib.effectKeys[s] + 'rate'], sy = !!p.fxSlotSync[s];      /* the two time boxes: milliseconds and beat division. Only a delay has them */
+    N['ppfxms' + i].set(dl && !sy, dl ? String(Math.round(25 + 875 * tv)) : '--', !dl); N['ppfxsy' + i].set(dl && sy, dl ? PP.lib.division(tv, true)[0] : '--', !dl); });
   N.ppmview.set(U.view === 0); N.ppfreak.set(U.view === 1); N.ppM1.set(!!A && A.kind === 'macro' && A.n === 0); N.ppM2.set(!!A && A.kind === 'macro' && A.n === 1); N.pphold.set(p.latch);
   ['ppftype', 'pplsel', 'ppcmode', 'ppvmode'].forEach(function(id){ var b = N[id]; b.set(!!b.down); });
   Object.keys(N).forEach(function(id){ c = N[id]; if (c.kind === 'btn' && c.m && c.m.isMesh){ var ty = c.y0 - (c.down ? 0.0015 : 0); if (c.m.position.y !== ty) c.m.position.y = ty; } });
@@ -513,55 +529,92 @@ function ppUpdate(now, dt){
   if (U.view === 2 || U.view === 1 || PP.matDirty) ppPaintMatrix(now);
   if (PP.headDirty) ppPaintHeads();
   if (PP.scrDirty) ppPaintScreen();
+  ppPig(now); ppPaintBanner(now, dt);
 }
 var PPKC = new THREE.Color(0xE89C83);
 function ppPaintScreen(){
-  PP.scrDirty = false; var S = PPSCR, g = S.g, w = S.cv.width, h = S.cv.height, s = S.s * PPK, U = PP.ui;
-  g.fillStyle = '#8F84A0'; g.fillRect(0, 0, w, h); g.fillStyle = '#060608'; g.fillRect(3 * s, 3 * s, w - 6 * s, h - 6 * s);
-  g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = PPCOL.cream;
-  g.font = ppFont(9 * s, false); g.fillText(PP.scr.a.toUpperCase(), 10 * s, 11 * s, w - 20 * s);
-  g.font = ppFont(17 * s, false); g.fillText(PP.scr.b, 10 * s, 29 * s, w - 20 * s);
-  g.fillStyle = '#BDB8A7'; g.font = ppFont(9 * s, false); if (U.draw < 0) g.fillText(PP.scr.c, 10 * s, 55 * s, w - 20 * s);
+  PP.scrDirty = false; var S = PPSCR, g = S.g, w = S.cv.width, h = S.cv.height, U = PP.ui, tw = U.draw >= 0 ? w - 60 : 500;      /* the pig has the right-hand side */
+  g.fillStyle = '#000000'; g.fillRect(0, 0, w, h);
+  g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = PPCOL.cyan;
+  g.font = ppFont(54); ppT(g, PP.scr.a.toUpperCase(), 30, 30, tw, 2.5);
+  g.fillStyle = '#FFFFFF'; g.font = ppFont(112); ppT(g, PP.scr.b.toUpperCase(), 30, 100, tw, 4);
+  if (U.draw < 0){ g.fillStyle = '#C9CBD2'; g.font = ppFont(48); var ws = PP.scr.c.toUpperCase().split(' '), ln = '', y = 250;      /* the hint wraps onto up to four lines */
+    ws.forEach(function(wd){ var t2 = ln ? ln + ' ' + wd : wd; if (g.measureText(t2).width > tw && ln){ if (y < 460) ppT(g, ln, 30, y, tw, 2); y += 52; ln = wd; } else ln = t2; }); if (ln && y < 460) ppT(g, ln, 30, y, tw, 2); }
   if (U.draw >= 0 && PP.p && PP.lib){            /* the Shaper wave, drawn where you drag */
-    var cu = PP.p.curves[U.draw], x0 = 10 * s, x1 = w - 10 * s, yc = h * 0.62, yh = h * 0.28;
-    g.strokeStyle = '#DEC4D2'; g.lineWidth = 2 * s; g.beginPath();
-    for (var i = 0; i <= 80; i++){ var y = PP.lib.wave(i / 80, 8, cu, 0, 0); if (i) g.lineTo(x0 + (x1 - x0) * i / 80, yc - y * yh); else g.moveTo(x0, yc - y * yh); } g.stroke();
-    g.fillStyle = PPCOL.cyan; for (var j = 0; j < 8; j++){ g.beginPath(); g.arc(x0 + (x1 - x0) * j / 7, yc - cu[j] * yh, 3 * s, 0, 7); g.fill(); }
+    var cu = PP.p.curves[U.draw], x0 = 30, x1 = w - 30, yc = h * 0.64, yh = h * 0.27;
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 6; g.beginPath();
+    for (var i = 0; i <= 80; i++){ var yy = PP.lib.wave(i / 80, 8, cu, 0, 0); if (i) g.lineTo(x0 + (x1 - x0) * i / 80, yc - yy * yh); else g.moveTo(x0, yc - yy * yh); } g.stroke();
+    g.fillStyle = PPCOL.cyan; for (var j = 0; j < 8; j++){ g.beginPath(); g.arc(x0 + (x1 - x0) * j / 7, yc - cu[j] * yh, 9, 0, 7); g.fill(); }
   }
   S.t.needsUpdate = true;
 }
+/* the main screen's pig: the next of its six expressions on every beat of the room's tempo, with a slight wiggle */
+function ppPig(now){
+  var beat = now / 1000 * M.bpm / 60, f = Math.floor(beat) % 6, P2 = PPPIG, show = PP.ui.draw < 0;
+  if (P2.m.visible !== show) P2.m.visible = show; if (!show) return;
+  P2.m.rotation.z = Math.sin(beat * Math.PI) * 0.07; var sc = 1 + 0.035 * Math.abs(Math.sin(beat * Math.PI)); P2.m.scale.set(sc, sc, 1);
+  if (PP.pigAt === f || !PPIMG.face.ok) return; PP.pigAt = f;
+  P2.g.clearRect(0, 0, P2.cv.width, P2.cv.height); P2.g.drawImage(PPIMG.face, (f % 3) * 256, Math.floor(f / 3) * 256, 256, 256, 0, 0, P2.cv.width, P2.cv.height); P2.t.needsUpdate = true;
+}
+/* the banner: pig facts going by, three asterisks before each, in an order shuffled for this visit; the big pig lies over its right end */
+function ppPaintBanner(now, dt){
+  var B = PPBAN, g = B.g, w = B.cv.width, h = B.cv.height;
+  if (!PP.banT){ var a = PPFACTS.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t2 = a[i]; a[i] = a[j]; a[j] = t2; } PP.banT = a.map(function(f){ return '*** ' + f.toUpperCase() + ' '; }).join(''); PP.banX = 0; PP.banW = 0; }
+  g.font = ppFont(96); if (!PP.banW) PP.banW = g.measureText(PP.banT).width;
+  PP.banX = (PP.banX + Math.min(dt, 0.1) * 150) % PP.banW;
+  g.fillStyle = '#000000'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(PP.banT, -PP.banX, h / 2 + 4); if (PP.banW - PP.banX < w) g.fillText(PP.banT, PP.banW - PP.banX, h / 2 + 4);
+  if (PPIMG.banner.ok) g.drawImage(PPIMG.banner, 0, 0, w, h);
+  B.t.needsUpdate = true;
+}
+/* the three effect slots: the strip, the four knobs and the screen take the colour of the group of the effect in that slot;
+   the screen's pig is one of six frames, further along the more Amount there is (the last frame at full) */
+function ppRound(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function ppPaintHeads(){
-  PP.headDirty = false; if (!PP.p) return;
-  PPHEAD.forEach(function(H, k){ var g = H.g, w = H.cv.width, h = H.cv.height, s = H.s * PPK, slot = PP.p.fxOrder[k];
-    g.clearRect(0, 0, w, h); g.fillStyle = PPCOL.gold; g.fillRect(0, 0, w, h); g.fillStyle = PPCOL.dark; g.font = ppFont(11 * s, true); g.textBaseline = 'middle'; g.textAlign = 'left';
-    var txt = 'EFFECT ' + (slot + 1), x = 6 * s; for (var i = 0; i < txt.length; i++){ g.fillText(txt[i], x, h / 2 + s); x += g.measureText(txt[i]).width + 0.5 * s; }
-    if (PPN['ppfxh' + k].hov){ g.strokeStyle = PPCOL.lilac; g.lineWidth = 2 * s; g.strokeRect(1, 1, w - 2, h - 2); }
-    H.t.needsUpdate = true; });
+  PP.headDirty = false; if (!PP.p || !PP.lib) return; var p = PP.p, L = PP.lib;
+  [0, 1, 2].forEach(function(k){
+    var H = PPHEAD[k], g = H.g, w = H.cv.width, h = H.cv.height, s = H.s, slot = p.fxOrder[k], def = L.effectAt(p, slot), G = PPGROUP[def.group] || PPGROUP[0], key = L.effectKeys[slot];
+    g.clearRect(0, 0, w, h); g.fillStyle = G[1]; ppRound(g, 0, 0, w, h, 12 * s); g.fill();
+    g.fillStyle = PPCOL.dark; g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = Math.round(40 * s) + 'px ' + PPNAME; g.fillText('EFFECT ' + (slot + 1), 17 * s, h / 2 + 2 * s);
+    g.font = ppFont(40 * s); ppT(g, 'MS', 211 * s, h / 2 + 1.5 * s, undefined, 1.6 * s); ppT(g, 'SYNC', 343 * s, h / 2 + 1.5 * s, undefined, 1.6 * s);
+    if (PPN['ppfxh' + k].hov){ g.strokeStyle = '#FFFFFF'; g.lineWidth = 3 * s; ppRound(g, 1.5 * s, 1.5 * s, w - 3 * s, h - 3 * s, 11 * s); g.stroke(); }
+    H.t.needsUpdate = true;
+    ['ppfxt' + k, 'ppfx' + k + 'rate', 'ppfx' + k + 'amount', 'ppfx' + k + 'level'].forEach(function(id){ PPN[id].look(G[1]); });
+    var S = PPFXS[k], g2 = S.g, w2 = S.cv.width, h2 = S.cv.height, im = PPIMG[def.group], fr = clamp(Math.round(p.v[key + 'level'] * 5), 0, 5), sig = def.group + '/' + def.mode + '/' + fr + '/' + (im && im.ok);
+    if (S.sig === sig) return; S.sig = sig;
+    g2.fillStyle = '#000000'; g2.fillRect(0, 0, w2, h2);
+    if (im && im.ok) g2.drawImage(im, (fr % 3) * 256, Math.floor(fr / 3) * 256, 256, 256, (w2 - 470) / 2, -28, 470, 470);
+    g2.font = ppFont(56); g2.textBaseline = 'middle'; g2.textAlign = 'left';
+    var a = 'GROUP: ', wa = g2.measureText(a).width, wb = g2.measureText(G[0]).width, x0 = (w2 - wa - wb) / 2;
+    g2.fillStyle = '#FFFFFF'; ppT(g2, a, x0, 441, undefined, 2.5); g2.fillStyle = G[1]; ppT(g2, G[0], x0 + wa, 441, undefined, 2.5);
+    g2.fillStyle = '#FFFFFF'; g2.textAlign = 'center'; ppT(g2, 'EFFECT: ' + ppFxName(def).toUpperCase(), w2 / 2, 497, w2 - 24, 2.5);
+    S.t.needsUpdate = true;
+  });
 }
 function ppPaintMatrix(now){
   PP.matDirty = false; if (!PP.p || !PP.lib) return;
   var M2 = PPMAT, g = M2.g, s = M2.s, R0 = M2.r, p = PP.p, U = PP.ui, L = PP.lib, view = U.view;
   function X(px){ return (px - R0[0]) * s; } function Y(py){ return (py - R0[1]) * s; }
   g.clearRect(0, 0, M2.cv.width, M2.cv.height);
-  var pg = ppEl('pppage').r; g.fillStyle = PPCOL.cream; g.font = ppFont(8 * PPK * s, false); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Page ' + ['A', 'B', 'C'][U.page], X(pg[0] + pg[2] / 2), Y(pg[1] + pg[3] / 2));
-  g.strokeStyle = PPCOL.cream; g.lineWidth = 1.2 * s; g.beginPath(); g.moveTo(X(pg[0] - 40 * PPK), Y(pg[1] - 2 * PPK)); g.lineTo(X(pg[0] + pg[2] + 40 * PPK), Y(pg[1] - 2 * PPK)); g.stroke();
+  var pg = ppEl('pppage').r, sf = ppEl('ppmsurf').r; g.fillStyle = '#FFFFFF'; g.font = ppFont(34 * s); g.textAlign = 'center'; g.textBaseline = 'middle'; ppT(g, 'PAGE ' + ['A', 'B', 'C'][U.page], X(pg[0] + pg[2] / 2), Y(pg[1] + pg[3] / 2), undefined, 1.5 * s);
+  g.fillStyle = '#211F27'; g.fillRect(X(sf[0]), Y(sf[1]), sf[2] * s, sf[3] * s);
   var cols = [0, 1, 2, 3, 4 + 3 * U.page, 5 + 3 * U.page, 6 + 3 * U.page], perf = view === 1, x = view === 1 ? (p.freakLayout === 0 ? p.xy[0] : PP.freak.x) : 0, y = view === 1 ? (p.freakLayout === 0 ? p.xy[1] : PP.freak.y) : 0;
   for (var i = 0; i < 7; i++){
-    var h = ppEl('ppmcol' + i).r, cI = cols[i], name = i < 4 ? ['Pitch', 'Wave 1', 'Timbre 1', 'Cutoff'][i] : (p.assign[cI - 4] ? ppTitle(p.assign[cI - 4]) : 'Assign ' + (i - 3));
-    g.fillStyle = U.col === cI && !perf ? '#FFFFFF' : PPCOL.cream; g.font = ppFont(7.5 * PPK * s, U.col === cI && !perf); g.fillText(name, X(h[0] + h[2] / 2), Y(h[1] + h[3] / 2), h[2] * s * 1.1);
-    var rr = ppEl('ppmrow' + i).r; g.textAlign = 'left'; g.fillStyle = U.row === i && !perf ? '#FFFFFF' : PPCOL.cream; g.font = ppFont(7.5 * PPK * s, U.row === i && !perf); g.fillText(L.rowNames[i], X(rr[0]), Y(rr[1] + rr[3] / 2)); g.textAlign = 'center';
+    var h = ppEl('ppmcol' + i).r, cI = cols[i], name = (i < 4 ? ['Pitch', 'Wave 1', 'Timbre 1', 'Cutoff'][i] : (p.assign[cI - 4] ? ppTitle(p.assign[cI - 4]) : 'Assign ' + (i - 3))).toUpperCase();
+    g.fillStyle = U.col === cI && !perf ? PPCOL.cyan : '#FFFFFF'; g.font = ppFont(30 * s); ppT(g, name, X(h[0] + h[2] / 2), Y(h[1] + h[3] / 2), h[2] * s * 0.95, 1.4 * s);
+    var rr = ppEl('ppmrow' + i).r; g.fillStyle = U.row === i && !perf ? PPCOL.cyan : '#FFFFFF'; g.fillText(['CYC ENV', 'ENVELOPE', 'LFO 1', 'LFO 2', 'VELO AT', 'WHEEL', 'KEYBOARD'][i], X(rr[0] + rr[2] / 2), Y(rr[1] + rr[3] / 2), rr[2] * s); g.strokeStyle = g.fillStyle; g.lineWidth = 1.4 * s; g.strokeText(['CYC ENV', 'ENVELOPE', 'LFO 1', 'LFO 2', 'VELO AT', 'WHEEL', 'KEYBOARD'][i], X(rr[0] + rr[2] / 2), Y(rr[1] + rr[3] / 2), rr[2] * s);
   }
   var t = now / 1000, lvl = PP.data && PP.data.peak || 0;
   for (var r = 0; r < 7; r++) for (var c = 0; c < 7; c++){
     var e = ppEl('ppm' + r + '_' + c).r, cx = X(e[0] + e[2] / 2), cy = Y(e[1] + e[3] / 2), col = cols[c], d = p.routes[r + ',' + col] || 0, sel = r === U.row && col === U.col, axis = r === U.row || col === U.col;
-    var tr = PPCOL.trace, led = '#35343D', ps = PPK * s, hv = PPN['ppm' + r + '_' + c].hov;
+    var tr = PPCOL.trace, led = '#35343D', ps = 3 * s, hv = PPN['ppm' + r + '_' + c].hov;
     if (view === 0){ if (axis) tr = '#C4A5E0'; if (sel){ tr = '#F0DAFF'; led = '#EDE6FF'; } else if (d) led = d > 0 ? 'rgba(90,214,232,' + Math.max(0.2, Math.abs(d)) + ')' : 'rgba(166,236,178,' + Math.max(0.2, Math.abs(d)) + ')'; else if (axis) led = '#BFA2DB'; }
     else if (view === 2){ tr = '#524E5B'; var dist = Math.hypot(c - 3, r - 3), m = L.visualNames[p.visualMode], q = 0;
       if (p.visualMode === 0) q = clamp(lvl * 6 - (6 - r) * 0.08 + 0.15 * Math.sin(t * 4 + c), 0, 1); else if (p.visualMode === 1) q = (Math.sin(c * 0.7 + r * 0.6 - t) + 1) * 0.35;
       else if (p.visualMode === 2) q = Math.max(0, 0.6 - Math.abs(dist - 2 - Math.sin(t) * 0.5) * 0.5); else if (p.visualMode === 3) q = Math.sin(Math.floor(t * 8) * 13 + c * 33 + r * 17) > 0.85 ? 0.85 : 0;
       led = 'rgba(100,211,234,' + q.toFixed(3) + ')'; }
     else { var ax = r === 6 - Math.round(y * 6) || c === Math.round(x * 6); tr = ax ? '#C4A5E0' : PPCOL.trace; led = 'rgba(204,175,236,' + (ax ? 0.9 : 0.08) + ')'; }
-    g.strokeStyle = tr; g.lineWidth = 1 * s; g.beginPath(); g.moveTo(X(e[0]), cy); g.lineTo(X(e[0] + e[2]), cy); g.moveTo(cx, Y(e[1])); g.lineTo(cx, Y(e[1] + e[3])); g.stroke();
+    g.strokeStyle = tr; g.lineWidth = 2.5 * s; g.beginPath(); g.moveTo(cx - 54 * s, cy); g.lineTo(cx + 54 * s, cy); g.moveTo(cx, cy - 32 * s); g.lineTo(cx, cy + 32 * s); g.stroke();
     g.fillStyle = '#28272E'; g.fillRect(cx - 8 * ps, cy - 8 * ps, 16 * ps, 16 * ps); g.fillStyle = '#28272E'; g.fillRect(cx - 5 * ps, cy - 5 * ps, 10 * ps, 10 * ps);
     g.strokeStyle = hv && view !== 1 ? '#90F0A8' : tr; g.lineWidth = 1 * ps; g.strokeRect(cx - 5 * ps, cy - 5 * ps, 10 * ps, 10 * ps);
     g.fillStyle = led; g.shadowColor = led; g.shadowBlur = 5 * ps; g.fillRect(cx - 2 * ps, cy - 2 * ps, 4 * ps, 4 * ps); g.shadowBlur = 0;
@@ -571,7 +624,7 @@ function ppPaintMatrix(now){
     g.globalAlpha = 0.8; g.fillStyle = '#CFB5ED'; g.fillRect(px0, dy, pw, 1 * s); g.fillRect(dx, py0, 1 * s, ph); g.globalAlpha = 1;
     g.fillStyle = 'rgba(233,211,255,.13)'; g.beginPath(); g.arc(dx, dy, 11 * PPK * s, 0, 7); g.fill();
     g.fillStyle = PPCOL.cyan; g.strokeStyle = PPCOL.lilac; g.lineWidth = 2 * PPK * s; g.beginPath(); g.arc(dx, dy, 6 * PPK * s, 0, 7); g.fill(); g.stroke();
-    if (p.freakLayout >= 3){ g.fillStyle = PPCOL.cream; g.font = ppFont(9 * PPK * s, true); [['A', 0, 0], ['B', 1, 0], ['C', 0, 1], ['D', 1, 1]].forEach(function(a){ g.fillText(a[0], px0 + (a[1] ? pw - 10 * PPK * s : 10 * PPK * s), py0 + (a[2] ? ph - 10 * PPK * s : 10 * PPK * s)); }); }
+    if (p.freakLayout >= 3){ g.fillStyle = PPCOL.cream; g.font = ppFont(34 * s); [['A', 0, 0], ['B', 1, 0], ['C', 0, 1], ['D', 1, 1]].forEach(function(a){ g.fillText(a[0], px0 + (a[1] ? pw - 10 * PPK * s : 10 * PPK * s), py0 + (a[2] ? ph - 10 * PPK * s : 10 * PPK * s)); }); }
   }
   M2.t.needsUpdate = true;
 }
