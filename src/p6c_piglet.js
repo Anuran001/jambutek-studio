@@ -565,8 +565,9 @@ function ppPaintBanner(now, dt){
   if (!PP.banT){ var a = PPFACTS.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t2 = a[i]; a[i] = a[j]; a[j] = t2; } PP.banT = a.map(function(f){ return '*** ' + f.toUpperCase() + ' '; }).join(''); PP.banX = 0; PP.banW = 0; }
   g.font = ppFont(96); if (!PP.banW) PP.banW = g.measureText(PP.banT).width;
   PP.banX = (PP.banX + Math.min(dt, 0.1) * 150) % PP.banW;
-  g.fillStyle = '#000000'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText(PP.banT, -PP.banX, h / 2 + 4); if (PP.banW - PP.banX < w) g.fillText(PP.banT, PP.banW - PP.banX, h / 2 + 4);
+  g.fillStyle = '#000000'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  var by = h / 2 + (g.measureText('H').actualBoundingBoxAscent || 48) / 2;      /* centred on the capitals' real height */
+  g.fillText(PP.banT, -PP.banX, by); if (PP.banW - PP.banX < w) g.fillText(PP.banT, PP.banW - PP.banX, by);
   if (PPIMG.banner.ok) g.drawImage(PPIMG.banner, 0, 0, w, h);
   B.t.needsUpdate = true;
 }
@@ -579,7 +580,7 @@ function ppPaintHeads(){
     var H = PPHEAD[k], g = H.g, w = H.cv.width, h = H.cv.height, s = H.s, slot = p.fxOrder[k], def = L.effectAt(p, slot), G = PPGROUP[def.group] || PPGROUP[0], key = L.effectKeys[slot];
     g.clearRect(0, 0, w, h); g.fillStyle = G[1]; ppRound(g, 0, 0, w, h, 12 * s); g.fill();
     g.fillStyle = PPCOL.dark; g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = Math.round(40 * s) + 'px ' + PPNAME; g.fillText('EFFECT ' + (slot + 1), 17 * s, h / 2 + 2 * s);
-    g.font = ppFont(40 * s); ppT(g, 'MS', 211 * s, h / 2 + 1.5 * s, undefined, 1.6 * s); ppT(g, 'SYNC', 343 * s, h / 2 + 1.5 * s, undefined, 1.6 * s);
+    g.font = ppFont(40 * s); g.textBaseline = 'alphabetic'; var hy = h / 2 + (g.measureText('H').actualBoundingBoxAscent || 20 * s) / 2; ppT(g, 'MS', 211 * s, hy, undefined, 1.6 * s); ppT(g, 'SYNC', 343 * s, hy, undefined, 1.6 * s);
     if (PPN['ppfxh' + k].hov){ g.strokeStyle = '#FFFFFF'; g.lineWidth = 3 * s; ppRound(g, 1.5 * s, 1.5 * s, w - 3 * s, h - 3 * s, 11 * s); g.stroke(); }
     H.t.needsUpdate = true;
     ['ppfxt' + k, 'ppfx' + k + 'rate', 'ppfx' + k + 'amount', 'ppfx' + k + 'level'].forEach(function(id){ PPN[id].look(G[1]); });

@@ -303,7 +303,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.330</span>
+    <span id="verFps">studio v0.331</span>
   </div>
 </div>
 
@@ -335,7 +335,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.330</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.331</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -6921,8 +6921,9 @@ function ppPaintBanner(now, dt){
   if (!PP.banT){ var a = PPFACTS.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t2 = a[i]; a[i] = a[j]; a[j] = t2; } PP.banT = a.map(function(f){ return '*** ' + f.toUpperCase() + ' '; }).join(''); PP.banX = 0; PP.banW = 0; }
   g.font = ppFont(96); if (!PP.banW) PP.banW = g.measureText(PP.banT).width;
   PP.banX = (PP.banX + Math.min(dt, 0.1) * 150) % PP.banW;
-  g.fillStyle = '#000000'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText(PP.banT, -PP.banX, h / 2 + 4); if (PP.banW - PP.banX < w) g.fillText(PP.banT, PP.banW - PP.banX, h / 2 + 4);
+  g.fillStyle = '#000000'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFFFFF'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  var by = h / 2 + (g.measureText('H').actualBoundingBoxAscent || 48) / 2;      /* centred on the capitals' real height */
+  g.fillText(PP.banT, -PP.banX, by); if (PP.banW - PP.banX < w) g.fillText(PP.banT, PP.banW - PP.banX, by);
   if (PPIMG.banner.ok) g.drawImage(PPIMG.banner, 0, 0, w, h);
   B.t.needsUpdate = true;
 }
@@ -6935,7 +6936,7 @@ function ppPaintHeads(){
     var H = PPHEAD[k], g = H.g, w = H.cv.width, h = H.cv.height, s = H.s, slot = p.fxOrder[k], def = L.effectAt(p, slot), G = PPGROUP[def.group] || PPGROUP[0], key = L.effectKeys[slot];
     g.clearRect(0, 0, w, h); g.fillStyle = G[1]; ppRound(g, 0, 0, w, h, 12 * s); g.fill();
     g.fillStyle = PPCOL.dark; g.textBaseline = 'middle'; g.textAlign = 'left'; g.font = Math.round(40 * s) + 'px ' + PPNAME; g.fillText('EFFECT ' + (slot + 1), 17 * s, h / 2 + 2 * s);
-    g.font = ppFont(40 * s); ppT(g, 'MS', 211 * s, h / 2 + 1.5 * s, undefined, 1.6 * s); ppT(g, 'SYNC', 343 * s, h / 2 + 1.5 * s, undefined, 1.6 * s);
+    g.font = ppFont(40 * s); g.textBaseline = 'alphabetic'; var hy = h / 2 + (g.measureText('H').actualBoundingBoxAscent || 20 * s) / 2; ppT(g, 'MS', 211 * s, hy, undefined, 1.6 * s); ppT(g, 'SYNC', 343 * s, hy, undefined, 1.6 * s);
     if (PPN['ppfxh' + k].hov){ g.strokeStyle = '#FFFFFF'; g.lineWidth = 3 * s; ppRound(g, 1.5 * s, 1.5 * s, w - 3 * s, h - 3 * s, 11 * s); g.stroke(); }
     H.t.needsUpdate = true;
     ['ppfxt' + k, 'ppfx' + k + 'rate', 'ppfx' + k + 'amount', 'ppfx' + k + 'level'].forEach(function(id){ PPN[id].look(G[1]); });
@@ -11480,7 +11481,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.330 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.331 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
