@@ -163,8 +163,9 @@ function ppButton(e, name, o){
     if (c.text){
       var ls = String(c.text).toUpperCase().split('\n'), fs = 80, wid = 0; g.font = ppFont(fs); ls.forEach(function(t2){ wid = Math.max(wid, g.measureText(t2).width); });
       if (wid > w - 22){ fs = fs * (w - 22) / wid; g.font = ppFont(fs); }
-      g.fillStyle = c.on && !c.dim ? '#FFFFFF' : '#000000'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      ls.forEach(function(t2, k){ ppT(g, t2, w / 2, h / 2 + fs * 0.04 + (k - (ls.length - 1) / 2) * fs * 0.8, undefined, fs * 0.05); });
+      g.fillStyle = c.on && !c.dim ? '#FFFFFF' : '#000000'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      var mt = g.measureText('H'), cap = mt.actualBoundingBoxAscent || fs * 0.5, lh = cap * 1.45, y0 = h / 2 + cap / 2 - (ls.length - 1) * lh / 2;      /* centred on the capitals' real height */
+      ls.forEach(function(t2, k){ ppT(g, t2, w / 2, y0 + k * lh, undefined, fs * 0.05); });
     }
     t.needsUpdate = true;
   };
@@ -226,11 +227,12 @@ var PPCOLS = [0, 1, 2, 3];
 var PPKEYS = [];
 PPL.els.forEach(function(e){
   if (e.kind !== 'key') return;
-  var r = e.r, n = +e.id.slice(3), black = !!e.black, gap = 1.2 * PPK, H = black ? 0.012 : 0.018, mat;
+  var r = e.r, n = +e.id.slice(3), black = !!e.black, gap = 6, H = black ? 0.012 : 0.018, mat;
   var geo = new THREE.BoxGeometry((r[2] - gap) * PPQ, H, (r[3] - gap) * PPQ);
-  mat = black ? new THREE.MeshPhongMaterial({ color:0x1C1B21, emissive:0x1A191F, shininess:16, specular:0x0A0A0A }) : new THREE.MeshPhongMaterial({ color:0x1C1B17, emissive:0xB4AF9A, shininess:20, specular:0x0A0A0A });      /* lit mostly from within, so the lamps do not wash them white */
+  mat = black ? new THREE.MeshPhongMaterial({ color:0x1C1B21, emissive:0x1A191F, shininess:16, specular:0x0A0A0A }) : new THREE.MeshPhongMaterial({ color:0x14130F, emissive:0xA39E88, shininess:6, specular:0x000000 });      /* lit mostly from within, so the lamps do not wash them white */
   var m = new THREE.Mesh(geo, mat); m.position.set(ppX(r[0] + r[2] / 2), black ? 0.024 : 0.009, ppZ(r[1] + r[3] / 2)); m.castShadow = true; PPG.add(m);
-  var c = { id:e.id, kind:'key', name:'Key', n:n, black:black, m:m, mat:mat, col0:mat.color.clone(), y0:m.position.y, hov:false, down:0, glow:0, base:black ? 0x1A191F : 0xB4AF9A, zf:ppZ(r[1]), len:r[3] * PPQ };
+  var ol = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color:black ? 0x000000 : 0x3A372E })); ol.userData.noShadow = true; m.add(ol);      /* a slight outline, so each key reads on its own */
+  var c = { id:e.id, kind:'key', name:'Key', n:n, black:black, m:m, mat:mat, col0:mat.color.clone(), y0:m.position.y, hov:false, down:0, glow:0, base:black ? 0x1A191F : 0xA39E88, zf:ppZ(r[1]), len:r[3] * PPQ };
   c.hover = function(on){ c.hov = on; };
   reg(c, [m]); ppReg(c, e); PPKEYS.push(c);
 });
@@ -241,6 +243,7 @@ PPL.els.forEach(function(e){
   var col = new THREE.Color(e.cap || '#E89C83'), capM = new THREE.MeshPhongMaterial({ color:0x333333, emissive:col, emissiveIntensity:0.8, shininess:8, specular:0x050505 });
   var cap = new THREE.Mesh(new THREE.BoxGeometry(77.6 * PPQ, 0.006, 44.8 * PPQ), capM); g.add(cap);
   var bar = new THREE.Mesh(new THREE.BoxGeometry(79.4 * PPQ, 0.0004, 6.4 * PPQ), new THREE.MeshBasicMaterial({ color:0x1A1C21 })); bar.position.y = 0.0032; bar.userData.noShadow = true; cap.add(bar);
+  for (var i = 0; i < 24; i++){ var rb = new THREE.Mesh(new THREE.BoxGeometry(r[2] * PPQ * 0.72, 0.0006, 5 * PPQ), new THREE.MeshBasicMaterial({ color:i === (id === 'pppitch' ? 12 : 23) ? 0xD8D8D8 : 0x2A2B2F })); rb.position.set(0, 0.0008, lerp(ppZ(r[1] + 14), ppZ(r[1] + r[3] - 14), i / 23.0001)); rb.userData.noShadow = true; g.add(rb); }      /* the ridges in the slot; a light one marks where it rests */
   var hit = new THREE.Mesh(new THREE.BoxGeometry(r[2] * PPQ * 1.6, 0.014, r[3] * PPQ + 0.01), HITMAT); hit.position.set(0, 0.006, ppZ(r[1] + r[3] / 2)); g.add(hit);
   var c = { id:id, kind:'fader', name:id === 'pppitch' ? 'Pitch bend · springs back' : 'Mod wheel', v:id === 'pppitch' ? 0.5 : 0, def:id === 'pppitch' ? 0.5 : 0, step:0.04, g:g, cap:cap,
     show:function(){ cap.position.set(0, 0.004, lerp(zBot, zTop, c.v)); }, hover:function(on){ capM.emissiveIntensity = on ? 1 : 0.8; } };
@@ -260,7 +263,7 @@ function ppVis(c, on){ if (!c || c.vis === on) return; c.vis = on; solids.forEac
 function ppFace(on){
   MFG.children.forEach(function(o){ if (o !== PPG) ppLayers(o, !on); });
   ppLayers(PPG, on); if (on) ppVisAll(true);
-  if (DEVS && DEVS.mf) DEVS.mf.d = on ? 0.72 : 0.69;
+  if (DEVS && DEVS.mf) DEVS.mf.d = on ? 0.65 : 0.69;
   var hud = document.getElementById('hudMf'); if (hud){ if (hud.dataset.old == null) hud.dataset.old = hud.innerHTML;
     hud.innerHTML = on ? '<b>Drag</b> or <b>scroll</b> knobs &middot; <b>hold</b> a matrix point to clear it &middot; <b>drag</b> an effect name to another slot<br><b>A W S E D F T G Y H U J K O L P</b> notes &middot; <b>Z</b> / <b>X</b> octave &middot; <b>Space</b> start / stop &middot; <b>Esc</b> steps back' : hud.dataset.old; }
 }
@@ -638,7 +641,7 @@ mfKeyDown = function(n, vel){ if (PP.on) return ppKeyDown(n, vel); return mfKeyD
 mfKeyUp = function(n){ if (PP.on) return ppKeyUp(n); return mfKeyUp0(n); };
 mfNoteAt = function(n, vel, t, dur){ if (PP.on) return ppNoteAt(n, vel, t, dur); return mfNoteAt0(n, vel, t, dur); };
 mfAudio = function(){ if (PP.on) return ppAudio(); return mfAudio0(); };
-mfUpdate = function(now, dt){ var d = PP.on ? 0.72 : 0.69; if (DEVS.mf.d !== d) DEVS.mf.d = d; if (PP.on) return ppUpdate(now, dt); return mfUpdate0(now, dt); };
+mfUpdate = function(now, dt){ var d = PP.on ? 0.65 : 0.69;      /* the new face is bigger and busier: lean in a little closer */ if (DEVS.mf.d !== d) DEVS.mf.d = d; if (PP.on) return ppUpdate(now, dt); return mfUpdate0(now, dt); };
 mfClock = function(t, N, sd, sw){ if (PP.on) return; return mfClock0(t, N, sd, sw); };
 mfOnStart = function(){ if (PP.on) return; return mfOnStart0(); };
 mfOnStop = function(){ if (PP.on) return ppStop(); return mfOnStop0(); };
