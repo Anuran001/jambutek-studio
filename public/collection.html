@@ -303,7 +303,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.338</span>
+    <span id="verFps">studio v0.339</span>
   </div>
 </div>
 
@@ -335,7 +335,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.338</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.339</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -11497,7 +11497,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.338 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.339 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
@@ -11653,7 +11653,7 @@ window.__studio = { MFG:MFG, mfNoteAt:function(a, b, c, d){ return mfNoteAt(a, b
   var css = document.createElement('style');
   css.textContent = 'body>*:not(#view):not(#jbc):not(#loading):not(script):not(style){display:none!important}' +
     '#jbc{position:fixed;inset:0;z-index:4;font:13px/1.45 Inconsolata,ui-monospace,monospace;color:#D8D8D8;-webkit-user-select:none;user-select:none}' +
-    '#jbcHit{position:absolute;inset:0;cursor:grab;touch-action:none}#jbcHit.drag{cursor:grabbing}' +
+    '#jbcHit{position:absolute;inset:0;touch-action:pinch-zoom}' +
     '.jbcTop{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:8px}' +
     '.jbcPill{display:flex;align-items:center;gap:9px;min-height:40px;padding:0 14px;background:rgba(6,7,10,.62);border:1px solid rgba(216,216,216,.18);border-radius:10px;color:#D8D8D8;font:inherit;letter-spacing:.06em;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}' +
     '.jbcPill i{width:8px;height:8px;border-radius:2px;background:#3a3f48}.jbcPill[aria-pressed=true] i{background:#90F0A8;box-shadow:0 0 8px #90F0A8}' +
@@ -11673,7 +11673,7 @@ window.__studio = { MFG:MFG, mfNoteAt:function(a, b, c, d){ return mfNoteAt(a, b
   document.head.appendChild(css);
   var ui = document.createElement('div'); ui.id = 'jbc';
   var arrow = function(d){ return '<svg viewBox="0 0 10 10"><path d="' + (d < 0 ? 'M7 0L2 5l5 5V8L4 5l3-3z' : 'M3 0l5 5-5 5V8l3-3-3-3z') + '"/></svg>'; };
-  ui.innerHTML = '<div id="jbcHit" aria-label="Drag to turn the instrument, scroll to zoom"></div>' +
+  ui.innerHTML = '<div id="jbcHit" aria-label="Point at the instrument to tilt it, scroll to zoom"></div>' +
     '<div class="jbcDots" id="jbcDots">' + ITEMS.map(function(){ return '<b></b>'; }).join('') + '</div>' +
     '<div class="jbcTop"><button class="jbcPill" id="jbcHolo" aria-pressed="false"><i></i>HOLO</button><button class="jbcPill" id="jbcSnd" aria-pressed="true"><i></i>SOUND</button></div>' +
     '<button class="jbcArw" id="jbcPrev" aria-label="Previous instrument">' + arrow(-1) + '</button><button class="jbcArw" id="jbcNext" aria-label="Next instrument">' + arrow(1) + '</button>' +
@@ -11854,16 +11854,10 @@ window.__studio = { MFG:MFG, mfNoteAt:function(a, b, c, d){ return mfNoteAt(a, b
   Element.prototype.requestPointerLock = function(){};      /* the room locks the mouse on a click; here it must stay free to drag */
   var hit = $('jbcHit'), ptrs = new Map(), last = null, pinch0 = 0, zoom0 = 1;
   function grab(){ C.user = true; C.idle = 0; }
-  hit.addEventListener('pointerdown', function(e){ hit.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); grab(); C.drag = true; last = [e.clientX, e.clientY]; hit.classList.add('drag');
-    if (ptrs.size === 2){ var v = Array.from(ptrs.values()); pinch0 = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); zoom0 = C.zoom; } e.preventDefault(); });
   hit.addEventListener('pointermove', function(e){
     var w = window.innerWidth, h = window.innerHeight, cx = w / 2, cy = h * 0.44, px = Math.max(1, h / 420);
     C.tlx = (e.clientX - cx) / px; C.tly = (e.clientY - cy) / px; C.thov = Math.abs(e.clientX - cx) < w * 0.3 && Math.abs(e.clientY - cy) < h * 0.24 ? 1 : 0;
-    if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
-    if (ptrs.size === 2){ var v = Array.from(ptrs.values()); C.zoom = clamp(zoom0 * Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) / pinch0, 0.8, 1.45); return; }
-    C.yaw += (e.clientX - last[0]) * 0.011; C.pitch = clamp(C.pitch + (e.clientY - last[1]) * 0.005, -0.35, 0.35); last = [e.clientX, e.clientY]; C.idle = 0; });
-  function up(e){ ptrs.delete(e.pointerId); if (!ptrs.size){ C.drag = false; hit.classList.remove('drag'); } }
-  hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
+  });      /* no dragging: the pointer over it only holds it still and leans it */
   hit.addEventListener('pointerleave', function(){ C.tlx = C.tly = 0; C.thov = 0; });
   hit.addEventListener('wheel', function(e){ e.preventDefault(); grab(); C.zoom = clamp(C.zoom * Math.exp(-e.deltaY * 0.0012), 0.8, 1.45); }, { passive:false });
   window.addEventListener('keydown', function(e){ e.stopImmediatePropagation();
