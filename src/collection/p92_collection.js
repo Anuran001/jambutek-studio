@@ -157,6 +157,20 @@
   $('jbcPrev').onclick = function(){ go(idx - 1, -1); }; $('jbcNext').onclick = function(){ go(idx + 1, 1); };
   function toggle(id, fn){ var b = $(id); b.onclick = function(){ var v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); fn(v); }; }
   toggle('jbcSnd', function(v){ sound = v; });
+  /* ---- phones: the instrument leans against the way the phone is tilted. The rest angle follows slowly, so any comfortable hold is level. ---- */
+  var GY = { on:false, b0:null, g0:null, x:0, y:0, tx:0, ty:0 };
+  function gyro(e){
+    if (e.beta == null || e.gamma == null) return; var b = e.beta, g = e.gamma, ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+    if (ang === 90){ var t1 = b; b = -g; g = t1; } else if (ang === -90 || ang === 270){ var t2 = b; b = g; g = -t2; } else if (ang === 180){ b = -b; g = -g; }
+    if (GY.b0 === null){ GY.b0 = b; GY.g0 = g; } GY.on = true;
+    GY.b0 += (b - GY.b0) * 0.012; GY.g0 += (g - GY.g0) * 0.012;      /* the rest angle drifts after the hand */
+    GY.tx = -(b - GY.b0); GY.ty = -(g - GY.g0);
+  }
+  function gyroStart(){ var D = window.DeviceOrientationEvent; if (!D || GY.asked) return; GY.asked = true;
+    if (typeof D.requestPermission === 'function') D.requestPermission().then(function(r){ if (r === 'granted') addEventListener('deviceorientation', gyro); }).catch(function(){});
+    else addEventListener('deviceorientation', gyro); }
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') gyroStart();      /* Android: straight away */
+  ui.addEventListener('touchend', gyroStart); ui.addEventListener('click', gyroStart);      /* iPhone: asks on the first tap */
   MP.dofNow = function(){ return { a:3, f:DIST / C.zoom }; };      /* the room behind falls out of focus */
 
   /* ---- every frame, called from the room's camera step ---- */
@@ -179,7 +193,8 @@
     enterT = Math.min(1, enterT + dt * 2.4);
     var pos = tmp.copy(EYE).addScaledVector(fwd, DIST / C.zoom);
     hold.position.copy(pos).addScaledVector(right, (1 - ease(enterT)) * 1.6 * dir).addScaledVector(upv, Math.sin(t * 1.6) * 0.012 + LIFT());
-    hold.quaternion.copy(camera.quaternion); hold.rotateX(clamp(C.ly * lpp, -lim, lim) * C.hov); hold.rotateY(clamp(C.lx * lpp, -lim, lim) * C.hov);      /* hovering leans it a little, like the holo card */
+    hold.quaternion.copy(camera.quaternion); hold.rotateX(clamp(C.ly * lpp, -lim, lim) * C.hov); hold.rotateY(clamp(C.lx * lpp, -lim, lim) * C.hov);
+    if (GY.on){ var gk = Math.min(1, dt * 10), d2r = Math.PI / 180 * 0.6; GY.x += (clamp(GY.tx * d2r, -lim, lim) - GY.x) * gk; GY.y += (clamp(GY.ty * d2r, -lim, lim) - GY.y) * gk; hold.rotateX(GY.x); hold.rotateY(GY.y); }      /* hovering leans it a little, like the holo card */
     hold.scale.setScalar(Math.max(0.001, back(enterT)) * (1 + (HOVER_SCALE - 1) * C.hov));
     tiltG.rotation.set(Math.PI / 2 - 0.2 + C.pitch, 0, 0);
     spinG.rotation.y = 0;
