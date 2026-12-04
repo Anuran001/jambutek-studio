@@ -1,0 +1,7 @@
+byod: https://github.com/Chowdhury-DSP/BYOD @ 1cf22b6ac802b9dc33cfc9f8dd6af5b3c3e40bc9
+centaur: https://github.com/jatinchowdhury18/KlonCentaur @ f3bb633a593b6fbb22a44c1ef9d1dbedbfe92d5b
+daisy: https://github.com/electro-smith/DaisySP @ 2c72eaf9eac5fc0dca1919d65d606da907832618
+wdf: https://github.com/Chowdhury-DSP/chowdsp_wdf @ 7a3c85e47346af7765c23c8855b032f6c0bcdedb
+math: https://github.com/Chowdhury-DSP/math_approx @ 0c68d4d17242d707ba07fa7f1901692b7ed72d58
+utils: https://github.com/Chowdhury-DSP/chowdsp_utils @ 4830738ff7e2b7e0def7036fa3b0d8f75e2983f8
+juce: https://github.com/lv2-porting-project/JUCE @ f00a420bc348d79c4688b33b2b905b8ca0f25a3a

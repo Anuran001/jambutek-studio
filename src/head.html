@@ -233,6 +233,8 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
    shrunk as one piece to fit smaller windows (the script sets "zoom" on .wrap). ---- */
 @font-face{ font-family:'Pixel Game'; src:url(fonts/pixelgame.otf) format('opentype'); font-display:swap }
 @font-face{ font-family:'Merchant Copy'; src:url(fonts/merchantcopy.ttf) format('truetype'); font-display:swap }
+@font-face{ font-family:'Inconsolata'; src:url(fonts/inconsolata.woff2) format('woff2'); font-weight:400; font-display:swap }
+@font-face{ font-family:'Inconsolata'; src:url(fonts/inconsolata-bold.woff2) format('woff2'); font-weight:700; font-display:swap }
 #mpLobby.v3{ padding:0; overflow:hidden }
 #mpLobby.v3 .wrap{ width:660px; flex:none }
 #mpLobby.v3 #mpS1, #mpLobby.v3 #mpS2{ display:flex; flex-direction:column; align-items:center; width:100% }
@@ -301,7 +303,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.327</span>
+    <span id="verFps">studio v0.328</span>
   </div>
 </div>
 
@@ -333,7 +335,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.327</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.328</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -390,6 +392,8 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
   <ul><li><b>Nihara &ldquo;Narni&rdquo; Fernando</b></li><li><b>Oshini &ldquo;OP&rdquo; Perera</b></li><li><b>Yhevin Tissera</b></li></ul>
   <h3>Music</h3>
   <ul><li>Menu music: <b>Feature Creep</b> by <b>Asvajit</b></li></ul>
+  <h3>Synths</h3>
+  <ul><li><b>Poly Piglet</b> synth by <b>Nigel Perera</b> - <a href="instruments/poly-piglet/about.txt" target="_blank" rel="noopener">about and licences</a> (GPL-3.0-or-later; source in the project's vendor/poly-piglet)</li></ul>
   <h3>Instruments built after open designs</h3>
   <ul>
     <li><b>Serpent</b> sequencers - after MDD SnAkE by Maxime Dangles</li>

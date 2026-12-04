@@ -22,6 +22,7 @@ async def main():
             await pg.fill('#mpName', 'INIT'); await pg.click('#mpSolo'); await pg.wait_for_timeout(1200); await pg.click('#mpGo'); await pg.wait_for_timeout(5000)
             st = await pg.evaluate('()=>__studio.patternDump().state'); await b.close()
         assert isinstance(st, dict) and len(st) > 8, st
+        pk = 'jambutek-studio-piglet-v2'; q = json.loads(st[pk]); q['on'] = 1; st[pk] = json.dumps(q, separators=(',', ':'))      # a new jam plays Nigel's Poly Piglet; old jams keep the old one
         fp = os.path.join(here, 'vendor', 'init.json'); json.dump(st, open(fp, 'w'), separators=(',', ':')); print('wrote', fp, len(st), 'keys', os.path.getsize(fp) // 1024, 'KB'); print(sorted(k.replace('jambutek-studio-', '') for k in st))
     finally: srv.terminate()
 asyncio.run(main())

@@ -1,0 +1,832 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #19191d;
+  color: #e9e5dc;
+  font:
+    14px "Segoe UI",
+    sans-serif;
+}
+header,
+main {
+  max-width: 1550px;
+  margin: auto;
+}
+header {
+  padding: 23px 3%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid #48444d;
+  background: linear-gradient(
+    135deg,
+    #393440 0 23%,
+    #332f39 23% 42%,
+    #2a282e 42%
+  );
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 42px;
+  letter-spacing: -3px;
+  line-height: 1;
+}
+h1 i {
+  color: #ddbdcb;
+  font-style: normal;
+  font-weight: 300;
+}
+.mark {
+  font-size: 48px;
+  color: #e7d597;
+}
+small,
+footer,
+.bar span,
+h3 {
+  font:
+    10px Consolas,
+    monospace;
+  letter-spacing: 1.3px;
+}
+h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+h3 {
+  color: #c7bdc9;
+  margin: 10px 0;
+}
+.tools,
+.row,
+.bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tools {
+  margin-left: auto;
+}
+button,
+select,
+input:not([type="range"]) {
+  font: inherit;
+  background: #343139;
+  color: inherit;
+  border: 1px solid #55505b;
+  border-radius: 4px;
+  padding: 5px 7px;
+  max-width: 100%;
+}
+button {
+  cursor: pointer;
+}
+button:hover,
+button:focus-visible {
+  border-color: #eadb9f;
+}
+.on,
+#start {
+  background: #e1d19b;
+  color: #211f24;
+}
+.arm {
+  outline: 2px solid #efbfd6;
+}
+main {
+  padding: 12px 2%;
+}
+.bar {
+  justify-content: space-between;
+  margin: 4px 0 10px;
+}
+meter {
+  width: 80px;
+}
+.grid {
+  display: grid;
+  gap: 7px;
+  margin: 7px 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#middle {
+  grid-template-columns: 1.3fr 1fr 1fr;
+}
+section {
+  background: #2b292e;
+  padding: 13px;
+  border: 1px solid #48444c;
+  border-radius: 6px;
+  min-width: 0;
+}
+section > h2 {
+  border-top: 3px solid #aa94bc;
+  padding-top: 8px;
+  margin-bottom: 10px;
+}
+#fx h2 {
+  border-color: #b8a5ad;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+  margin: 9px 0;
+}
+.knob {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-width: 48px;
+  gap: 3px;
+  font-size: 11px;
+}
+.dial {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 225deg,
+    #d9bccb var(--arc),
+    #514b55 0 270deg,
+    transparent 0
+  );
+  display: grid;
+  place-items: center;
+}
+.dial:after {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(
+    var(--rot),
+    #3d3842 46%,
+    #cab9c9 47% 53%,
+    #49444d 54%
+  );
+}
+.knob input {
+  width: 100%;
+  height: 38px;
+  position: absolute;
+  top: 12px;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.knob:focus-within {
+  outline: 1px solid #eadb9f;
+}
+.knob output {
+  font: 10px Consolas;
+  color: #dcca9c;
+}
+.knob.mod .dial {
+  box-shadow: 0 0 0 2px #b690c3;
+}
+.knob .marker {
+  position: absolute;
+  top: 18px;
+  width: 3px;
+  height: 13px;
+  background: #f7db91;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.scope {
+  width: 100%;
+  height: 38px;
+  background: #242228;
+  border-radius: 4px;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: auto repeat(7, minmax(15px, 1fr));
+  gap: 3px;
+  align-items: center;
+  margin: 8px 0;
+}
+.matrix span {
+  font: 9px Consolas;
+  color: #cbbdcd;
+  overflow: hidden;
+}
+.matrix button {
+  padding: 0;
+  height: 22px;
+  font-size: 11px;
+  background: #353139;
+}
+.matrix .lit {
+  background: #927798;
+}
+.matrix .sel {
+  background: #ead69a;
+  color: #242027;
+}
+.matrix .axis {
+  color: #ffe9a5;
+}
+.pad {
+  aspect-ratio: 1;
+  max-width: 320px;
+  background:
+    linear-gradient(90deg, transparent 49.7%, #585061 50%, transparent 50.3%),
+    linear-gradient(0deg, #373240 49.7%, #585061 50%, #373240 50.3%);
+  position: relative;
+  touch-action: none;
+  margin: 8px auto;
+}
+.dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #f1dca6;
+  border-radius: 50%;
+  transform: translate(-50%, 50%);
+}
+label {
+  font-size: 12px;
+}
+input[type="range"] {
+  accent-color: #cfb0c6;
+}
+#keys {
+  position: relative;
+  height: 98px;
+  touch-action: none;
+}
+.key {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  background: #dfdad0;
+  border: 1px solid #514e50;
+  border-radius: 0 0 3px 3px;
+  color: #454047;
+  padding: 0;
+  font: 9px Consolas;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+}
+.black {
+  z-index: 1;
+  background: #29272d;
+  height: 60%;
+  top: 0;
+  color: #ccc;
+}
+.key.down {
+  background: #d5aac2;
+}
+footer {
+  padding: 12px 0;
+  color: #ada4b2;
+}
+.handle {
+  cursor: grab;
+}
+details {
+  margin-top: 8px;
+}
+summary {
+  cursor: pointer;
+}
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0;
+}
+.slot input {
+  width: 65px;
+}
+.tools select {
+  max-width: 150px;
+}
+@media (max-width: 1000px) {
+  .grid,
+  #middle {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .grid,
+  #middle {
+    grid-template-columns: 1fr;
+  }
+  header {
+    flex-wrap: wrap;
+  }
+  .tools {
+    margin: 0;
+  }
+  #keys {
+    min-width: 620px;
+  }
+  section:has(#keys) {
+    overflow: auto;
+  }
+  .matrix button {
+    height: 28px;
+  }
+}
+@media (min-width: 1200px) {
+  main {
+    display: grid;
+    grid-template-columns:
+      minmax(150px, 1.05fr) minmax(108px, 0.7fr) minmax(126px, 0.83fr)
+      minmax(136px, 0.86fr) minmax(242px, 1.55fr) minmax(228px, 1.43fr);
+    grid-template-rows: auto auto auto auto auto auto;
+    gap: 6px;
+    align-items: stretch;
+  }
+  main > .bar {
+    grid-column: 1/-1;
+  }
+  #top,
+  #middle {
+    display: contents;
+  }
+  section {
+    padding: 9px;
+  }
+  #engA {
+    grid-area: 2/1;
+  }
+  #engB {
+    grid-area: 3/1;
+  }
+  #crossPanel {
+    grid-area: 2/2;
+  }
+  #grainPanel {
+    grid-area: 3/2;
+  }
+  #ampPanel {
+    grid-area: 2/3;
+  }
+  #cyclePanel {
+    grid-area: 3/3;
+  }
+  #filterPanel {
+    grid-area: 2/4;
+  }
+  #lfoPanel {
+    grid-area: 3/4;
+  }
+  #matrixPanel {
+    grid-area: 2/5/4/6;
+    background: #34333e;
+  }
+  #fx {
+    grid-area: 2/6/4/7;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+  }
+  #fx section {
+    padding: 7px;
+  }
+  #output {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  #output h2 {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+  section:has(#keys),
+  footer {
+    grid-column: 1/-1;
+  }
+  .tools button,
+  section button,
+  section select {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .controls {
+    gap: 5px;
+  }
+  .knob {
+    min-width: 37px;
+    font-size: 10px;
+  }
+  .matrix {
+    grid-template-columns: 44px repeat(7, minmax(0, 1fr));
+    margin: 18px 0;
+  }
+  .matrix button {
+    height: 26px;
+  }
+  .slot {
+    flex-wrap: wrap;
+  }
+  #lfoPanel .scope {
+    height: 23px;
+  }
+  #lfoPanel h3 {
+    margin: 4px 0;
+  }
+  #lfoPanel .controls {
+    display: inline-flex;
+    margin: 3px;
+  }
+  .bar span {
+    letter-spacing: 0.6px;
+  }
+}
+.keybed {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+}
+#keys {
+  flex: 1;
+}
+#wheels {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  align-items: center;
+}
+#wheels label {
+  display: grid;
+  justify-items: center;
+  font: 10px Consolas;
+}
+#wheels input {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 18px;
+  height: 54px;
+}
+#wheels output {
+  display: none;
+}
+.dial:after {
+  background:
+    linear-gradient(to bottom, #e0d3d6 0 38%, transparent 39%) center 1px/2px
+      100% no-repeat,
+    #39353d;
+  transform: rotate(var(--rot));
+  box-shadow: inset 0 0 4px #1e1b1f;
+}
+.matrix .axis {
+  font-weight: bold;
+}
+.matrix .axis-cell {
+  border-color: #a18da5;
+}
+#matrixPanel > small {
+  display: block;
+  margin: 10px 0 4px;
+}
+#matrixPanel > details {
+  margin-top: 16px;
+}
+.lfoStrip {
+  margin-bottom: 7px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  align-items: center;
+}
+.lfoStrip small,
+.lfoStrip .scope {
+  grid-column: 1/-1;
+}
+.lfoStrip .controls {
+  grid-column: 2;
+  grid-row: 2/5;
+  justify-content: center;
+}
+.lfoStrip select,
+.lfoStrip button {
+  grid-column: 1;
+}
+.lfoStrip .scope {
+  height: 20px;
+}
+#lfoPanel details {
+  margin: 4px 0;
+}
+#fx .handle {
+  color: #d6c2a4;
+}
+@media (min-width: 1200px) {
+  header {
+    padding: 12px 2%;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  main {
+    padding: 6px 1.25%;
+  }
+  #top section,
+  #middle section {
+    padding: 8px;
+  }
+  #fx {
+    grid-template-rows: 1fr 1fr;
+  }
+  #matrixPanel .matrix {
+    margin: 10px 0;
+  }
+  .controls {
+    margin: 6px 0;
+  }
+  .knob {
+    min-width: 32px;
+  }
+  .dial {
+    width: 28px;
+    height: 28px;
+  }
+  .dial:after {
+    width: 20px;
+    height: 20px;
+  }
+  #output .knob {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+  }
+  #output .knob output {
+    grid-column: 1/-1;
+  }
+  #output {
+    padding: 2px 10px;
+  }
+  #output .controls {
+    margin: 1px 0;
+  }
+  #lfoPanel .controls {
+    display: flex;
+  }
+  #lfoPanel .lfoStrip .scope {
+    height: 12px;
+  }
+  #keys {
+    height: 85px;
+  }
+  section > h2 {
+    font-size: 15px;
+  }
+  #engA .controls,
+  #engB .controls {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  #engA .knob span:first-child,
+  #engB .knob span:first-child {
+    min-height: 23px;
+    text-align: center;
+  }
+  #engA .knob,
+  #engB .knob {
+    min-width: 0;
+  }
+  #engA .knob input,
+  #engB .knob input {
+    top: 22px;
+  }
+}
+footer a {
+  color: #d9c9a2;
+  margin-left: 1em;
+}
+
+.tools #bpm {
+  width: 60px;
+}
+.tools #panic {
+  border-color: #bc94a5;
+  color: #f1cedf;
+}
+.knob input {
+  cursor: ns-resize;
+  touch-action: none;
+}
+.knob {
+  user-select: none;
+}
+#wave0,
+#wave1 {
+  height: 84px;
+  min-height: 84px;
+  margin-top: 8px;
+  background: repeating-linear-gradient(0deg, #242228 0 19px, #36313b 20px);
+}
+#macros {
+  grid-column: 1/-1;
+}
+.macroPair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.macroPair > div {
+  padding: 8px;
+  background: #302c34;
+  border-radius: 4px;
+}
+.macroPair small,
+.macroPair input {
+  margin-right: 6px;
+}
+.macroPair .slot small {
+  font: 11px Consolas;
+}
+.lfoStrip .editable {
+  height: 48px !important;
+  cursor: crosshair;
+  touch-action: none;
+}
+.runningTrace {
+  background-image: linear-gradient(
+    90deg,
+    transparent calc(var(--phase) - 1px),
+    #d5ad79 var(--phase),
+    transparent calc(var(--phase) + 2px)
+  );
+}
+#fx section {
+  position: relative;
+}
+#fx section > h2 {
+  padding-right: 30px;
+}
+#fx .fxPower {
+  position: absolute;
+  right: 7px;
+  top: 13px;
+}
+#fx select {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+}
+.fxExtras label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px;
+  font-size: 11px;
+}
+.fxExtras input {
+  grid-column: 1/-1;
+  grid-row: 2;
+  width: 100%;
+  margin: 0;
+}
+.fxExtras {
+  display: grid;
+  gap: 5px;
+}
+.fxExtras output {
+  font: 11px Consolas;
+  color: #ddcda0;
+}
+@media (min-width: 1200px) {
+  main {
+    grid-template-columns:
+      minmax(140px, 1.12fr) minmax(100px, 0.69fr) minmax(120px, 0.82fr)
+      minmax(124px, 0.84fr) minmax(225px, 1.35fr) minmax(260px, 1.65fr);
+  }
+  #fx section {
+    align-content: start;
+  }
+  #fx .controls {
+    justify-content: space-evenly;
+  }
+  #fx .dial {
+    width: 35px;
+    height: 35px;
+  }
+  #fx .dial:after {
+    width: 26px;
+    height: 26px;
+  }
+  #lfoPanel .lfoStrip .scope {
+    height: 27px;
+  }
+}
+@media (max-width: 640px) {
+  .macroPair {
+    grid-template-columns: 1fr;
+  }
+  .tools {
+    gap: 5px;
+  }
+  #macros {
+    margin: 6px 0;
+  }
+}
+
+.knob {
+  cursor: ns-resize;
+  touch-action: none;
+}
+.knob input {
+  pointer-events: none;
+}
+
+.lfoStrip {
+  grid-template-columns: minmax(0, 1fr) 46px;
+}
+.lfoStrip select {
+  width: 100%;
+  min-width: 0;
+}
+.lfoStrip .scope {
+  min-width: 0;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.tools button {
+  min-height: 30px;
+}
+#fx .fxExtras input {
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  header {
+    position: static;
+  }
+}
+
+.filterScreen {
+  background: #211f26;
+  border: 1px solid #49424c;
+  border-radius: 4px;
+  padding: 8px;
+  font:
+    12px Consolas,
+    monospace;
+  color: #e7d59e;
+}
+.cutoffTrack {
+  height: 3px;
+  background: #584b59;
+  position: relative;
+  margin: 7px 3px;
+}
+.cutoffTrack i {
+  position: absolute;
+  background: #e3bfd2;
+  top: -2px;
+  width: 5px;
+  height: 7px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+}
+.filterScreen small {
+  letter-spacing: 0;
+}
+#filterWave{display:block;width:100%;height:76px;margin:6px 0;background:repeating-linear-gradient(0deg,#242228 0 18px,#36313b 19px)}
+
+#filterGraph{display:block;width:100%;height:105px;background:#211e25;cursor:crosshair;touch-action:none;margin:5px 0}
+
+#fx section .handle {
+  position: static;
+  padding: 0;
+  cursor: grab;
+}
+#fx .effectName {
+  display: block;
+  padding: 7px 4px;
+  margin: 6px 0;
+  background: #29262d;
+  color: #f0d7ad;
+  text-align: center;
+  border-radius: 4px;
+  font-size: 12px;
+}
+#fx .controls {
+  align-items: start;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+#fx .knob { min-width: 0; width: auto; }
+#fx .knob output { max-width: 100%; font-size: 10px; }
+#fx .fxTiming { display: flex; gap: 4px; justify-content: flex-end; }

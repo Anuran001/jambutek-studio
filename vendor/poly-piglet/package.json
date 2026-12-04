@@ -1,0 +1,15 @@
+{
+  "name": "poly-piglet-studio-transfer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node tests/character.js && node tests/effects.js && node tests/slots.js && node tests/newfx.js && node tests/filter.js && node tests/dsp.js && node tests/routing.js && node tests/performance.js && node tests/cross-level.js --check",
+    "build": "python scripts/build-portable.py",
+    "test:browser": "node tests/browser.js",
+    "test:integration": "node tests/studio-lifecycle.js && node tests/studio-integration.js",
+    "build:windows-legacy": "powershell -ExecutionPolicy Bypass -File scripts/build.ps1"
+  },
+  "license": "GPL-3.0-or-later"
+}

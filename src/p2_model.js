@@ -156,6 +156,10 @@ function trKnobTex(style, col, ptr){
   } else if (style === 'fx'){                                  /* ECHO JELLY and BEEVERB */
     g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill(); dodec(g, 54.95, '#2B2E36'); dodec(g, 51.1, col);
     g.fillStyle = ptr; g.fillRect(-5.95, -56.85, 11.9, 52.9);
+  } else if (S.oct){                                         /* the new POLY PIGLET (Nigel's panel): a black octagon, the coloured cap, a dark pointer */
+    var oc = function(r, fill){ g.beginPath(); for (var k = 0; k < 8; k++){ var a = Math.PI / 8 + k * Math.PI / 4; g.lineTo(Math.sin(a) * r, -Math.cos(a) * r); } g.closePath(); g.fillStyle = fill; g.fill(); };
+    oc(S.r + 2, '#101014'); oc(S.r * 0.9, col); g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(-S.r * 0.55, -S.r * 0.78, S.r * 0.12, S.r * 0.9);
+    g.fillStyle = ptr; g.fillRect(-S.r * 0.08, -S.r * 0.86, S.r * 0.16, S.r * 0.66);
   } else if (S.cap){                                         /* the JBMX-10's knobs: a dark rim, a darker ring, the coloured cap and a black pointer */
     g.fillStyle = '#17171C'; g.beginPath(); g.arc(0, 0, S.r + 2, 0, 7); g.fill();
     if (S.round){ g.fillStyle = S.rc; g.beginPath(); g.arc(0, 0, S.ring, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(0, 0, S.cap, 0, 7); g.fill(); }      /* (the HEX MANTIS: round caps) */

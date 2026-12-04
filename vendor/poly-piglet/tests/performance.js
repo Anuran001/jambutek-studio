@@ -1,0 +1,55 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {patch} from "../src/patch.js";
+import {cycleValue,freakOffsets,freakAxes} from "../src/performance.js";
+const v={rise:0,fall:.1,hold:.25};
+let voice={tick:48,gate:true,offTick:0};
+assert.equal(cycleValue(voice,v,0,0),.5);
+voice.tick=2400;
+assert.equal(cycleValue(voice,v,0,0),.25);
+Object.assign(voice,{tick:48+768,gate:false,offTick:48,cycleRelease:.5});
+assert.ok(Math.abs(cycleValue(voice,v,0,0)-.25)<1e-6);
+voice.tick=4800;assert.equal(cycleValue(voice,v,0,0),0);
+const a={tick:24,gate:true},b={tick:500,gate:true};
+assert.equal(cycleValue(a,v,1,200),cycleValue(b,v,1,200));
+assert.notEqual(cycleValue(a,v,2,200),cycleValue(b,v,2,200));
+const base=patch().v,neutral={...base};freakOffsets(neutral,{active:true,layout:2,x:.5,y:.5,z:0});assert.deepEqual(neutral,base);
+assert.deepEqual(freakAxes({x:.5,y:.5,z:0}),{x:0,y:0,z:0,vectors:[0,0,0,0]});
+const corner=freakAxes({x:0,y:1,z:1});
+assert.equal(corner.vectors[0],1);assert.equal(corner.vectors[3],-1);
+assert.equal(corner.x,-1);assert.equal(corner.y,1);assert.equal(corner.z,1);
+const multi=freakAxes({x:.5,y:.5,z:.7,points:[{x:0,y:1},{x:1,y:0}]});
+assert.equal(Math.abs(multi.vectors[0]),1);assert.equal(Math.abs(multi.vectors[3]),1);
+assert.notDeepEqual(multi.vectors,[0,0,0,0]);
+assert.equal(freakAxes({x:.5,y:.5,z:.1}).z,.1);
+for(let mode=1;mode<=4;mode++){let dst={...base};freakOffsets(dst,{active:true,layout:mode,x:.9,y:.1,z:.5});assert.notDeepEqual(dst,base);}
+let Processor;
+globalThis.sampleRate=48000;
+globalThis.AudioWorkletProcessor=class{constructor(){this.port={postMessage(){}};}};
+globalThis.registerProcessor=(_,P)=>Processor=P;
+await import("../src/worklet.js");
+const module=new WebAssembly.Module(fs.readFileSync(new URL("../dist/core.wasm",import.meta.url)));
+const send=(q,type,data={})=>q.port.onmessage({data:{type,...data}});
+for(const mode of [0,1,2,3]){
+ const p=patch();p.voiceMode=mode;p.v.release=.1;p.models=[24,24];
+ const q=new Processor({processorOptions:{module,patch:p}});
+ const out=[[new Float32Array(128),new Float32Array(128)]];
+ const render=n=>{for(let i=0;i<n;i++)q.process([],out);};
+ send(q,"on",{id:"a",note:60,vel:.8});render(20);
+ send(q,"on",{id:"b",note:67,vel:.7});render(25);
+ let live=q.voices.filter(v=>v.id!==null&&v.gate);
+ assert.equal(live.length,mode===0?1:mode===3?6:2);
+ if(mode===2)assert.equal(live[0].level,live[1].level);
+ if(mode===3){assert.ok(live.every(v=>v.note===67));assert.equal(new Set(live.map(v=>v.detune)).size,6);}
+ send(q,"off",{id:"b"});render(12);
+ live=q.voices.filter(v=>v.id!==null&&v.gate);
+ assert.equal(live.length,mode===3?6:1);assert.ok(live.every(v=>v.note===60));
+ send(q,"off",{id:"a"});render(1000);
+ assert.equal(q.held.size,0);assert.equal(q.voices.filter(v=>v.gate&&v.id!==null).length,0);
+ assert.ok(out[0].every(ch=>ch.every(x=>Math.abs(x)<.00001)),"Note release mode "+mode);
+ send(q,"freak",{active:true,layout:2,x:0,y:1,z:.8});
+ assert.equal(q.values({},Array(8).fill(0)).cutoff,.4);
+ send(q,"panic");assert.equal(q.held.size,0);assert.equal(q.freak.active,false);
+ q.process([],out);assert.ok(out[0].every(ch=>ch.every(x=>x===0)));
+}
+console.log("Env ADSD/early release, shared Run, per-note Loop, four Freak layouts, Mono/Poly/Para/Uni note priority and release passed.");

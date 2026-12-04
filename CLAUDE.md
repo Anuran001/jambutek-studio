@@ -18,7 +18,8 @@ Talk to him in plain words: what changed, what to check, what you could not test
 - **Don't copy third-party logos or characters.** His own art (skins, faceplates, characters) is fine.
 - **The character creator is for development only.** It is not linked from the game.
 - **A machine's state belongs to the room.** Whatever one player switches (pattern, page, variation, skin) everyone in the room sees.
-- **Revert point:** the branch `good-2026-11-29` holds the last build he marked as good. When he says to mark the current build as good,
+- **Revert points:** the branch `good-2026-11-29` holds v0.326 and `good-2026-12-04` holds v0.327 (the last build before Nigel's Poly Piglet synth). `good-2026-11-29` is the one that moves:
+  it holds the last build he marked as good. When he says to mark the current build as good,
   move that branch to it: `git push origin origin/main:refs/heads/good-2026-11-29` (fetch first). Cloud sessions cannot push tags.
   Do this before anything big too.
 
@@ -54,7 +55,24 @@ printed lights and labels. Shared helpers: `tools/make_trskins.py` (`render`, cu
 - After building it, look at it in the room (screenshot), run every control of that instrument through a test, and report anything decided that the design did not show.
 - Templates for a new design: the PSD/vector/CSV template set built from the instrument's current controls (8 px per mm).
 
+## The Poly Piglet's two engines (`mf`)
+
+- **Old songs keep the old engine.** `src/p6a_synth_model.js` / `p6b_synth_engine.js` are the old Poly Piglet (MiniFreak-based) and its face.
+  A room, jam or scene without the key `jambutek-studio-piglet-v2` plays on it, exactly as before. Do not change how it sounds.
+- **New jams use Nigel Perera's Poly Piglet synth.** CLEAR on the wall loads `vendor/init.json`, whose `jambutek-studio-piglet-v2` has `on:1`.
+  `src/p6c_piglet.js` holds its 3D face (a child of the old face's group; only one face shows), its controls, sync and saving, and joins the
+  old `mf*` functions so the Serpent, the keys and other players reach whichever engine is in use.
+- **His synth lives in `public/instruments/poly-piglet/`** (his dist, unchanged except `worklet.js`: notes may carry `at`, a time, so the
+  Serpent's notes land on the beat; `node tools/test_piglet_timing.mjs` checks it). Never rebuild or replace his sound engine.
+  `jambutek-panel.js` there is his panel logic (value texts, patch upgrades) taken out of his app.js. Both stay GPL-3.0-or-later.
+  His full package (source, tests, licences) is in `vendor/poly-piglet/`; keep it and the licence files with the synth.
+- Its 8 preset slots are the room's (`jambutek-studio-piglet-bank-v2`), never the browser's. The room does tempo, MIDI and stopping:
+  his BPM box, MIDI, Stop sound, Enable audio, meter and status text are left out on purpose.
+- **Its face** is his own panel until Asvajit's faceplate arrives: `python3 tools/make_polypiglet2.py` renders his panel, cuts out the
+  controls (`public/tr/polypiglet2.jpg`), measures them (`vendor/piglet-layout.json`) and writes the faceplate template
+  (`tools/templates/polypiglet2/`, 8 px per mm). A new faceplate must keep those cut-outs.
+
 ## Current names
 
-DRUMBU-8 (drum machine, `tr`), Serpent (step sequencers, `sn0`..), Poly Piglet (`mf`), Bass Ghost (`bs`), Hex Mantis (`am`), Brainblip (`mb`),
+DRUMBU-8 (drum machine, `tr`), Serpent (step sequencers, `sn0`..), Poly Piglet (`mf`, two engines: see above), Bass Ghost (`bs`), Hex Mantis (`am`), Brainblip (`mb`),
 Chordfrog (`mc`), Skratch Box (`sc`), JBMX-10 (mixer, `mx`), Echo Jelly / Beeverb / Scenester (`ec`). Still to reskin: Kit synth, Shru synth, Tape sampler.

@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {patch} from '../src/patch.js';
+let Processor;
+globalThis.sampleRate=48000;
+globalThis.AudioWorkletProcessor=class{constructor(){this.port={postMessage(){}};}};
+globalThis.registerProcessor=(_,P)=>Processor=P;
+await import('../src/worklet.js');
+const module=new WebAssembly.Module(fs.readFileSync(new URL('../dist/core.wasm',import.meta.url)));
+const p=new Processor({processorOptions:{module,patch:patch()}});
+const out=[[new Float32Array(128),new Float32Array(128)]];
+assert.equal(p.process([],out),true);
+p.port.onmessage({data:{type:'dispose'}});
+assert.equal(p.process([],out),false,'Disposed processor must stop requesting audio callbacks');
+console.log('Studio lifecycle: dispose terminates worklet processing.');

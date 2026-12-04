@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Poly Piglet · Jambutek</title
+  ><link rel="stylesheet" href="panel.css" /><link rel="stylesheet" href="hardware.css" />
+  <body class="hardware">
+    <main>
+      <div class="bar utilityBar"><div class="tools"><label>BPM <input id="bpm" type="number" min="40" max="240" value="110"></label><button id="midi">MIDI</button><button id="panic" title="Stop all sound (Escape)">Stop sound</button><button id="start">Enable audio</button></div>
+        <span id="name"></span
+        ><span id="status" role="status">Audio offline</span
+        ><meter id="meter" min="0" max="1"></meter>
+      </div>
+      <section id="console"><div id="oled"><small id="screenContext">POLY PIGLET / INIT</small><strong id="screenValue">Ready</strong><span id="screenDetail">Turn a control</span></div><label class="knob presetEncoder"><span>Preset</span><span class="dial"></span><input id="presetDial" aria-label="Preset selector" type="range" min="0" max="8" step="1" value="0"></label><div id="consoleButtons"><button id="preset">Init</button><button id="save">Save</button><button id="load">Load</button><button id="exp">Export</button><button id="imp">Import</button><input hidden type="file" id="file" accept=".json"></div></section>
+      <div id="top" class="grid"></div>
+      <div id="middle" class="grid"></div>
+      <div id="fx" class="grid"></div>
+      <div class="nameplate"><span class="brandEmblem" role="img" aria-label="Jambutek emblem"></span><div><strong>POLY PIGLET</strong><small>JAMBUTEK · HYBRID POLY SYNTH</small></div><span class="mascots" role="img" aria-label="Six pixel piglet illustrations"><i style="background-position:16.666666666666668% 50%"></i><i style="background-position:33.333333333333336% 50%"></i><i style="background-position:50.0% 50%"></i><i style="background-position:66.66666666666667% 50%"></i><i style="background-position:83.33333333333333% 50%"></i><i style="background-position:100.0% 50%"></i></span></div><section id="macros"></section>
+      <section id="output"></section>
+      <section>
+        <div class="bar">
+          <h2>Keyboard</h2>
+          <span>C2–C6 · A W S E D F T G Y H U J K</span>
+        </div>
+        <div class="keybed">
+          <div id="wheels"></div>
+          <div id="keys"></div>
+        </div>
+      </section>
+      <footer>
+        VOICE AMPS → ENGINE BUSES → CROSS MOD → FILTER → GRAINS → EFFECTS → OUT
+        <a href="about.txt">About / licenses</a>
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

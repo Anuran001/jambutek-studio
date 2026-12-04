@@ -1,0 +1,193 @@
+{
+  "version": 9,
+  "fxSlots": [
+    0,
+    3,
+    8
+  ],
+  "fxOrder": [
+    0,
+    1,
+    2
+  ],
+  "fxSlotSync": [
+    false,
+    false,
+    false
+  ],
+  "name": "Init",
+  "v": {
+    "pitch": 0.5,
+    "cutoff": 1,
+    "res": 0.18,
+    "drive": 0.1,
+    "fm": 0.5,
+    "envAmt": 0.58,
+    "velAmt": 0.5,
+    "cross": 0,
+    "color": 0.5,
+    "pos": 0.3,
+    "size": 0.5,
+    "density": 0.72,
+    "grain": 0,
+    "grainPitch": 0.5,
+    "shape": 0.5,
+    "feedback": 0,
+    "reverb": 0,
+    "attack": 0.05,
+    "decay": 0.28,
+    "sustain": 0.72,
+    "release": 0.26,
+    "rise": 0.24,
+    "hold": 0.08,
+    "fall": 0.32,
+    "rCurve": 0.5,
+    "fCurve": 0.5,
+    "cycleAmt": 1,
+    "lfo1": 0.3,
+    "lfo2": 0.18,
+    "random": 0.4,
+    "smooth": 0.35,
+    "master": 0.68,
+    "aH": 0.4,
+    "aT": 0.45,
+    "aM": 0.48,
+    "aTune": 0.5,
+    "aLevel": 0.78,
+    "bH": 0.4,
+    "bT": 0.45,
+    "bM": 0.48,
+    "bTune": 0.5,
+    "bLevel": 0,
+    "0rate": 0.34,
+    "0amount": 0.3,
+    "0drift": 0.14,
+    "0level": 0,
+    "1rate": 0.34,
+    "1amount": 0.3,
+    "1drift": 0.14,
+    "1level": 0,
+    "2rate": 0.34,
+    "2amount": 0.3,
+    "2drift": 0.14,
+    "2level": 0,
+    "3rate": 0.34,
+    "3amount": 0.3,
+    "3drift": 0.14,
+    "3level": 0
+  },
+  "models": [
+    8,
+    12
+  ],
+  "timing": [
+    0,
+    0
+  ],
+  "curves": [
+    [
+      0,
+      0.5,
+      1,
+      0.5,
+      0,
+      -0.5,
+      -1,
+      -0.5
+    ],
+    [
+      0,
+      0.5,
+      1,
+      0.5,
+      0,
+      -0.5,
+      -1,
+      -0.5
+    ]
+  ],
+  "fxSync": [
+    false,
+    false
+  ],
+  "mute": [
+    false,
+    false
+  ],
+  "carrier": 0,
+  "quality": 0,
+  "grainMode": 0,
+  "crossMode": 2,
+  "crossOff": false,
+  "filterSub": 0,
+  "filterMode": 0,
+  "cascade": 0,
+  "filterOff": false,
+  "grainOff": false,
+  "freeze": false,
+  "fxOff": false,
+  "order": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "fx": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "assign": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "routes": {},
+  "xy": [
+    0,
+    0
+  ],
+  "home": [
+    0,
+    0
+  ],
+  "latch": false,
+  "macros": [
+    {
+      "name": "Macro 1",
+      "slots": []
+    },
+    {
+      "name": "Macro 2",
+      "slots": []
+    }
+  ],
+  "bpm": 110,
+  "lfoShape": [
+    0,
+    1
+  ],
+  "sync": [
+    false,
+    false
+  ],
+  "retrig": [
+    0,
+    0
+  ],
+  "cycleMode": 0,
+  "voiceMode": 1,
+  "freakLayout": 0,
+  "visualMode": 0,
+  "actions": [
+    "Freeze",
+    "Burst"
+  ]
+}

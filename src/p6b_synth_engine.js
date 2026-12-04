@@ -503,7 +503,7 @@ function mfUpdate(now, dt){
   var vs = MF.clockOn ? MF.visStep : -1, B = { mfshift:MF.shift, mfholdb:MF.hold, mfchord:MF.chord, mfoctdn:MF.oct < 0 ? -MF.oct / 2 : 0, mfoctup:MF.oct > 0 ? MF.oct / 2 : 0,
     mfsm0:MF.strip === 0, mfsm1:MF.strip === 1, mfsm2:MF.strip === 2, mfoff:MF.as === 0, mfarp:MF.as === 1, mfseq:MF.as === 2, mfplay:MF.seqPlay, mfrec:MF.rec && (!MF.seqPlay || blink), mflast:MF.lastArm && blink };
   CTLIST.forEach(function(c){
-    if (c.dev !== 'mf' || c.kind !== 'btn') return; var L = 0;
+    if (c.dev !== 'mf' || c.kind !== 'btn' || c.pp) return; var L = 0;
     if (c.si != null){
       i = c.si;
       if (MF.as === 1) L = i < 8 ? (MF.arpMode === i ? 1 : 0.08) : i < 12 ? (MF.arpOct === i - 7 ? 1 : 0.08) : MF.mods[i - 12] ? 1 : 0.08;

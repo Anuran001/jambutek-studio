@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poly Piglet studio integration example</title>
+<style>body{font:17px system-ui;background:#24242b;color:#eee8ce;max-width:800px;margin:6vh auto;padding:24px}button,input{font:inherit;margin:8px;padding:12px}button{background:#e99e87;color:#24242b;border:0;cursor:pointer}button:disabled{opacity:.4}label{display:block}meter{width:220px}a{color:#50bbce}</style>
+<h1>Poly Piglet inside a studio</h1><p>This example routes the synth through a track gain and meter in one shared AudioContext.</p>
+<button id="enable">Enable studio audio</button><button id="note" disabled>Hold C4</button><button id="stop" disabled>Stop sound</button>
+<label>Filter cutoff <input id="cutoff" type="range" min="0" max="1" step=".01" value="1" disabled></label>
+<label>Track volume <input id="volume" type="range" min="0" max="1" step=".01" value=".7"></label>
+<meter id="level" min="0" max="1" value="0"></meter><p id="status">Audio offline</p>
+<p><a href="index.html">Open the complete synth interface</a></p>
+<script type="module">
+import {createPolyPiglet} from './studio-adapter.js';
+const $=id=>document.getElementById(id);let synth,context,track,analyser,starting,held=false;
+const release=()=>{if(held){held=false;synth?.noteOff('pointer');}};
+$('enable').onclick=async()=>{
+  if(starting)return;starting=true;
+  try{
+    context??=new AudioContext({latencyHint:'interactive'});await context.resume();
+    if(!synth){
+      track=context.createGain();track.gain.value=Number($('volume').value);
+      analyser=context.createAnalyser();track.connect(analyser).connect(context.destination);
+      synth=await createPolyPiglet(context,{onError:()=>{$('status').textContent='Audio processor stopped';}});synth.connect(track);
+      // Exposed only for this small integration example and its browser checks.
+      window.studioDemo={synth,context,track,analyser};
+      const data=new Float32Array(analyser.fftSize);
+      setInterval(()=>{analyser.getFloatTimeDomainData(data);$('level').value=Math.max(...data.map(Math.abs));},50);
+    }
+    for(const id of ['note','stop','cutoff'])$(id).disabled=false;
+    $('status').textContent='Audio on · synth → track → meter → speakers';
+  }catch(e){$('status').textContent=e.message;}finally{starting=false;}
+};
+$('note').onpointerdown=e=>{if(e.button!==0||!synth)return;e.preventDefault();$('note').setPointerCapture(e.pointerId);held=true;synth.noteOn('pointer',60,.8);};
+for(const event of ['pointerup','pointercancel','lostpointercapture'])$('note').addEventListener(event,release);
+window.addEventListener('blur',()=>{held=false;synth?.panic();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){held=false;synth?.panic();}});
+$('stop').onclick=()=>{held=false;synth?.panic();};
+$('cutoff').oninput=e=>synth?.setParameter('cutoff',Number(e.target.value));
+$('volume').oninput=e=>{if(track)track.gain.setTargetAtTime(Number(e.target.value),context.currentTime,.01);};
+window.addEventListener('pagehide',()=>synth?.dispose());
+</script></html>

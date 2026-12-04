@@ -1,0 +1,40 @@
+# Poly Piglet
+
+For this transferable Jambutek Studio package, start with START_HERE.md and docs/STUDIO_INTEGRATION.md. Use python scripts/build-portable.py for native rebuilds on another workstation. The historical Windows build details below describe the original development setup; the prebuilt dist works without them.
+
+Double-click **Open SILT 49.cmd** to open the local synth. The launcher starts at port 4949 and reuses a running copy from the same folder. Browser saves belong to the port where you made them. Use Export and Import to move a patch between ports.
+
+For manual startup from the extracted project folder, run `node scripts/serve.js` with Node 22 or later. Open http://127.0.0.1:4949 in Chrome or Edge and click **Enable audio**. The prebuilt instrument runs locally without installing JavaScript packages. Stop the server with Ctrl+C.
+
+Play the on-screen keys, or use A W S E D F T G Y H U J K for a chromatic octave from middle C. MIDI enables a connected controller. Pitch bend spans two semitones. Panic cuts voices and output. Changing patches releases held notes.
+
+The instrument opens on Init. Drag knobs vertically, or hold Shift for fine adjustment. Stop sound or Escape silences playback. Set the tempo in the strip above the keyboard. Hover or turn a knob to see its value in the central display. M1 and M2 toggle macro assignment without opening a popup. The panel keeps its hardware layout on narrow screens; scroll horizontally or reduce browser zoom to see the full keyboard. For an LFO choose Free for Hz, Sync for beat divisions, Note for per-note synced restart, or One shot for one cycle. Choose Shaper, click Edit shape, then draw in the central display. Select switches between LFO 1 and 2.
+
+The center follows the hardware layout: separate Filter FM and Mixer above, LFO and both envelopes below. Engine −12/+12 buttons transpose by one octave. Cycling Env uses ADSD (Rise, shared Fall/Release, Sustain); Run is a shared free-running RHF cycle and Loop retriggers independently per played note. Curve knobs are removed. Envelope Mode selects Mono, Poly, Para or Uni. Para shares one amp envelope across the existing six note slots; Uni stacks all six slightly detuned voices. Mono and Uni return to the most recent held note.
+
+In Matrix, click a point and turn Amount. The selected row and column light together; routed positive amounts are cyan and negative amounts green. Hold a point for over half a second to clear it. Click one of the three round Assign buttons and turn the destination knob. Shift-click the first, second or third Assign button for page A, B or C. Assign selection is shown only on the central display.
+
+Press M1 or M2 to start macro assignment. Turn up to four continuous controls to set their offsets, then press the same macro button again to finish. This changes macro depth, not the patch's base values. The selected parameter and signed depth appear on the central display. The matrix Amount knob can set the full −100% to +100% range. Double-click an assigned control while editing to remove its offset. Model/type selectors and buttons do not become macro targets. Older patches with more assignments remain loadable.
+
+Freak Control uses the matrix itself as a gesture surface. Turn Amount to select M1 X / M2 Y, Bipolar Time Stretch, Bipolar Filter Freak, Vector Timbre Shape or Vector FX Mix; the central display shows the selection. M1 follows horizontal position and M2 follows vertical position. Choose Hold before dragging to keep a position, or Return to clear it. Without Hold, releasing returns macros to zero and the other layouts to neutral. Pen pressure or touch contact size controls Z; the mouse wheel adjusts Z during a gesture or held performance. The vector modes support simultaneous touch points. These are SILT adaptations of the manual's control schemes, not copies of Arturia's firmware. Press the active Matrix/Freak button again to enter Visuals; Amount selects Vulcano, Wave, Velvet, Volt or None. Visual animation updates while audio is enabled. Gate and Spice are omitted because this instrument has no arp/sequencer.
+
+Global modulation destinations follow the most recently started active voice's sources. Direct self-rate and self-envelope feedback routes are suppressed.
+
+Effect 1, Effect 2 and Effect 3 each offer the same seventeen types, including distortion, bitcrushing, five delays, plate/hall/room/spring reverb, chorus, ensemble, flanger, phaser and pitch shifting. You can repeat any type in multiple slots; each keeps independent audio state. All slots have Type, Time, Tone and Amount. A delay adds ms/Sync buttons in whichever slot you choose. Drag a slot by its heading, or focus the heading and use Left/Right, to change processing order. Distortion and bitcrushing blend processed and dry audio; delays and reverbs add a return. Turn Amount up to hear the effect. Version 9 imports older Character/Delay/Reverb patches into the three new slots and retains their order and assignments. Movement remains retired. The Preset knob beside the central display selects Init and eight user slots. Choose an empty slot to keep the current sound, then Save to store it there. Save from Init writes slot 1. Load recalls the last saved patch. Import and Export beside the display transfer JSON; importing changes the current sound and Save stores it in the selected slot. Local slots belong to this browser and server port. Audio, patches and MIDI stay local.
+
+Delay now offers Analog Delay, Tape Echo, Filtered Delay, Ping Pong Delay and Dub Echo. Filtered Delay has longer repeats and Tone sweeps their filter. Ping Pong Tone controls feedback. Dub Echo uses filtered, saturated repeats with a fixed feedback level, and Tone adjusts tape darkness. Time uses the same ms and synced divisions as the other delays.
+
+Mouse Drive, ChowCentaur and Daisy Bitcrusher are available in every slot. The four fixed labels stay Type, Time, Tone and Amount. Hover Time or Tone to see the original parameter being controlled. For Mouse Drive these are Distortion and Volume; for ChowCentaur, Gain and Treble; for Daisy, sample reduction and bit reduction. Amount blends processed and dry audio. Existing version 7 patches load with replacement Character types, so their sound changes.
+
+All panel knobs use the same size, including Cross Mod and Granular. The OB-Xd filter uses Surge Synth Team's original OBXDFilter processing code: LP, HP, BP and Notch at 12 dB, plus 24 dB low-pass. Drive increases the input to the nonlinear filter, with partial output compensation. Existing patches load, but sound different from the former Odin filter. The compact panel groups engines in coral, filter and modulation in cyan, Granular in lavender and effects in gold.
+
+## Build and test
+
+`npm test` runs the native-WASM and worklet regression suites. `npm run test:browser` runs the Chrome interaction checks. Set the CHROME environment variable to a Chromium executable if Chrome is outside the default Windows installation path. The browser tests run Chrome in headless mode.
+
+`npm run build` rebuilds dist from src and the vendored upstream headers and DSP sources. On this workstation the Emscripten 7.0.1 installation is under Desktop/Synth Sources/emsdk. The SILT_SOURCES environment variable overrides that parent directory. The script uses the SDK's bundled Windows Python, compiler and sysroot. Node alone suffices to serve the included production build.
+
+See docs/manifest.md for source versions, engine mapping and verification boundaries. License texts are in licenses/ and upstream copyright notices remain in vendor/.
+Signal flow: each voice applies its own amp ADSR and velocity to both engines. All Engine 1 voices feed Warps input 1 and all Engine 2 voices feed input 2. Mix in the Cross modulation panel blends the dry buses with the shared Warps output before a single OB-Xd filter. Filter Env follows the strongest active envelope. Granular and effects process the chord in stereo.
+
+
