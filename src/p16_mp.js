@@ -372,7 +372,7 @@ var MP = (function(){
         m.players.forEach(function(p){ var P = Q.peers[p.id] = avatar(p.color, p.name, p.skin); P.guest = !!p.guest; if (p.s){ P.s = p.s; P.x = p.s[0]; P.z = p.s[1]; } });
         MPON = true; MPHOST = false; hud.hidden = false; chat.hidden = false; chat.classList.add('watch'); paintHud();
         try { history.replaceState(null, '', '#' + Q.code); } catch (e) {}
-        var w0 = m.world || {}; if (typeof w0[PPKEY] !== 'string') ppEngine(false); Object.keys(w0).filter(function(k){ return k !== 'transport'; }).sort().forEach(function(k){ applySet(k, w0[k]); }); if (M.playing && !(w0.transport && w0.transport.on)) stopSeq(true); if (w0.transport) transport(w0.transport);
+        var w0 = m.world || {}; if (typeof w0[PPKEY] !== 'string') ppFresh(false); Object.keys(w0).filter(function(k){ return k !== 'transport'; }).sort().forEach(function(k){ applySet(k, w0[k]); }); if (M.playing && !(w0.transport && w0.transport.on)) stopSeq(true); if (w0.transport) transport(w0.transport);
         if (hadDbg && !Q.dbg) dbgPlayers(true, true);          // test players this screen had switched on stay on
         specOn(true); toast(m.players.length ? 'Watching room ' + Q.code : 'Room ' + Q.code + ' is empty for now'); line('Watching room <b>' + esc(Q.code) + '</b> · click once for sound', true);
       } else if (m.t === 'welcome'){
@@ -385,7 +385,7 @@ var MP = (function(){
         MPON = true; MPHOST = !m.players.length; hud.hidden = false; chat.hidden = false; paintHud();
         try { history.replaceState(null, '', '#' + Q.code); } catch (e) {}
         if (MPHOST){ if (M.playing) stopSeq(true); Q.force = true; SAVENOW.forEach(function(f){ try { f(); } catch (e) {} }); Q.force = false; }   // first in: this browser's machines become the room's
-        else { var w = m.world || {}, ks = Object.keys(w).filter(function(k){ return k !== 'transport'; }).sort(); Q.joining = true; if (typeof w[PPKEY] !== 'string') ppEngine(false); ks.forEach(function(k){ applySet(k, w[k]); }); Q.joining = false; if (M.playing && !(w.transport && w.transport.on)) stopSeq(true); if (w.transport) transport(w.transport); }
+        else { var w = m.world || {}, ks = Object.keys(w).filter(function(k){ return k !== 'transport'; }).sort(); Q.joining = true; if (typeof w[PPKEY] !== 'string') ppFresh(false); ks.forEach(function(k){ applySet(k, w[k]); }); Q.joining = false; if (M.playing && !(w.transport && w.transport.on)) stopSeq(true); if (w.transport) transport(w.transport); }
         if (hadDbg2 && !Q.dbg) dbgPlayers(true);               // and the rest of the room gets them too
         if (Q.guest){ toast('Room ' + Q.code + ' is full: you are in as a guest', 4200); line('The six places are taken, so you joined room <b>' + esc(Q.code) + '</b> as a <b>guest</b>: walk, sit, chat, emote and place stickers. You get a place when one of the six leaves.', true); }
         else { toast(m.players.length ? 'Joined room ' + Q.code + ' · ' + (m.players.length + 1) + ' here' : 'Room ' + Q.code + ' is open. Send friends the code.');

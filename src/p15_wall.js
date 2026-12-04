@@ -107,7 +107,7 @@ function roomLoad(st){
   SNAKES.forEach(function(s){ s.SN.view = 0; s.SN.copy = null; });
   if (typeof st[RKKEY] !== 'string' && RK.on){ RK.on = 0; rkShow(); rkSave(); }                    // a jam made without a room key plays in its own keys                                 // a loaded jam opens on page A of every Snake
   if (typeof st[SCKEY] !== 'string' && typeof scWipe === 'function') scWipe();
-  if (typeof st[PPKEY] !== 'string') ppOff();                                                         // a jam from before the new Poly Piglet plays on the old one                       // a jam saved without scenes does not inherit the last jam's
+  if (typeof st[PPKEY] !== 'string') ppFresh(true);                                                   // a jam from before the new Poly Piglet: his synth, from Init                       // a jam saved without scenes does not inherit the last jam's
   keys.sort(function(a, b){ return (a === SAVE_KEY ? 0 : 1) - (b === SAVE_KEY ? 0 : 1); });         // the drum machine first: it carries the tempo
   keys.forEach(function(k){ REMOTE[k] = st[k]; try { RESTORE[k](); n++; } catch (e) {} finally { delete REMOTE[k]; } store(k, st[k]); });      // apply it here, then keep it and pass it to everyone in the room
   return n;
@@ -139,7 +139,7 @@ function loadJam(J, name){                                       // a jam is the
   if (!J || typeof J !== 'object' || !Array.isArray(J.drums) || J.drums.length !== 16){ toast('That file is not a Jambutek Studio jam'); return false; }
   if (typeof MP !== 'undefined' && MP) MP.inputAt = performance.now();      /* loading a jam is this player's own doing, so it goes to the whole room: a file takes longer to pick than the few seconds a click counts for */
   if (J.state && typeof J.state === 'object'){ var got = 0; try { got = roomLoad(J.state); } catch (e) {} if (got){ jamNamed(name || J.name); toast((name || 'Jam') + ' loaded · patterns, sounds and settings', 3200); return true; } }      // a full jam: everything comes back
-  ppOff(); var keep = DEF; DEF = J; try { allPatterns(true, name || 'Jam'); } catch (e) { DEF = keep; toast('Could not load that jam'); return false; } DEF = keep; jamNamed(name || J.name); return true;
+  ppFresh(true); var keep = DEF; DEF = J; try { allPatterns(true, name || 'Jam'); } catch (e) { DEF = keep; toast('Could not load that jam'); return false; } DEF = keep; jamNamed(name || J.name); return true;
 }
 var jamEl = null;
 function jamClose(){ if (jamEl){ jamEl.remove(); jamEl = null; } }

@@ -12,13 +12,14 @@ Talk to him in plain words: what changed, what to check, what you could not test
 - **Never change the MiniFreak's own files, knobs, wheel behaviour or panel picture** unless he explicitly asks. The instrument now
   called the Poly Piglet is the exception he asked for. Other features may wrap MiniFreak functions from outside, never edit them.
 - **Never break or change existing songs.** Every jam file in `vendor/jams/` and every saved room must load and sound as before.
-  New features read old saves safely (missing fields mean "as before").
+  New features read old saves safely (missing fields mean "as before"). The one exception he chose: since v0.332 the Poly Piglet is always
+  Nigel's synth, so old jams' Poly Piglet parts play on it from the Init patch (their notes unchanged).
 - **Keep his email private.** Never send it to an outside service without his say-so.
 - **The Discord webhook is a secret.** It lives only as the Cloudflare Worker secret `DISCORD_WEBHOOK`. Never put it in the repo.
 - **Don't copy third-party logos or characters.** His own art (skins, faceplates, characters) is fine.
 - **The character creator is for development only.** It is not linked from the game.
 - **A machine's state belongs to the room.** Whatever one player switches (pattern, page, variation, skin) everyone in the room sees.
-- **Revert points:** the branch `good-2026-11-29` holds v0.326 and `good-2026-12-04` holds v0.327 (the last build before Nigel's Poly Piglet synth). `good-2026-11-29` is the one that moves:
+- **Revert points:** the branch `good-2026-11-29` holds v0.326 and `good-2026-12-04` holds v0.327 (the last build before Nigel's Poly Piglet synth), `good-2026-12-05` holds v0.331 (the last build where old jams kept the old Poly Piglet). `good-2026-11-29` is the one that moves:
   it holds the last build he marked as good. When he says to mark the current build as good,
   move that branch to it: `git push origin origin/main:refs/heads/good-2026-11-29` (fetch first). Cloud sessions cannot push tags.
   Do this before anything big too.
@@ -55,13 +56,14 @@ printed lights and labels. Shared helpers: `tools/make_trskins.py` (`render`, cu
 - After building it, look at it in the room (screenshot), run every control of that instrument through a test, and report anything decided that the design did not show.
 - Templates for a new design: the PSD/vector/CSV template set built from the instrument's current controls (8 px per mm).
 
-## The Poly Piglet's two engines (`mf`)
+## The Poly Piglet (`mf`): Nigel Perera's synth, for every jam
 
-- **Old songs keep the old engine.** `src/p6a_synth_model.js` / `p6b_synth_engine.js` are the old Poly Piglet (MiniFreak-based) and its face.
-  A room, jam or scene without the key `jambutek-studio-piglet-v2` plays on it, exactly as before. Do not change how it sounds.
-- **New jams use Nigel Perera's Poly Piglet synth.** CLEAR on the wall loads `vendor/init.json`, whose `jambutek-studio-piglet-v2` has `on:1`.
-  `src/p6c_piglet.js` holds its 3D face (a child of the old face's group; only one face shows), its controls, sync and saving, and joins the
-  old `mf*` functions so the Serpent, the keys and other players reach whichever engine is in use.
+- **It is the only Poly Piglet (since v0.332, 5 December 2026, his decision).** Every jam, room and scene plays Nigel's synth. One made before it
+  (no key `jambutek-studio-piglet-v2`, or that key with `on:0`) starts it from the Init patch: its Serpent notes are unchanged, the old synth's
+  sound settings, sequencer and arp do not carry over. The revert point before this change is the branch `good-2026-12-05` (v0.331).
+- The old engine and face (`src/p6a_synth_model.js`, `p6b_synth_engine.js`) stay in the code, hidden and silent. Leave them; nothing switches back.
+- `src/p6c_piglet.js` holds the synth's 3D face (a child of the old face's group), its controls, sync and saving, and joins the old `mf*`
+  functions so the Serpent, the keys and other players reach it.
 - **His synth lives in `public/instruments/poly-piglet/`** (his dist, unchanged except `worklet.js`: notes may carry `at`, a time, so the
   Serpent's notes land on the beat; `node tools/test_piglet_timing.mjs` checks it). Never rebuild or replace his sound engine.
   `jambutek-panel.js` there is his panel logic (value texts, patch upgrades) taken out of his app.js. Both stay GPL-3.0-or-later.
@@ -83,5 +85,5 @@ printed lights and labels. Shared helpers: `tools/make_trskins.py` (`render`, cu
 
 ## Current names
 
-DRUMBU-8 (drum machine, `tr`), Serpent (step sequencers, `sn0`..), Poly Piglet (`mf`, two engines: see above), Bass Ghost (`bs`), Hex Mantis (`am`), Brainblip (`mb`),
+DRUMBU-8 (drum machine, `tr`), Serpent (step sequencers, `sn0`..), Poly Piglet (`mf`, Nigel's synth: see above), Bass Ghost (`bs`), Hex Mantis (`am`), Brainblip (`mb`),
 Chordfrog (`mc`), Skratch Box (`sc`), JBMX-10 (mixer, `mx`), Echo Jelly / Beeverb / Scenester (`ec`). Still to reskin: Kit synth, Shru synth, Tape sampler.

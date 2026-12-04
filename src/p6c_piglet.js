@@ -1,11 +1,11 @@
 
-/* ================= the Poly Piglet's new engine: Nigel Perera's Poly Piglet synth (public/instruments/poly-piglet) =================
-   Same name, same code key (mf), same place on the table, played by the same Serpent. Old songs, the built-in jams and saved jams keep
-   the old engine (p6a, p6b) and its face: they have no jambutek-studio-piglet-v2 in them. A new jam (CLEAR on the wall, vendor/init.json)
-   switches the room to this one, and a jam saved with it brings it back. The two faces sit in the same spot; only one shows.
+/* ================= the Poly Piglet: Nigel Perera's Poly Piglet synth (public/instruments/poly-piglet) =================
+   Same name, same code key (mf), same place on the table, played by the same Serpent. Since 5 December 2026 it is the only Poly Piglet:
+   every jam, room and scene plays it, and one from before it (no jambutek-studio-piglet-v2 in it) starts it from the Init patch.
+   The old engine and face (p6a, p6b) stay in the code, hidden and silent; nothing switches back to them.
    The sound is Nigel's, untouched: his studio-adapter.js makes one AudioWorkletNode in the room's AudioContext, into the SYNTH channel.
-   Its panel (tools/make_polypiglet2.py measures it) becomes 3D controls here; jambutek-panel.js in his folder carries the bits of his
-   app.js the panel needs (value texts, names, upgrading old patch files). Everything a player switches lives in the room state. */
+   Its face is Asvajit's faceplate (tools/make_polypiglet2.py); jambutek-panel.js in his folder carries the bits of his app.js the panel
+   needs (value texts, names, upgrading old patch files). Everything a player switches lives in the room state. */
 var PPKEY = 'jambutek-studio-piglet-v2', PPBANKKEY = 'jambutek-studio-piglet-bank-v2';
 var PPL = window.JB_PPLAY || { w:4624, h:1976, els:[] }, PPQ = 0.00025;                     /* the layout, in template pixels; metres per template pixel */
 var PPDIR = (/^https?:$/.test(location.protocol) ? new URL('/instruments/poly-piglet/', location.href) : new URL('instruments/poly-piglet/', location.href)).href;
@@ -77,10 +77,12 @@ function ppEngine(on){
   if (on){ mfAllOff(); MF.as = 0; MF.seqPlay = false; MF.rec = false; MF.oct = 0; mfOnStop0(); ppLib(); }
   else ppPanic();
 }
-function ppOff(){ if (PP.on){ ppEngine(false); ppSave(); } }      /* a jam made before the new synth: back to the old one */
+/* a jam, room or scene from before Nigel's synth (no jambutek-studio-piglet-v2 in it, or the old engine switched on): it plays on his synth too,
+   starting from the Init patch, as Asvajit chose on 5 December 2026. Its notes are its own; the old synth's sound settings do not carry over. */
+function ppFresh(save){ ppEngine(true); var s = { v:1, on:1, p:null, preset:0, ui:{} }; if (PP.lib){ ppPanic(); ppTake(s); } else { PP.pend = s; ppLib(); } if (save) ppSaveSoon(); }
 
 /* ---- saving: the patch and what is switched on the panel go to the room; the 8 preset slots with it, separately ---- */
-function ppSave(){ store(PPKEY, JSON.stringify({ v:1, on:PP.on ? 1 : 0, p:PP.p, preset:PP.preset, ui:PP.ui })); }
+function ppSave(){ store(PPKEY, JSON.stringify({ v:1, on:1, p:PP.p, preset:PP.preset, ui:PP.ui })); }
 function ppSaveSoon(){ clearTimeout(PP.saveT); PP.saveT = setTimeout(ppSave, saveMs(600)); }
 function ppBankSave(){ store(PPBANKKEY, JSON.stringify({ v:1, bank:PP.bank, last:PP.last })); }
 function ppBankRead(){
@@ -99,8 +101,8 @@ function ppTake(s){
 }
 function ppRestore(){
   var s = null; try { s = JSON.parse(store(PPKEY) || 'null'); } catch (e) {}
-  if (!s || s.v !== 1){ ppEngine(false); return; }
-  ppEngine(!!s.on);
+  if (!s || s.v !== 1 || !s.on){ ppFresh(false); return; }
+  ppEngine(true);
   if (PP.lib) ppTake(s); else { PP.pend = s; ppLib(); }
 }
 RESTORE[PPKEY] = ppRestore; RESTORE[PPBANKKEY] = function(){ ppBankRead(); PP.scrDirty = true; }; SAVENOW.push(ppSave); SAVENOW.push(ppBankSave);
@@ -260,8 +262,11 @@ var PPMASK = { view1:['pppad', 'pphold', 'ppreturn'] };
 /* show or hide one control (or the whole face): a hidden part is neither drawn nor clicked */
 function ppLayers(o, on){ o.traverse(function(x){ if (x.userData.l0 === undefined) x.userData.l0 = x.layers.mask; if (on) x.layers.mask = x.userData.l0; else x.layers.set(7); }); }
 function ppVis(c, on){ if (!c || c.vis === on) return; c.vis = on; solids.forEach(function(m){ if (m.userData.ctl === c) ppLayers(m, on); }); if (c.m && c.m.isMesh) ppLayers(c.m, on); }
+/* the old face: everything in the Poly Piglet's group except this face and the groups that hold it */
+function ppOldFace(on){ var up = []; for (var a = PPG; a; a = a.parent) up.push(a); var top = up[up.length - 1] === scene ? up[up.length - 2] : up[up.length - 1];
+  (function walk(o){ o.children.forEach(function(c){ if (c === PPG) return; if (up.indexOf(c) >= 0) walk(c); else ppLayers(c, on); }); })(MFG.parent && up.indexOf(MFG) >= 0 ? MFG : top); }
 function ppFace(on){
-  MFG.children.forEach(function(o){ if (o !== PPG) ppLayers(o, !on); });
+  ppOldFace(!on);
   ppLayers(PPG, on); if (on) ppVisAll(true);
   if (DEVS && DEVS.mf) DEVS.mf.d = on ? 0.65 : 0.69;
   var hud = document.getElementById('hudMf'); if (hud){ if (hud.dataset.old == null) hud.dataset.old = hud.innerHTML;
@@ -502,6 +507,7 @@ function ppLabel(c){
 /* ================= every frame ================= */
 var ppTexts = { fx:-1 };
 function ppUpdate(now, dt){
+  if (!PP.faced){ PP.faced = true; ppOldFace(false); }      /* parts of the old face built after the switch at load: hide them too */
   if (!PP.lib){ ppLib(); return; }
   if (!PP.p) PP.p = PP.lib.patch();
   if (AU.ready && !PP.node) ppAudio();                                /* sound is on: have the engine ready before the first note */
