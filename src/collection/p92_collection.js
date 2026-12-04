@@ -24,8 +24,8 @@
      Here an instrument is lifted right up to the eye, so everything stays whole and sharp. */
   texLodUpdate = function(){};
   lodUpdate = function(){ for (var i = 0; i < LOD.length; i++){ var L = LOD[i]; if (!L.on){ L.on = true; L.det.visible = true; } } };
-  var LEAN_PER_PX = 0.12, LEAN_MAX = 20, HOVER_SCALE = 1.07;      /* the brief says 1 degree a pixel for a card; a synth is far wider, so it is scaled */
-  var EYE = new THREE.Vector3(0, 1.42, 5.15), LOOK = new THREE.Vector3(0, 1.22, ROOM.z0), DIST = 1.35;
+  var LEAN_PER_PX = 0.06, LEAN_MAX = 12, HOVER_SCALE = 1.07;      /* the brief says 1 degree a pixel for a card; a synth is far wider, so it is scaled */
+  var EYE = new THREE.Vector3(0, 1.42, 5.15), LOOK = new THREE.Vector3(0, 1.3, ROOM.z0), DIST = 2.2;
 
   /* ---- the page around the 3D view: the room's own HUD is hidden, ours sits on top ---- */
   var css = document.createElement('style');
@@ -62,7 +62,7 @@
   /* ---- the empty room: only the shell from p1_room stays; everything else is put away each frame (the room's own code may show things again) ---- */
   var KEEP = new Set(JBC_SHELL);
   var hold = new THREE.Group(), tiltG = new THREE.Group(), spinG = new THREE.Group(), centG = new THREE.Group();
-  hold.add(tiltG); tiltG.add(spinG); spinG.add(centG); scene.add(hold); KEEP.add(hold);
+  hold.add(spinG); spinG.add(tiltG); tiltG.add(centG);      /* turns on its upright axis, stood up facing the camera */ scene.add(hold); KEEP.add(hold);
   var key = new THREE.DirectionalLight(0xFFF1E4, 0.9), fill = new THREE.PointLight(0x7FA8FF, 0.5, 5, 1.6), rimA = new THREE.PointLight(0xFF3C7A, 1.4, 4, 1.6), rimB = new THREE.PointLight(0x30A8F0, 1.0, 4, 1.6);
   [key, key.target, fill, rimA, rimB].forEach(function(l){ scene.add(l); KEEP.add(l); });
   function emptyRoom(){ var c = scene.children; for (var i = 0; i < c.length; i++){ var o = c[i]; if (!KEEP.has(o) && o.visible) o.visible = false; } }
@@ -208,15 +208,15 @@
     if (cur){ if (ghost){ drop(ghost.rec); scene.remove(ghost.hold); KEEP.delete(ghost.hold); } ghost = { rec:cur, k:ITEMS[idx].k }; }
     /* the outgoing one keeps its own little stage while it slides out */
     if (ghost && !ghost.hold){ var gh = ghost; gh.hold = new THREE.Group(); gh.tilt = new THREE.Group(); gh.spin = new THREE.Group(); gh.cent = new THREE.Group();
-      gh.hold.add(gh.tilt); gh.tilt.add(gh.spin); gh.spin.add(gh.cent); scene.add(gh.hold); KEEP.add(gh.hold);
+      gh.hold.add(gh.spin); gh.spin.add(gh.tilt); gh.tilt.add(gh.cent); scene.add(gh.hold); KEEP.add(gh.hold);
       gh.hold.position.copy(hold.position); gh.hold.quaternion.copy(hold.quaternion); gh.hold.scale.copy(hold.scale); gh.tilt.rotation.copy(tiltG.rotation); gh.spin.rotation.copy(spinG.rotation);
       gh.cent.position.copy(centG.position); gh.cent.scale.copy(centG.scale); gh.cent.add(gh.rec.G); leaveT = 0; }
-    idx = i; cur = lift(i); enterT = 0; C.user = false; C.zoom = 1; fit(); info(i); blip(dir);
+    idx = i; cur = lift(i); enterT = 0; C.user = false; C.zoom = 1; C.yaw = -0.5; C.pitch = 0; C.idle = 9; fit(); info(i); blip(dir);
   }
   function fit(){
     if (!cur) return; var s = cur.size, aspect = (window.innerWidth || 1) / (window.innerHeight || 1);
     var vh = 2 * DIST * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), vw = vh * aspect;
-    var target = aspect < 0.8 ? Math.min(1.0, vw * 0.92, vh * 0.42) : Math.min(1.0, vw * 0.56, vh * 0.78), k = target / Math.max(s.x, s.z * 1.1, s.y * 2.2, 0.05);
+    var tw = aspect < 0.8 ? vw * 0.84 : vw * 0.46, th = vh * (aspect < 0.8 ? 0.34 : 0.48), k = Math.min(tw / Math.max(s.x, 0.05), th / Math.max(s.z, s.y, 0.05));
     centG.scale.setScalar(k); centG.position.copy(cur.mid).multiplyScalar(-k);
   }
   addEventListener('resize', fit);
@@ -229,7 +229,7 @@
 
   /* ---- input: the room's own controls never see it ---- */
   var hit = $('jbcHit'), ptrs = new Map(), last = null, pinch0 = 0, zoom0 = 1;
-  function grab(){ if (!C.user){ C.yaw = C.auto; C.pitch = 0; } C.user = true; C.idle = 0; }
+  function grab(){ C.user = true; C.idle = 0; }
   hit.addEventListener('pointerdown', function(e){ hit.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); grab(); C.drag = true; last = [e.clientX, e.clientY]; hit.classList.add('drag');
     if (ptrs.size === 2){ var v = Array.from(ptrs.values()); pinch0 = Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]); zoom0 = C.zoom; } e.preventDefault(); });
   hit.addEventListener('pointermove', function(e){
@@ -237,7 +237,7 @@
     C.tlx = (e.clientX - cx) / px; C.tly = (e.clientY - cy) / px; C.thov = Math.abs(e.clientX - cx) < w * 0.3 && Math.abs(e.clientY - cy) < h * 0.24 ? 1 : 0;
     if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (ptrs.size === 2){ var v = Array.from(ptrs.values()); C.zoom = clamp(zoom0 * Math.hypot(v[0][0] - v[1][0], v[0][1] - v[1][1]) / pinch0, 0.8, 1.45); return; }
-    C.yaw += (e.clientX - last[0]) * 0.011; C.pitch = clamp(C.pitch + (e.clientY - last[1]) * 0.008, -0.6, 0.75); last = [e.clientX, e.clientY]; C.idle = 0; });
+    C.yaw += (e.clientX - last[0]) * 0.011; C.pitch = clamp(C.pitch + (e.clientY - last[1]) * 0.005, -0.35, 0.35); last = [e.clientX, e.clientY]; C.idle = 0; });
   function up(e){ ptrs.delete(e.pointerId); if (!ptrs.size){ C.drag = false; hit.classList.remove('drag'); } }
   hit.addEventListener('pointerup', up); hit.addEventListener('pointercancel', up);
   hit.addEventListener('pointerleave', function(){ C.tlx = C.tly = 0; C.thov = 0; });
@@ -250,7 +250,7 @@
   toggle('jbcHolo', function(v){ HOLO.value = v ? 1 : 0; try { localStorage.setItem('jambutek-collection-holo', v ? '1' : '0'); } catch (e) {} });
   toggle('jbcSnd', function(v){ sound = v; });
   if (HOLO.value) $('jbcHolo').setAttribute('aria-pressed', 'true');
-  MP.dofNow = function(){ return { a:1.6, f:DIST / C.zoom }; };      /* the room behind falls out of focus */
+  MP.dofNow = function(){ return { a:3, f:DIST / C.zoom }; };      /* the room behind falls out of focus */
 
   /* ---- every frame, called from the room's camera step ---- */
   var lastT = performance.now(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), upv = new THREE.Vector3();
@@ -263,21 +263,19 @@
     camera.position.copy(EYE); camera.lookAt(LOOK); camera.updateMatrixWorld();
     camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); upv.crossVectors(right, fwd).normalize();
     emptyRoom();
-    C.autoT = (C.autoT || 0) + dt; C.auto = reduce ? 0 : Math.sin(C.autoT * 0.5) * 0.42;      /* turns slowly side to side, always facing the camera */
-    if (C.user && !C.drag){ C.idle += dt; if (C.idle > 1.3){      /* hands off: ease back into the slow turn */
-      var d = Math.atan2(Math.sin(C.auto - C.yaw), Math.cos(C.auto - C.yaw)), k = Math.min(1, dt * 5);
-      C.yaw += d * k; C.pitch += (0 - C.pitch) * k; C.zoom += (1 - C.zoom) * Math.min(1, dt * 4);
-      if (Math.abs(d) < 0.01 && Math.abs(C.pitch) < 0.01) C.user = false; } }
+    if (!C.drag){ C.idle += dt;      /* hands off: it straightens up and the slow turn picks up again from wherever you left it */
+      C.yaw += (reduce ? 0 : 0.45) * clamp((C.idle - 0.6) / 1.2, 0, 1) * dt; C.pitch += (0 - C.pitch) * Math.min(1, dt * 3);
+      if (C.idle > 1.3) C.zoom += (1 - C.zoom) * Math.min(1, dt * 4); }
     var lk = C.drag ? 0 : 1, sm = Math.min(1, dt * 8);
     C.lx += (C.tlx * lk - C.lx) * sm; C.ly += (C.tly * lk - C.ly) * sm; C.hov += ((C.drag ? 0 : C.thov) - C.hov) * Math.min(1, dt * 10);
     var lim = LEAN_MAX * Math.PI / 180, lpp = LEAN_PER_PX * Math.PI / 180;
     enterT = Math.min(1, enterT + dt * 2.4);
     var pos = tmp.copy(EYE).addScaledVector(fwd, DIST / C.zoom);
     hold.position.copy(pos).addScaledVector(right, (1 - ease(enterT)) * 1.6 * dir).addScaledVector(upv, Math.sin(t * 1.6) * 0.012 + LIFT());
-    hold.quaternion.copy(camera.quaternion);
+    hold.quaternion.copy(camera.quaternion); hold.rotateX(clamp(C.ly * lpp, -lim, lim) * C.hov); hold.rotateY(clamp(C.lx * lpp, -lim, lim) * C.hov);      /* hovering leans it a little, like the holo card */
     hold.scale.setScalar(Math.max(0.001, back(enterT)) * (1 + (HOVER_SCALE - 1) * C.hov));
-    tiltG.rotation.set(0.62 + C.pitch + clamp(C.ly * lpp, -lim, lim) * C.hov, 0, -clamp(C.lx * lpp, -lim, lim) * C.hov * 0.6);
-    spinG.rotation.y = (C.user ? C.yaw : C.auto) + (1 - ease(enterT)) * 2.6 * dir;
+    tiltG.rotation.set(Math.PI / 2 - 0.2 + C.pitch, 0, 0);
+    spinG.rotation.y = C.yaw + (1 - ease(enterT)) * 2.6 * dir;
     if (ghost){ leaveT += dt * 3; var q = ease(Math.min(1, leaveT));
       ghost.hold.position.copy(pos).addScaledVector(right, -q * 1.6 * dir); ghost.hold.quaternion.copy(camera.quaternion); ghost.hold.scale.setScalar(Math.max(0.001, 1 - q)); ghost.spin.rotation.y -= dt * 6 * dir;
       if (leaveT >= 1){ drop(ghost.rec); scene.remove(ghost.hold); KEEP.delete(ghost.hold); ghost = null; } }
