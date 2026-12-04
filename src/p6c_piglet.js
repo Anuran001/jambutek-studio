@@ -85,10 +85,17 @@ function ppFresh(save){ ppEngine(true); var s = { v:1, on:1, p:null, preset:0, u
 function ppSave(){ store(PPKEY, JSON.stringify({ v:1, on:1, p:PP.p, preset:PP.preset, ui:PP.ui })); }
 function ppSaveSoon(){ clearTimeout(PP.saveT); PP.saveT = setTimeout(ppSave, saveMs(600)); }
 function ppBankSave(){ store(PPBANKKEY, JSON.stringify({ v:1, bank:PP.bank, last:PP.last })); }
+/* the room's own presets, in slots 1 to 4 (tools/make_piglet_presets.mjs): an empty one of those slots always holds its preset, so every room
+   has them; Save over one keeps the room's version instead */
+var PPFACTORY = window.JB_PPPRESETS || [];
+function ppFactoryFill(){ for (var i = 0; i < PPFACTORY.length && i < 8; i++) if (!PP.bank[i]) PP.bank[i] = ppClone(PPFACTORY[i]); }
 function ppBankRead(){
-  try { var s = JSON.parse(store(PPBANKKEY) || 'null'); if (!s || s.v !== 1 || !Array.isArray(s.bank) || s.bank.length !== 8) return;
-    PP.bank = s.bank.map(function(q){ return q && (!PP.lib || ppValid(q)) ? q : null; }); PP.last = s.last && (!PP.lib || ppValid(s.last)) ? s.last : null; } catch (e) {}
+  try { var s = JSON.parse(store(PPBANKKEY) || 'null');
+    if (s && s.v === 1 && Array.isArray(s.bank) && s.bank.length === 8){
+      PP.bank = s.bank.map(function(q){ return q && (!PP.lib || ppValid(q)) ? q : null; }); PP.last = s.last && (!PP.lib || ppValid(s.last)) ? s.last : null; } } catch (e) {}
+  ppFactoryFill();
 }
+ppFactoryFill();
 function ppTake(s){
   if (s.p && ppValid(s.p)) PP.p = s.p; else PP.p = PP.lib.patch();
   PP.preset = clamp(s.preset | 0, 0, 8);

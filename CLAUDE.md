@@ -68,7 +68,9 @@ printed lights and labels. Shared helpers: `tools/make_trskins.py` (`render`, cu
   Serpent's notes land on the beat; `node tools/test_piglet_timing.mjs` checks it). Never rebuild or replace his sound engine.
   `jambutek-panel.js` there is his panel logic (value texts, patch upgrades) taken out of his app.js. Both stay GPL-3.0-or-later.
   His full package (source, tests, licences) is in `vendor/poly-piglet/`; keep it and the licence files with the synth.
-- Its 8 preset slots are the room's (`jambutek-studio-piglet-bank-v2`), never the browser's. The room does tempo, MIDI and stopping:
+- Its 8 preset slots are the room's (`jambutek-studio-piglet-bank-v2`), never the browser's. Slots 1 to 4 hold his room presets (Dub Chord, Deep Sub,
+  Velvet Pad, Glass Pluck) from `tools/make_piglet_presets.mjs` (writes `vendor/piglet-presets.json`); an empty one of those slots always gets its preset back.
+  `node tools/render_piglet.mjs <folder>` renders them through his engine to check their sound and levels. The room does tempo, MIDI and stopping:
   his BPM box, MIDI, Stop sound, Enable audio, meter and status text are left out on purpose.
 - **Its face** is Asvajit's faceplate (5 December 2026): `python3 tools/make_polypiglet2.py <Poly_Piglet.pdf> <expressions.png> <character.png>
   <delay.png> <reverb.png> <movement.png>` cuts the controls out of the PDF (`public/tr/polypiglet2.jpg`), lists them
