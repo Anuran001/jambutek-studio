@@ -109,9 +109,9 @@
   var HMAIN = [
     'if (uHolo > .5){ vec3 hN = normalize(cross(vHT, vHB)); vec2 htx = vUv * uHRes, hcell = floor(htx);',
     '  if (texture2D(uHMask, (hcell + .5) / uHRes).r > .5){ float hby = hbay(hcell); vec2 hf = hgrate(vHW, 0., hN); vec3 hfilm = hpal(hf.x, hf.y * .5, hby);',
-    '    gl_FragColor.rgb = 1. - (1. - gl_FragColor.rgb) * (1. - hfilm * (hf.x > 11.5 ? .08 : .2 * hf.y));',                 /* between the shapes: a plain film, lit the same way */
-    '    vec4 hs = hshapes(htx, hby, hN); if (hs.a > 0.) gl_FragColor.rgb = hs.rgb;',
-    '    vec3 hL = normalize(uHLamp - vHW), hV = normalize(cameraPosition - vHW); float hsp = pow(max(dot(hN, normalize(hL + hV)), 0.), 90.);',
+    '    gl_FragColor.rgb = mix(gl_FragColor.rgb, hfilm, hf.x > 11.5 ? .1 * hf.y : clamp(.55 * hf.y, 0., .5));      /* the foil sheen, tinting the plate in rainbow bands as it turns */',                 /* between the shapes: a plain film, lit the same way */
+    '',
+    '    vec3 hL = normalize(uHLamp - vHW), hV = normalize(cameraPosition - vHW); float hsp = pow(max(dot(hN, normalize(hL + hV)), 0.), 40.);',
     '    if (hsp * 1.4 > hby) gl_FragColor.rgb = uHPal[51]; } }'                                                             /* and a small glare spot */
   ].join('\n');
   var plain = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat); plain.needsUpdate = true;
@@ -228,6 +228,8 @@
       g.gain.setValueAtTime(0.0001, t + o); g.gain.exponentialRampToValueAtTime(0.045, t + o + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + o + 0.12); os.connect(g); g.connect(BA.destination); os.start(t + o); os.stop(t + o + 0.14); }); } catch (e) {} }
 
   /* ---- input: the room's own controls never see it ---- */
+  ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'wheel'].forEach(function(ev){ ui.addEventListener(ev, function(e){ e.stopPropagation(); }); });
+  Element.prototype.requestPointerLock = function(){};      /* the room locks the mouse on a click; here it must stay free to drag */
   var hit = $('jbcHit'), ptrs = new Map(), last = null, pinch0 = 0, zoom0 = 1;
   function grab(){ C.user = true; C.idle = 0; }
   hit.addEventListener('pointerdown', function(e){ hit.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); grab(); C.drag = true; last = [e.clientX, e.clientY]; hit.classList.add('drag');
@@ -264,7 +266,7 @@
     camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); upv.crossVectors(right, fwd).normalize();
     emptyRoom();
     if (!C.drag){ C.idle += dt;      /* hands off: it straightens up and the slow turn picks up again from wherever you left it */
-      C.yaw += (reduce ? 0 : 0.45) * clamp((C.idle - 0.6) / 1.2, 0, 1) * dt; C.pitch += (0 - C.pitch) * Math.min(1, dt * 3);
+      C.spin = (C.spin || 0) + ((C.hov > 0.5 || reduce ? 0 : clamp((C.idle - 0.6) / 1.2, 0, 1)) - (C.spin || 0)) * Math.min(1, dt * 4); C.yaw += 0.45 * C.spin * dt;      /* the pointer over it holds it still */ C.pitch += (0 - C.pitch) * Math.min(1, dt * 3);
       if (C.idle > 1.3) C.zoom += (1 - C.zoom) * Math.min(1, dt * 4); }
     var lk = C.drag ? 0 : 1, sm = Math.min(1, dt * 8);
     C.lx += (C.tlx * lk - C.lx) * sm; C.ly += (C.tly * lk - C.ly) * sm; C.hov += ((C.drag ? 0 : C.thov) - C.hov) * Math.min(1, dt * 10);
