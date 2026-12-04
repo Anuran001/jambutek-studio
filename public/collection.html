@@ -303,7 +303,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
     <span class="desk"><b>Middle click</b> ping</span>
     <span class="desk"><b>Enter</b> start / stop</span>
     <span class="touch">Drag to look &middot; tap the floor to walk &middot; tap an instrument to lean in</span>
-    <span id="verFps">studio v0.340</span>
+    <span id="verFps">studio v0.341</span>
   </div>
 </div>
 
@@ -335,7 +335,7 @@ body.spec #xh, body.spec #hint, body.spec #mpChat .tip, body.spec #mpCopy{ displ
       <label for="mpCode">Or enter room code to join &nbsp;or spectate</label>
       <div class="row"><input id="mpCode" class="code" maxlength="6" placeholder="XXXX" autocomplete="off" spellcheck="false"><button type="button" class="alt" id="mpJoin">Join</button><button type="button" class="alt watch" id="mpSpec" title="Watch the room from the cameras without being in it">Watch</button></div>
       <button type="button" class="ghost" id="mpSolo">Play solo</button>
-      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.340</div>
+      <div class="ver">Jambutek Recordings 2026 - <button type="button" id="mpCred">Credits</button> - v0.341</div>
       <div class="err" id="mpErr"></div>
     </div>
   </div>
@@ -11497,7 +11497,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.340 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.341 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
@@ -11675,7 +11675,7 @@ window.__studio = { MFG:MFG, mfNoteAt:function(a, b, c, d){ return mfNoteAt(a, b
   var arrow = function(d){ return '<svg viewBox="0 0 10 10"><path d="' + (d < 0 ? 'M7 0L2 5l5 5V8L4 5l3-3z' : 'M3 0l5 5-5 5V8l3-3-3-3z') + '"/></svg>'; };
   ui.innerHTML = '<div id="jbcHit" aria-label="Point at the instrument to tilt it, scroll to zoom"></div>' +
     '<div class="jbcDots" id="jbcDots">' + ITEMS.map(function(){ return '<b></b>'; }).join('') + '</div>' +
-    '<div class="jbcTop"><button class="jbcPill" id="jbcHolo" aria-pressed="false"><i></i>HOLO</button><button class="jbcPill" id="jbcSnd" aria-pressed="true"><i></i>SOUND</button></div>' +
+    '<div class="jbcTop"><button class="jbcPill" id="jbcSnd" aria-pressed="true"><i></i>SOUND</button></div>' +
     '<button class="jbcArw" id="jbcPrev" aria-label="Previous instrument">' + arrow(-1) + '</button><button class="jbcArw" id="jbcNext" aria-label="Next instrument">' + arrow(1) + '</button>' +
     '<div class="jbcInfo" id="jbcInfo" aria-live="polite"><h1 id="jbcName"></h1><div class="jbcDate" id="jbcDate"></div><p class="jbcDesc" id="jbcDesc"></p></div>';
   document.body.appendChild(ui);
@@ -11689,90 +11689,8 @@ window.__studio = { MFG:MFG, mfNoteAt:function(a, b, c, d){ return mfNoteAt(a, b
   [key, key.target, fill, rimA, rimB].forEach(function(l){ scene.add(l); KEEP.add(l); });
   function emptyRoom(){ var c = scene.children; for (var i = 0; i < c.length; i++){ var o = c[i]; if (!KEEP.has(o) && o.visible) o.visible = false; } }
 
-  /* ---- holo foil: added to the real faceplate materials, switched by one shared value ---- */
-  var HOLO = { value:0 };      /* off until switched on */
-  try { if (localStorage.getItem('jambutek-collection-holo') === '1') HOLO.value = 1; } catch (e) {}
-  var PAL = (function(){ var hues = [[118,40,200],[78,52,232],[44,92,255],[24,150,255],[16,206,240],[20,224,176],[60,232,96],[150,240,52],[236,228,40],[255,170,30],[255,104,40],[240,44,60]], out = [];
-    hues.forEach(function(c){ for (var s = 0; s < 4; s++){ var k = [0.32, 0.6, 0.86, 1][s], lift = [0, 0, 0.12, 0.42][s]; out.push(new THREE.Vector3(Math.min(1, c[0] / 255 * k + lift), Math.min(1, c[1] / 255 * k + lift), Math.min(1, c[2] / 255 * k + lift))); } });
-    [[0.36, 0.37, 0.46], [0.58, 0.6, 0.7], [0.8, 0.82, 0.9], [1, 1, 1]].forEach(function(v){ out.push(new THREE.Vector3(v[0], v[1], v[2])); }); return out; })();
-  var LAMP = new THREE.Vector3();
-  var HFS = [
-    'uniform sampler2D uHMask; uniform float uHolo, uHSeed; uniform vec3 uHLamp, uHCenter; uniform vec2 uHRes, uHSize, uHPar; uniform vec3 uHPal[52];',
-    'varying vec3 vHW, vHT, vHB;',
-    'float hh1(vec3 p){ p = fract(p * vec3(.1031,.1030,.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }',
-    'vec4 hh4(vec3 p){ return vec4(hh1(p), hh1(p + 17.7), hh1(p + 41.3), hh1(p + 73.1)); }',
-    'float hb2(vec2 a){ a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }',
-    'float hbay(vec2 a){ return hb2(.5 * a) * .25 + hb2(a); }',                                     /* 4x4 ordered dither, fixed to the plate */
-    'vec3 hpal(float hue, float v, float by){ float s = clamp(v, 0., 1.) * 3.; float k = min(floor(s) + (fract(s) > by ? 1. : 0.), 3.); int i = int(hue) * 4 + int(k); vec3 c = uHPal[0]; for (int j = 0; j < 52; j++) if (j == i) c = uHPal[j]; return c; }',
-    /* the grating: d(sin thL - sin thV) = n lambda, grooves 1400 nm apart, orders 1 to 8, snapped to 12 hues */
-    'vec2 hgrate(vec3 P, float a, vec3 N){ vec3 L = normalize(uHLamp - P), V = normalize(cameraPosition - P); vec3 g = vHT * cos(a) + vHB * sin(a), q = cross(N, g);',
-    '  float del = abs(dot(L, g) + dot(V, g)), e = dot(L, q) + dot(V, q), face = max(dot(L, N), 0.), along = exp(-e * e * 2.2);',
-    '  float n = ceil(1400. * del / 700.), lam = n > 0. ? 1400. * del / n : 0.;',
-    '  if (n >= 1. && n <= 8. && lam >= 400.) return vec2(min(floor((lam - 400.) / 300. * 12.), 11.), along * face * (1.2 - n * .08));',
-    '  return vec2(12., (.2 + exp(-del * del * 25.) * .8) * along * face); }',
-    'vec3 hworld(vec2 c){ return uHCenter + vHT * (c.x / uHRes.x - .5) * uHSize.x + vHB * (c.y / uHRes.y - .5) * uHSize.y; }',
-    /* shapes from a seed: specks, discs, rings, diamonds, 4 and 8 point stars, swirls of specks; three layers 0, 1.2 and 2.4 px deep, each sliding as one piece */
-    'vec4 hshapes(vec2 tx, float by, vec3 N){',
-    '  for (int L = 0; L < 3; L++){ float fl = float(L), C = 9. + fl * 5.; vec2 p = floor(tx - uHPar * fl * 1.2) + .5, cell = floor(p / C);',
-    '    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++){ vec2 cid = cell + vec2(float(i), float(j)); vec4 r = hh4(vec3(cid, uHSeed * 7.13 + fl * 31.));',
-    '      if (r.w > .33 - fl * .07) continue;',
-    '      vec2 c = floor((cid + .12 + r.xy * .76) * C) + .5, d = p - c, ad = abs(d); float t = hh1(vec3(cid, uHSeed + fl * 5. + 9.)), z = r.z, ang = hh1(vec3(cid, uHSeed + 3.3)) * 3.1416;',
-    '      bool hit = false; float boost = 0.;',
-    '      if (t < .3) hit = (ad.x < .6 && ad.y < .6) || (z > .6 && ad.x < 1.1 && ad.y < 1.1);',
-    '      else if (t < .46) hit = length(d) <= 1.5 + z * 2.;',
-    '      else if (t < .6) hit = abs(length(d) - (2.5 + z * 2.5)) <= .75;',
-    '      else if (t < .72) hit = ad.x + ad.y <= 2. + z * 2.5;',
-    '      else if (t < .92){ vec2 g = hgrate(hworld(c), ang, N); float rr = 2.5 + z * 3., arm = g.y > .78 ? rr * 2.6 : rr;',      /* a star turned full into the light flares */
-    '        hit = (ad.x < .6 && ad.y <= arm) || (ad.y < .6 && ad.x <= arm) || ad.x + ad.y <= rr * .45 || (t > .84 && abs(ad.x - ad.y) < .7 && ad.x + ad.y <= arm * 1.15); if (hit && g.y > .78) boost = .35; }',
-    '      else { for (int k = 0; k < 8; k++){ float fk = float(k), a2 = fk * .95 + z * 6.28, rad = 1. + fk * (.55 + z * .35); vec2 q = floor(c + vec2(cos(a2), sin(a2)) * rad) + .5; if (abs(p.x - q.x) < .6 && abs(p.y - q.y) < .6) hit = true; } }',
-    '      if (hit){ vec2 g = hgrate(hworld(c), ang, N); return vec4(hpal(g.x, g.y * (1. - fl * .18) + boost, by), 1.); } } }',
-    '  return vec4(0.); }'
-  ].join('\n');
-  var HMAIN = [
-    'if (uHolo > .5){ vec3 hN = normalize(cross(vHT, vHB)); vec2 htx = vUv * uHRes, hcell = floor(htx);',
-    '  if (texture2D(uHMask, (hcell + .5) / uHRes).r > .5){ float hby = hbay(hcell); vec2 hf = hgrate(vHW, 0., hN); vec3 hfilm = hpal(hf.x, hf.y * .5, hby);',
-    '    gl_FragColor.rgb = mix(gl_FragColor.rgb, hfilm, hf.x > 11.5 ? .1 * hf.y : clamp(.55 * hf.y, 0., .5));      /* the foil sheen, tinting the plate in rainbow bands as it turns */',                 /* between the shapes: a plain film, lit the same way */
-    '',
-    '    vec3 hL = normalize(uHLamp - vHW), hV = normalize(cameraPosition - vHW); float hsp = pow(max(dot(hN, normalize(hL + hV)), 0.), 40.);',
-    '    if (hsp * 1.4 > hby) gl_FragColor.rgb = uHPal[51]; } }'                                                             /* and a small glare spot */
-  ].join('\n');
-  var plain = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat); plain.needsUpdate = true;
-  function foilMask(img){
-    var rw = 320, rh = Math.max(8, Math.round(320 * img.height / img.width)), c = document.createElement('canvas'); c.width = rw; c.height = rh;
-    var g = c.getContext('2d'); g.drawImage(img, 0, 0, rw, rh); var px, n = rw * rh;
-    try { px = g.getImageData(0, 0, rw, rh).data; } catch (e) { return null; }
-    var bins = {}, i, k; for (i = 0; i < n; i++){ k = (px[i * 4] >> 4) << 8 | (px[i * 4 + 1] >> 4) << 4 | (px[i * 4 + 2] >> 4); bins[k] = (bins[k] || 0) + 1; }
-    var top = Object.keys(bins).map(function(b){ return [+b, bins[b]]; }).sort(function(a, b){ return b[1] - a[1]; }).filter(function(b){ return b[1] > n * 0.03; }).slice(0, 4)
-      .map(function(b){ return [(b[0] >> 8 & 15) * 16 + 8, (b[0] >> 4 & 15) * 16 + 8, (b[0] & 15) * 16 + 8]; });
-    var raw = new Uint8Array(n); for (i = 0; i < n; i++) for (var t = 0; t < top.length; t++){ var dr = px[i * 4] - top[t][0], dg = px[i * 4 + 1] - top[t][1], db = px[i * 4 + 2] - top[t][2]; if (dr * dr + dg * dg + db * db < 1156){ raw[i] = 1; break; } }
-    var out = new Uint8Array(n * 4);      /* shrunk by a pixel, so the foil never touches a letter or a character */
-    for (var y = 0; y < rh; y++) for (var x = 0; x < rw; x++){ var ok = 1;
-      for (var dy = -1; dy <= 1 && ok; dy++) for (var dx = -1; dx <= 1; dx++){ var xx = Math.min(rw - 1, Math.max(0, x + dx)), yy = Math.min(rh - 1, Math.max(0, y + dy)); if (!raw[yy * rw + xx]){ ok = 0; break; } }
-      var o = ((rh - 1 - y) * rw + x) * 4; out[o] = out[o + 1] = out[o + 2] = ok * 255; out[o + 3] = 255; }
-    var tx = new THREE.DataTexture(out, rw, rh, THREE.RGBAFormat); tx.magFilter = tx.minFilter = THREE.NearestFilter; tx.needsUpdate = true; return tx;
-  }
-  var holoMats = new Map();
-  function holoPlate(m, seed){
-    var mat = m.material; if (holoMats.has(mat)) return holoMats.get(mat);
-    var H = { mat:mat, img:null, u:{ uHMask:{ value:plain }, uHolo:HOLO, uHSeed:{ value:seed }, uHLamp:{ value:LAMP }, uHCenter:{ value:new THREE.Vector3() }, uHRes:{ value:new THREE.Vector2(320, 120) },
-      uHSize:{ value:new THREE.Vector2(1, 1) }, uHPar:{ value:new THREE.Vector2() }, uHPal:{ value:PAL } } };
-    var prev = mat.onBeforeCompile;
-    mat.onBeforeCompile = function(sh, r){ if (prev) prev(sh, r); Object.keys(H.u).forEach(function(k){ sh.uniforms[k] = H.u[k]; });
-      sh.vertexShader = 'varying vec3 vHW, vHT, vHB;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvHW = (modelMatrix * vec4(transformed, 1.)).xyz; vHT = normalize((modelMatrix * vec4(1.,0.,0.,0.)).xyz); vHB = normalize((modelMatrix * vec4(0.,1.,0.,0.)).xyz);');
-      sh.fragmentShader = HFS + '\n' + sh.fragmentShader.replace('#include <tonemapping_fragment>', HMAIN + '\n#include <tonemapping_fragment>'); };
-    mat.customProgramCacheKey = function(){ return 'jbcholo'; };
-    mat.needsUpdate = true; holoMats.set(mat, H); return H;
-  }
-  var sc3 = new THREE.Vector3(), tmp = new THREE.Vector3(), mT = new THREE.Vector3(), mB = new THREE.Vector3(), mN = new THREE.Vector3();
-  function holoTick(P){
-    var img = P.mat.map && P.mat.map.image;
-    if (img && img !== P.img && img.width){ P.img = img; var mk2 = foilMask(img); if (mk2){ P.u.uHMask.value = mk2; P.u.uHRes.value.set(mk2.image.width, mk2.image.height); } }
-    var m = P.mesh; m.getWorldPosition(P.u.uHCenter.value); m.getWorldScale(sc3);
-    P.u.uHSize.value.set(m.geometry.parameters.width * sc3.x, m.geometry.parameters.height * sc3.y);
-    var e = m.matrixWorld.elements; mT.set(e[0], e[1], e[2]).normalize(); mB.set(e[4], e[5], e[6]).normalize(); mN.crossVectors(mT, mB);
-    tmp.copy(camera.position).sub(P.u.uHCenter.value).normalize();
-    P.u.uHPar.value.set(tmp.dot(mT), tmp.dot(mB)).divideScalar(Math.max(tmp.dot(mN), 0.25));
-  }
+  var LAMP = new THREE.Vector3();      /* the key light: in front, up and to the left */
+  var tmp = new THREE.Vector3();
 
   /* ---- lifting an instrument off its table ---- */
   function isTable(m){ var ms = Array.isArray(m.material) ? m.material : [m.material]; return ms.some(function(x){ return x === tableMat || x === metalMat; }); }
@@ -11793,15 +11711,10 @@ window.__studio = { MFG:MFG, mfNoteAt:function(a, b, c, d){ return mfNoteAt(a, b
         for (var q = 1; q < 3; q++) if (Math.abs(ev.z - CEN[q]) < Math.abs(ev.z - CEN[best])) best = q;
         if (best !== it.part){ o.visible = false; rec0.push(o); } });
     }
-    var rec = { G:G, parent:G.parent, pos:G.position.clone(), quat:G.quaternion.clone(), scl:G.scale.clone(), hidden:rec0, shadows:[], plates:[] };
+    var rec = { G:G, parent:G.parent, pos:G.position.clone(), quat:G.quaternion.clone(), scl:G.scale.clone(), hidden:rec0, shadows:[] };
     centG.add(G); G.position.set(0, 0, 0); G.quaternion.identity(); G.scale.set(1, 1, 1);
     G.traverse(function(m){ if (!m.isMesh) return; if (isTable(m) && m.visible){ m.visible = false; rec.hidden.push(m); }
       rec.shadows.push([m, m.castShadow, m.receiveShadow]); m.castShadow = false; m.receiveShadow = false; });
-    /* the plates: big painted pictures on flat panels get the foil */
-    var seed = i + 1;
-    G.traverse(function(m){ if (!m.isMesh || Array.isArray(m.material) || !m.material.map || !m.geometry || m.geometry.type !== 'PlaneGeometry' || !shown(m, G)) return;
-      var im = m.material.map.image; if (!im || !im.width || im.width * im.height < 250000) return;
-      var P = holoPlate(m, seed++); rec.plates.push({ mesh:m, mat:m.material, u:P.u, img:P.img, H:P }); });
     /* size and centre it from what is actually shown */
     G.updateMatrixWorld(true); var inv = new THREE.Matrix4().copy(G.matrixWorld).invert(), box = new THREE.Box3(), bb = new THREE.Box3(), mm = new THREE.Matrix4();
     G.traverse(function(m){ if (!m.isMesh || !shown(m, G) || !m.geometry) return; if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
@@ -11865,9 +11778,7 @@ window.__studio = { MFG:MFG, mfNoteAt:function(a, b, c, d){ return mfNoteAt(a, b
   window.addEventListener('keyup', function(e){ e.stopImmediatePropagation(); }, true);
   $('jbcPrev').onclick = function(){ go(idx - 1, -1); }; $('jbcNext').onclick = function(){ go(idx + 1, 1); };
   function toggle(id, fn){ var b = $(id); b.onclick = function(){ var v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); fn(v); }; }
-  toggle('jbcHolo', function(v){ HOLO.value = v ? 1 : 0; try { localStorage.setItem('jambutek-collection-holo', v ? '1' : '0'); } catch (e) {} });
   toggle('jbcSnd', function(v){ sound = v; });
-  if (HOLO.value) $('jbcHolo').setAttribute('aria-pressed', 'true');
   MP.dofNow = function(){ return { a:3, f:DIST / C.zoom }; };      /* the room behind falls out of focus */
 
   /* ---- every frame, called from the room's camera step ---- */
@@ -11905,7 +11816,6 @@ window.__studio = { MFG:MFG, mfNoteAt:function(a, b, c, d){ return mfNoteAt(a, b
     rimB.position.copy(pos).addScaledVector(right, -0.9).addScaledVector(upv, 0.3).addScaledVector(fwd, 0.7);
     hold.updateMatrixWorld(true); if (ghost) ghost.hold.updateMatrixWorld(true);
     if (ITEMS[idx].k === 'sc'){ SK.ang += dt * 3.49; skPlat.show(); }      /* the Skratch Box's platter turns at 33 1/3, as if playing */
-    if (cur) cur.plates.forEach(function(p){ p.H.mesh = p.mesh; holoTick(p.H); });
   };
   window.__jbc = { go:function(i){ go(i, 1); } };      /* for test scripts */
   var startAt = setInterval(function(){ if (!started) return; clearInterval(startAt); go(0, 1); }, 100);
