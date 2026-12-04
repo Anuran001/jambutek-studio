@@ -76,3 +76,20 @@ test = (head + '\n' + rd('vendor', 'three-header.html').rstrip('\n') + '\n' + rd
 with open(os.path.join(here, 'public', 'test.html'), 'w', encoding='utf-8') as f:
     f.write(test)
 print('built public/test.html', len(test) // 1024, 'KB')
+
+
+# ---- the collection (/collection): every instrument from the room, floated one at a time in the empty studio ----
+# Like the test room, it is the room's own code with text patches (each must match exactly once) and one extra part, src/collection/p92_collection.js.
+# It keeps its own saved state, so it can never change a saved room or a song, and it never offers online play.
+C = {f: rd('src', f) for f in PARTS}
+C['p1_room.js'] = patch(patch(C['p1_room.js'], 'var got = localStorage.getItem(k);', "var got = localStorage.getItem('collection:' + k);"), 'localStorage.setItem(k, v);', "localStorage.setItem('collection:' + k, v);")
+C['p1_room.js'] = C['p1_room.js'] + '\n;var JBC_SHELL = scene.children.slice();      /* the empty room: everything added up to here stays */\n'
+C['p16_mp.js'] = patch(C['p16_mp.js'], "    if (!/^https?:$/.test(location.protocol)) return;\n    fetch('/mp-ping'", "    return;      /* the collection is single player */\n    fetch('/mp-ping'")
+C['p5_input.js'] = patch(C['p5_input.js'], 'camera.position.set(ex, ey, ez); camera.lookAt(lx2, ly2, lz2); camera.updateMatrixWorld();', 'camera.position.set(ex, ey, ez); camera.lookAt(lx2, ly2, lz2); camera.updateMatrixWorld(); if (window.JBC_FRAME) window.JBC_FRAME();')
+end = C['p5_input.js'].rindex('})();'); C['p5_input.js'] = C['p5_input.js'][:end] + rd('src', 'collection', 'p92_collection.js') + '\n})();\n'
+head = patch(rd('src', 'head.html'), '<title>Jambutek Studio</title>', '<title>Jambutek Studio · Collection</title>')
+col = out.replace(rd('src', 'head.html'), head, 1).replace(js, ''.join(C[f] for f in PARTS), 1)
+assert col != out
+with open(os.path.join(here, 'public', 'collection.html'), 'w', encoding='utf-8') as f:
+    f.write(col)
+print('built public/collection.html', len(col) // 1024, 'KB')

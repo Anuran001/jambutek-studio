@@ -34,6 +34,9 @@ Talk to him in plain words: what changed, what to check, what you could not test
 - Two-player tests: `npx wrangler dev --port 8799`, then open two pages on `http://localhost:8799` and join the same room.
 - The test room (`/test`) is built from a patched copy of the code. Its patches in `build.py` must each match exactly once,
   so a code change can break the build there: update the patch text when that happens.
+- The collection (`/collection.html`): a viewer that floats each real instrument model, one at a time, in the empty dark room, with a
+  holo foil setting. Built like the test room: patches in `build.py` (each must match exactly once) plus `src/collection/p92_collection.js`.
+  It keeps its own saved state (`collection:` keys) and is single player. A new instrument goes in its `ITEMS` list (name, date, words).
 - Room-clear defaults: `python3 tools/make_init.py` regenerates `vendor/init.json` (build, then make_init, then build again).
 - The page exposes `window.__studio` (scene, camera, controls `CT`, `DEVS`, `SNAKES`, `press`, `setCtl`, `enterTR` and more) for test scripts.
 - There is no graphics card here: you can check that things load and work, not real frame rates. Say so when it matters.
