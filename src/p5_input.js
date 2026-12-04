@@ -307,7 +307,7 @@ canvas.addEventListener('wheel', function(e){
   if (wheelOn !== c){ wheelOn = c; wheelAcc = 0; }
   if (c.endless || c.detents){
     var n;
-    if (Math.abs(dy) >= 50 && c.dev !== 'mf'){ n = dy > 0 ? 1 : -1; wheelAcc = 0; }      /* a mouse wheel's click (100 or so) is one notch: it used to count as two, so every other note was skipped. (The MiniFreak's knobs are left as they were) */
+    if (Math.abs(dy) >= 50 && (c.dev !== 'mf' || c.pp)){ n = dy > 0 ? 1 : -1; wheelAcc = 0; }      /* a mouse wheel's click (100 or so) is one notch: it used to count as two, so every other note was skipped. (The old MiniFreak's knobs are left as they were; the new Poly Piglet's take one step) */
     else { wheelAcc += dy; n = Math.trunc(wheelAcc / 50); if (!n) return; wheelAcc -= n * 50; }      /* a trackpad's small movements add up */
     if (e.shiftKey && c.cell != null && c.detents === 83){ var oc = Math.round(c.v * 83) - (n > 0 ? 12 : -12); if (oc >= 0 && oc <= 83) setCtl(c, oc / 83); return; }      /* a sequencer's note with Shift: an octave at a time */
     if (c.endless) turnCtl(c, -n); else setCtl(c, Math.round((c.v - n / c.detents) * c.detents) / c.detents);
@@ -415,7 +415,7 @@ function hintUpdate(now){
 }
 function frame(now){
   requestAnimationFrame(frame);
-  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.334 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
+  fpsN++; if (now - fpsAt > 500){ verFps.textContent = 'studio v0.335 · ' + Math.round(fpsN * 1000 / (now - fpsAt)) + ' FPS'; fpsN = 0; fpsAt = now; }
   var dt = Math.min(0.05, (now - last) / 1000); last = now;
   var tsec = now / 1000;
 
