@@ -13,7 +13,9 @@
     { k:'mc', name:'Chordfrog', date:'2026-11-29', desc:'Amphibious harmony generator: one key plays a whole chord, and HOLD keeps it going.' },
     { k:'sc', name:'Skratch Box', date:'2026-11-29', desc:'Scratch sampler with a spinning platter and no crossfader.' },
     { k:'mx', name:'JBMX-10', date:'2026-11-28', desc:'The mixer: a channel for every instrument with three-band EQ, two sends, a mute and a fader each, and a master.' },
-    { k:'ec', name:'Echo Jelly · Beeverb · Scenester', date:'2026-11-28', desc:'One case, three boxes: the delay on Send A, the reverb on Send B, and the scene recorder that chains whole-room scenes from 1 to 32 bars.' },
+    { k:'ec', part:0, name:'Echo Jelly', date:'2026-11-27', desc:'The delay on Send A. Time, repeat, tone and level, and a jellyfish floating off into its own echoes.' },
+    { k:'ec', part:1, name:'Beeverb', date:'2026-11-27', desc:'The reverb on Send B. Size, decay, density and a bee buzzing round a very big room.' },
+    { k:'ec', part:2, name:'Scenester', date:'2026-11-28', desc:'Scene recorder. Stores whole-room scenes from 1 to 32 bars and chains them.' },
     { k:'zk', name:'Kit synth', date:'2026-11-18', desc:'Drum-voice synth. Its new skin is still to come.' },
     { k:'sh', name:'Shru synth', date:'2026-11-18', desc:'Synth. Its new skin is still to come.' },
     { k:'tp', name:'Tape sampler', date:'2026-11-18', desc:'Tape loop sampler that records the room. Its new skin is still to come.' }
@@ -51,7 +53,7 @@
   var arrow = function(d){ return '<svg viewBox="0 0 10 10"><path d="' + (d < 0 ? 'M7 0L2 5l5 5V8L4 5l3-3z' : 'M3 0l5 5-5 5V8l3-3-3-3z') + '"/></svg>'; };
   ui.innerHTML = '<div id="jbcHit" aria-label="Drag to turn the instrument, scroll to zoom"></div>' +
     '<div class="jbcDots" id="jbcDots">' + ITEMS.map(function(){ return '<b></b>'; }).join('') + '</div>' +
-    '<div class="jbcTop"><button class="jbcPill" id="jbcHolo" aria-pressed="true"><i></i>HOLO</button><button class="jbcPill" id="jbcSnd" aria-pressed="true"><i></i>SOUND</button></div>' +
+    '<div class="jbcTop"><button class="jbcPill" id="jbcHolo" aria-pressed="false"><i></i>HOLO</button><button class="jbcPill" id="jbcSnd" aria-pressed="true"><i></i>SOUND</button></div>' +
     '<button class="jbcArw" id="jbcPrev" aria-label="Previous instrument">' + arrow(-1) + '</button><button class="jbcArw" id="jbcNext" aria-label="Next instrument">' + arrow(1) + '</button>' +
     '<div class="jbcInfo" id="jbcInfo" aria-live="polite"><h1 id="jbcName"></h1><div class="jbcDate" id="jbcDate"></div><p class="jbcDesc" id="jbcDesc"></p></div>';
   document.body.appendChild(ui);
@@ -66,8 +68,8 @@
   function emptyRoom(){ var c = scene.children; for (var i = 0; i < c.length; i++){ var o = c[i]; if (!KEEP.has(o) && o.visible) o.visible = false; } }
 
   /* ---- holo foil: added to the real faceplate materials, switched by one shared value ---- */
-  var HOLO = { value:1 };
-  try { if (localStorage.getItem('jambutek-collection-holo') === '0') HOLO.value = 0; } catch (e) {}
+  var HOLO = { value:0 };      /* off until switched on */
+  try { if (localStorage.getItem('jambutek-collection-holo') === '1') HOLO.value = 1; } catch (e) {}
   var PAL = (function(){ var hues = [[118,40,200],[78,52,232],[44,92,255],[24,150,255],[16,206,240],[20,224,176],[60,232,96],[150,240,52],[236,228,40],[255,170,30],[255,104,40],[240,44,60]], out = [];
     hues.forEach(function(c){ for (var s = 0; s < 4; s++){ var k = [0.32, 0.6, 0.86, 1][s], lift = [0, 0, 0.12, 0.42][s]; out.push(new THREE.Vector3(Math.min(1, c[0] / 255 * k + lift), Math.min(1, c[1] / 255 * k + lift), Math.min(1, c[2] / 255 * k + lift))); } });
     [[0.36, 0.37, 0.46], [0.58, 0.6, 0.7], [0.8, 0.82, 0.9], [1, 1, 1]].forEach(function(v){ out.push(new THREE.Vector3(v[0], v[1], v[2])); }); return out; })();
@@ -160,7 +162,16 @@
     if (D.g.rotation.x !== 0 || D.g.parent !== scene) G = D.g;
     else { D.g.children.forEach(function(c){ if (c.isGroup && c.rotation.x !== 0) G = c; }); if (!G) for (var c = D.g.children.length - 1; c >= 0; c--) if (D.g.children[c].isGroup){ G = D.g.children[c]; break; } }
     if (!G) G = D.g;
-    var rec = { G:G, parent:G.parent, pos:G.position.clone(), quat:G.quaternion.clone(), scl:G.scale.clone(), hidden:[], shadows:[], plates:[] };
+    var rec0 = [];
+    if (it.part !== undefined){      /* the echo, reverb and scenes boxes share one case: show just this one, picked by how far down the case each part sits */
+      var CEN = [0, RVOFF, SCOFF];
+      ECG.updateMatrixWorld(true); var einv = new THREE.Matrix4().copy(ECG.matrixWorld).invert(), em = new THREE.Matrix4(), ev = new THREE.Vector3();
+      ECG.traverse(function(o){ if (!o.isMesh || !o.visible || !o.geometry) return; if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+        o.geometry.boundingBox.getCenter(ev).applyMatrix4(em.multiplyMatrices(einv, o.matrixWorld)); var best = 0;
+        for (var q = 1; q < 3; q++) if (Math.abs(ev.z - CEN[q]) < Math.abs(ev.z - CEN[best])) best = q;
+        if (best !== it.part){ o.visible = false; rec0.push(o); } });
+    }
+    var rec = { G:G, parent:G.parent, pos:G.position.clone(), quat:G.quaternion.clone(), scl:G.scale.clone(), hidden:rec0, shadows:[], plates:[] };
     centG.add(G); G.position.set(0, 0, 0); G.quaternion.identity(); G.scale.set(1, 1, 1);
     G.traverse(function(m){ if (!m.isMesh) return; if (isTable(m) && m.visible){ m.visible = false; rec.hidden.push(m); }
       rec.shadows.push([m, m.castShadow, m.receiveShadow]); m.castShadow = false; m.receiveShadow = false; });
@@ -191,9 +202,12 @@
     [].forEach.call($('jbcDots').children, function(b, j){ b.className = j === i ? 'on' : ''; }); }
   function go(i, d){
     i = (i + ITEMS.length) % ITEMS.length; dir = d || 1;
-    if (cur){ if (ghost) drop(ghost.rec); ghost = { rec:cur }; }
+    /* Echo Jelly, Beeverb and Scenester are one model: going between them swaps straight over, with no slide-out copy */
+    if (ghost && ghost.k === ITEMS[i].k){ drop(ghost.rec); scene.remove(ghost.hold); KEEP.delete(ghost.hold); ghost = null; }
+    if (cur && ITEMS[idx].k === ITEMS[i].k){ drop(cur); cur = null; }
+    if (cur){ if (ghost){ drop(ghost.rec); scene.remove(ghost.hold); KEEP.delete(ghost.hold); } ghost = { rec:cur, k:ITEMS[idx].k }; }
     /* the outgoing one keeps its own little stage while it slides out */
-    if (ghost){ var gh = ghost; gh.hold = new THREE.Group(); gh.tilt = new THREE.Group(); gh.spin = new THREE.Group(); gh.cent = new THREE.Group();
+    if (ghost && !ghost.hold){ var gh = ghost; gh.hold = new THREE.Group(); gh.tilt = new THREE.Group(); gh.spin = new THREE.Group(); gh.cent = new THREE.Group();
       gh.hold.add(gh.tilt); gh.tilt.add(gh.spin); gh.spin.add(gh.cent); scene.add(gh.hold); KEEP.add(gh.hold);
       gh.hold.position.copy(hold.position); gh.hold.quaternion.copy(hold.quaternion); gh.hold.scale.copy(hold.scale); gh.tilt.rotation.copy(tiltG.rotation); gh.spin.rotation.copy(spinG.rotation);
       gh.cent.position.copy(centG.position); gh.cent.scale.copy(centG.scale); gh.cent.add(gh.rec.G); leaveT = 0; }
@@ -235,8 +249,8 @@
   function toggle(id, fn){ var b = $(id); b.onclick = function(){ var v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', v); fn(v); }; }
   toggle('jbcHolo', function(v){ HOLO.value = v ? 1 : 0; try { localStorage.setItem('jambutek-collection-holo', v ? '1' : '0'); } catch (e) {} });
   toggle('jbcSnd', function(v){ sound = v; });
-  if (!HOLO.value) $('jbcHolo').setAttribute('aria-pressed', 'false');
-  MP.dofNow = function(){ return { a:0.75, f:DIST / C.zoom }; };      /* the room behind falls out of focus */
+  if (HOLO.value) $('jbcHolo').setAttribute('aria-pressed', 'true');
+  MP.dofNow = function(){ return { a:1.6, f:DIST / C.zoom }; };      /* the room behind falls out of focus */
 
   /* ---- every frame, called from the room's camera step ---- */
   var lastT = performance.now(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), upv = new THREE.Vector3();
@@ -249,7 +263,7 @@
     camera.position.copy(EYE); camera.lookAt(LOOK); camera.updateMatrixWorld();
     camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); upv.crossVectors(right, fwd).normalize();
     emptyRoom();
-    if (!reduce) C.auto += dt * 0.36;
+    C.autoT = (C.autoT || 0) + dt; C.auto = reduce ? 0 : Math.sin(C.autoT * 0.5) * 0.42;      /* turns slowly side to side, always facing the camera */
     if (C.user && !C.drag){ C.idle += dt; if (C.idle > 1.3){      /* hands off: ease back into the slow turn */
       var d = Math.atan2(Math.sin(C.auto - C.yaw), Math.cos(C.auto - C.yaw)), k = Math.min(1, dt * 5);
       C.yaw += d * k; C.pitch += (0 - C.pitch) * k; C.zoom += (1 - C.zoom) * Math.min(1, dt * 4);
@@ -263,7 +277,7 @@
     hold.quaternion.copy(camera.quaternion);
     hold.scale.setScalar(Math.max(0.001, back(enterT)) * (1 + (HOVER_SCALE - 1) * C.hov));
     tiltG.rotation.set(0.62 + C.pitch + clamp(C.ly * lpp, -lim, lim) * C.hov, 0, -clamp(C.lx * lpp, -lim, lim) * C.hov * 0.6);
-    spinG.rotation.y = -0.6 + (C.user ? C.yaw : C.auto) + (1 - ease(enterT)) * 2.6 * dir;
+    spinG.rotation.y = (C.user ? C.yaw : C.auto) + (1 - ease(enterT)) * 2.6 * dir;
     if (ghost){ leaveT += dt * 3; var q = ease(Math.min(1, leaveT));
       ghost.hold.position.copy(pos).addScaledVector(right, -q * 1.6 * dir); ghost.hold.quaternion.copy(camera.quaternion); ghost.hold.scale.setScalar(Math.max(0.001, 1 - q)); ghost.spin.rotation.y -= dt * 6 * dir;
       if (leaveT >= 1){ drop(ghost.rec); scene.remove(ghost.hold); KEEP.delete(ghost.hold); ghost = null; } }

@@ -83,6 +83,7 @@ print('built public/test.html', len(test) // 1024, 'KB')
 # It keeps its own saved state, so it can never change a saved room or a song, and it never offers online play.
 C = {f: rd('src', f) for f in PARTS}
 C['p1_room.js'] = patch(patch(C['p1_room.js'], 'var got = localStorage.getItem(k);', "var got = localStorage.getItem('collection:' + k);"), 'localStorage.setItem(k, v);', "localStorage.setItem('collection:' + k, v);")
+C['p1_room.js'] = patch(C['p1_room.js'], "'float coc(float d){ return min(aper * abs(1./focus - 1./d) * res.y * .034, res.y * .03); }',", "'float coc(float d){ return min(aper * max(abs(1./focus - 1./d) - .3, 0.) * res.y * .034, res.y * .03); }',")      # the floating instrument stays sharp, only the room behind blurs
 C['p1_room.js'] = C['p1_room.js'] + '\n;var JBC_SHELL = scene.children.slice();      /* the empty room: everything added up to here stays */\n'
 C['p16_mp.js'] = patch(C['p16_mp.js'], "    if (!/^https?:$/.test(location.protocol)) return;\n    fetch('/mp-ping'", "    return;      /* the collection is single player */\n    fetch('/mp-ping'")
 C['p5_input.js'] = patch(C['p5_input.js'], 'camera.position.set(ex, ey, ez); camera.lookAt(lx2, ly2, lz2); camera.updateMatrixWorld();', 'camera.position.set(ex, ey, ez); camera.lookAt(lx2, ly2, lz2); camera.updateMatrixWorld(); if (window.JBC_FRAME) window.JBC_FRAME();')
