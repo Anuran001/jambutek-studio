@@ -211,7 +211,7 @@
       gh.hold.add(gh.spin); gh.spin.add(gh.tilt); gh.tilt.add(gh.cent); scene.add(gh.hold); KEEP.add(gh.hold);
       gh.hold.position.copy(hold.position); gh.hold.quaternion.copy(hold.quaternion); gh.hold.scale.copy(hold.scale); gh.tilt.rotation.copy(tiltG.rotation); gh.spin.rotation.copy(spinG.rotation);
       gh.cent.position.copy(centG.position); gh.cent.scale.copy(centG.scale); gh.cent.add(gh.rec.G); leaveT = 0; }
-    idx = i; cur = lift(i); enterT = 0; C.user = false; C.zoom = 1; C.yaw = -0.5; C.pitch = 0; C.idle = 9; fit(); info(i); blip(dir);
+    idx = i; cur = lift(i); enterT = 0; C.user = false; C.zoom = 1; C.yaw = 0; C.pitch = 0; C.idle = 9; fit(); info(i); blip(dir);
   }
   function fit(){
     if (!cur) return; var s = cur.size, aspect = (window.innerWidth || 1) / (window.innerHeight || 1);
@@ -260,7 +260,7 @@
     camera.getWorldDirection(fwd); right.crossVectors(fwd, camera.up).normalize(); upv.crossVectors(right, fwd).normalize();
     emptyRoom();
     if (!C.drag){ C.idle += dt;      /* hands off: it straightens up and the slow turn picks up again from wherever you left it */
-      C.spin = (C.spin || 0) + ((C.hov > 0.5 || reduce ? 0 : clamp((C.idle - 0.6) / 1.2, 0, 1)) - (C.spin || 0)) * Math.min(1, dt * 4); C.yaw += 0.45 * C.spin * dt;      /* the pointer over it holds it still */ C.pitch += (0 - C.pitch) * Math.min(1, dt * 3);
+      C.spin = (C.spin || 0) + ((C.hov > 0.5 || reduce ? 0 : clamp((C.idle - 0.6) / 1.2, 0, 1)) - (C.spin || 0)) * Math.min(1, dt * 4); C.yaw = 0;      /* no turning: it faces forward */      /* the pointer over it holds it still */ C.pitch += (0 - C.pitch) * Math.min(1, dt * 3);
       if (C.idle > 1.3) C.zoom += (1 - C.zoom) * Math.min(1, dt * 4); }
     var lk = C.drag ? 0 : 1, sm = Math.min(1, dt * 8);
     C.lx += (C.tlx * lk - C.lx) * sm; C.ly += (C.tly * lk - C.ly) * sm; C.hov += ((C.drag ? 0 : C.thov) - C.hov) * Math.min(1, dt * 10);
@@ -271,9 +271,9 @@
     hold.quaternion.copy(camera.quaternion); hold.rotateX(clamp(C.ly * lpp, -lim, lim) * C.hov); hold.rotateY(clamp(C.lx * lpp, -lim, lim) * C.hov);      /* hovering leans it a little, like the holo card */
     hold.scale.setScalar(Math.max(0.001, back(enterT)) * (1 + (HOVER_SCALE - 1) * C.hov));
     tiltG.rotation.set(Math.PI / 2 - 0.2 + C.pitch, 0, 0);
-    spinG.rotation.y = C.yaw + (1 - ease(enterT)) * 2.6 * dir;
+    spinG.rotation.y = 0;
     if (ghost){ leaveT += dt * 3; var q = ease(Math.min(1, leaveT));
-      ghost.hold.position.copy(pos).addScaledVector(right, -q * 1.6 * dir); ghost.hold.quaternion.copy(camera.quaternion); ghost.hold.scale.setScalar(Math.max(0.001, 1 - q)); ghost.spin.rotation.y -= dt * 6 * dir;
+      ghost.hold.position.copy(pos).addScaledVector(right, -q * 1.6 * dir); ghost.hold.quaternion.copy(camera.quaternion); ghost.hold.scale.setScalar(Math.max(0.001, 1 - q));
       if (leaveT >= 1){ drop(ghost.rec); scene.remove(ghost.hold); KEEP.delete(ghost.hold); ghost = null; } }
     /* lights ride with the view: the lamp in front, up and to the left */
     LAMP.copy(pos).addScaledVector(right, -1.4).addScaledVector(upv, 1.6).addScaledVector(fwd, -1.2);
@@ -282,6 +282,7 @@
     rimA.position.copy(pos).addScaledVector(right, 0.9).addScaledVector(upv, 0.5).addScaledVector(fwd, 0.7);
     rimB.position.copy(pos).addScaledVector(right, -0.9).addScaledVector(upv, 0.3).addScaledVector(fwd, 0.7);
     hold.updateMatrixWorld(true); if (ghost) ghost.hold.updateMatrixWorld(true);
+    if (ITEMS[idx].k === 'sc'){ SK.ang += dt * 3.49; skPlat.show(); }      /* the Skratch Box's platter turns at 33 1/3, as if playing */
     if (cur) cur.plates.forEach(function(p){ p.H.mesh = p.mesh; holoTick(p.H); });
   };
   window.__jbc = { go:function(i){ go(i, 1); } };      /* for test scripts */
